@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72">
+  <rect width="64" height="64" x="4" y="4" rx="18" fill="#e86f3b"/>
+  <path d="M20 43c0-11 7-19 16-19s16 8 16 19M17 46h38" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <text x="80" y="34" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#222">TASTY TREAT</text>
+  <text x="81" y="52" font-family="Arial,sans-serif" font-size="10" letter-spacing="2" fill="#888">RESTAURANT</text>
+</svg>
