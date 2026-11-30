@@ -1,4 +1,4 @@
-import LoginForm from "../_components/LoginForm";
+import LoginForm from "@/features/auth/components/LoginForm";
 
 type LoginPageProps = {
   searchParams: Promise<{

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "react-hot-toast";
-import "./_styles/globals.css";
-import { CartProvider } from "./_components/CartProvider";
-import { CartBottomBar } from "./_components/CartBottomBar";
-import { Header } from "./_components/Header";
-import { Footer } from "./_components/Footer";
-import { Chatbot } from "./_components/chatbot/Chatbot";
+import "./globals.css";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { Chatbot } from "@/features/chatbot/Chatbot";
+import { CartBottomBar, CartProvider } from "@/features/cart";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 

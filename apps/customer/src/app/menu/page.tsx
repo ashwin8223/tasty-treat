@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { PageHero } from "../_components/PageHero";
-import { getMenuItems } from "../_lib/data-service";
+import { PageHero } from "../../features/reservations/components/PageHero";
+import { getMenuItems } from "../../data/data-service";
 import { LoaderCircle } from "lucide-react";
-import { MenuClient } from "../_components/MenuClient";
+import { MenuClient } from "@/features/menu";
 
 async function MenuContent() {
   const menuItems = await getMenuItems();

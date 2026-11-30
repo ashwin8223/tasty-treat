@@ -1,4 +1,4 @@
-import AccountDashboard from "../_components/AccountDashboard";
+import AccountDashboard from "@/features/account/AccountDashboard";
 
 export default function AccountPage() {
   return <AccountDashboard />;

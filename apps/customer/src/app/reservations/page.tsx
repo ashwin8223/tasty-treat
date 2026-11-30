@@ -1,5 +1,9 @@
-import ReservationsClient from "../_components/ReservationsClient";
-import { createClient } from "../_lib/supabase-server";
+import {
+  ReservationsClient,
+  type ReservationContactDetails,
+} from "@/features/reservations";
+
+import { createClient } from "@/data/supabase-server";
 
 export default async function ReservationsPage() {
   const supabase = await createClient();
@@ -14,7 +18,7 @@ export default async function ReservationsPage() {
     console.error("Failed to retrieve authenticated user:", authError);
   }
 
-  let contactDetails = {
+  let contactDetails: ReservationContactDetails = {
     fullName: "",
     email: user?.email ?? "",
     phone: "",

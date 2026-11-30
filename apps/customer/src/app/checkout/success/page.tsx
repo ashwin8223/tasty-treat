@@ -8,9 +8,9 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import ClearCartOnSuccess from "../../_components/ClearCartOnSuccess";
-import { createClient as createSupabaseServerClient } from "../../_lib/supabase-server";
-import { supabase } from "../../_lib/supabase";
+import { createClient as createSupabaseServerClient } from "../../../data/supabase-server";
+import { supabase } from "../../../data/supabase";
+import { ClearCartOnSuccess } from "@/features/cart";
 
 type CheckoutSuccessPageProps = {
   searchParams: Promise<{

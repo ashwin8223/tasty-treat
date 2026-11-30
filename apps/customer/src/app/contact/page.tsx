@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone, Clock3 } from "lucide-react";
-import { PageHero } from "../_components/PageHero";
-import ContactForm from "../_components/ContactForm";
+import { ContactForm } from "@/features/contact";
+import { PageHero } from "@/features/reservations";
 
 export default function ContactPage() {
   return (

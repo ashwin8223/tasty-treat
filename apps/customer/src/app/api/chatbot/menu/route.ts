@@ -1,4 +1,4 @@
-import { getMenuItems } from "@/app/_lib/data-service";
+import { getMenuItems } from "@/data/data-service";
 import { NextResponse } from "next/server";
 
 export async function GET() {

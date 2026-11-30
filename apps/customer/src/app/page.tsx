@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
-import { SectionTitle } from "./_components/SectionTitle";
-import { MenuCard } from "./_components/MenuCard";
-import { FeatureStrip } from "./_components/FeatureStrip";
-import { getMenuItems } from "./_lib/data-service";
-import { Hero } from "./_components/Hero";
+
+import { SectionTitle } from "@/features/home/components/SectionTitle";
+import { MenuCard } from "@/features/menu/components/MenuCard";
+
+import { Hero } from "@/features/home/components/Hero";
+import { FeatureStrip } from "@/features/home/components/FeatureStrip";
+import { getMenuItems } from "@/data/data-service";
 
 export default async function HomePage() {
   const menuItems = await getMenuItems();

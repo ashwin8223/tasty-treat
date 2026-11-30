@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { PageHero } from "../_components/PageHero";
-import { FeatureStrip } from "../_components/FeatureStrip";
+import { PageHero } from "../../features/reservations/components/PageHero";
+import { FeatureStrip } from "../../features/home/components/FeatureStrip";
 
 export default function AboutPage() {
   return (

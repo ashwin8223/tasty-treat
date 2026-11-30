@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/app/_lib/supabase-server";
-import { supabase } from "@/app/_lib/supabase";
+import { createClient } from "@/data/supabase-server";
+import { supabase } from "@/data/supabase";
 
 async function ensureCustomerRecord(user: {
   id: string;

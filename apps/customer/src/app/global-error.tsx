@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Inter } from "next/font/google";
-import "./_styles/globals.css";
+import "./globals.css";
 import Link from "next/link";
 
 const inter = Inter({ subsets: ["latin"] });

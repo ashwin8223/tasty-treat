@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
-import { createClient as createSupabaseServerClient } from "../_lib/supabase-server";
-import { supabase } from "../_lib/supabase";
+import { createClient as createSupabaseServerClient } from "../../data/supabase-server";
+import { supabase } from "../../data/supabase";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",

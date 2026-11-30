@@ -1,7 +1,8 @@
-import CheckoutForm from "../_components/CheckoutForm";
-import { createClient } from "../_lib/supabase-server";
-import { getRestaurantSettings } from "../_lib/data-service";
 import { redirect } from "next/navigation";
+
+import { createClient } from "@/data/supabase-server";
+import { getRestaurantSettings } from "@/data/data-service";
+import { CheckoutForm } from "@/features/checkout";
 
 export default async function CheckoutPage() {
   const supabase = await createClient();

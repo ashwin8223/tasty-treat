@@ -1,4 +1,4 @@
-import CartClient from "../_components/CartClient";
+import { CartClient } from "@/features/cart";
 
 export default function CartPage() {
   return <CartClient />;
