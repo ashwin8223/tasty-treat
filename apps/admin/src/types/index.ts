@@ -1,6 +1,11 @@
 export type ThemePreference = "system" | "light" | "dark";
 
-export type OrderStatus = "Completed" | "Preparing" | "On the way" | "Pending" | "Cancelled";
+export type OrderStatus =
+  | "Completed"
+  | "Preparing"
+  | "On the way"
+  | "Pending"
+  | "Cancelled";
 
 export interface Order {
   id: string;

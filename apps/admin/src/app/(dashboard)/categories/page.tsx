@@ -1,3 +1,5 @@
 import { ResourcePage } from "../../../features/resources/ResourcePage";
 
-export default function Page() { return <ResourcePage section="Categories" />; }
+export default function Page() {
+  return <ResourcePage section="Categories" />;
+}

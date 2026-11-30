@@ -6,15 +6,42 @@ import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
-  "/": { title: "Dashboard", subtitle: "Here's what's happening at your restaurant today." },
-  "/orders": { title: "Orders", subtitle: "Track and manage incoming restaurant orders." },
-  "/reservations": { title: "Reservations", subtitle: "Manage bookings and table availability." },
-  "/menu": { title: "Menu", subtitle: "Manage your restaurant's menu and availability." },
-  "/categories": { title: "Categories", subtitle: "Organize menu items into categories." },
-  "/cuisines": { title: "Cuisines", subtitle: "Manage the cuisine types offered by your restaurant." },
-  "/tables": { title: "Tables", subtitle: "Manage dining areas, tables and seating capacity." },
-  "/customers": { title: "Customers", subtitle: "View customer profiles and engagement." },
-  "/settings": { title: "Settings", subtitle: "Configure your restaurant workspace." },
+  "/": {
+    title: "Dashboard",
+    subtitle: "Here's what's happening at your restaurant today.",
+  },
+  "/orders": {
+    title: "Orders",
+    subtitle: "Track and manage incoming restaurant orders.",
+  },
+  "/reservations": {
+    title: "Reservations",
+    subtitle: "Manage bookings and table availability.",
+  },
+  "/menu": {
+    title: "Menu",
+    subtitle: "Manage your restaurant's menu and availability.",
+  },
+  "/categories": {
+    title: "Categories",
+    subtitle: "Organize menu items into categories.",
+  },
+  "/cuisines": {
+    title: "Cuisines",
+    subtitle: "Manage the cuisine types offered by your restaurant.",
+  },
+  "/tables": {
+    title: "Tables",
+    subtitle: "Manage dining areas, tables and seating capacity.",
+  },
+  "/customers": {
+    title: "Customers",
+    subtitle: "View customer profiles and engagement.",
+  },
+  "/settings": {
+    title: "Settings",
+    subtitle: "Configure your restaurant workspace.",
+  },
 };
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -31,8 +58,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         mobileOpen={mobileOpen}
         onNavigate={() => setMobileOpen(false)}
       />
-      <main className={`min-h-screen transition-all duration-200 ${collapsed ? "lg:ml-[82px]" : "lg:ml-[258px]"}`}>
-        <Topbar title={meta.title} subtitle={meta.subtitle} onMenuClick={() => setMobileOpen(true)} />
+      <main
+        className={`min-h-screen transition-all duration-200 ${collapsed ? "lg:ml-[82px]" : "lg:ml-[258px]"}`}
+      >
+        <Topbar
+          title={meta.title}
+          subtitle={meta.subtitle}
+          onMenuClick={() => setMobileOpen(true)}
+        />
         <div className="mx-auto max-w-[1600px] px-3.5 pb-8 pt-5 sm:px-5 lg:px-[34px] lg:pt-7">
           {children}
         </div>

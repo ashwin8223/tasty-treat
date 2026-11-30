@@ -46,10 +46,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      "content",
-      resolvedTheme === "dark" ? "#15191f" : "#f7f8fa",
-    );
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        "content",
+        resolvedTheme === "dark" ? "#15191f" : "#f7f8fa",
+      );
     window.localStorage.setItem(STORAGE_KEY, preference);
   }, [preference, resolvedTheme]);
 
@@ -62,7 +64,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [preference, resolvedTheme],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {
