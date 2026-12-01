@@ -1,7 +1,11 @@
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/data/supabase-server";
-import { getRestaurantSettings } from "@/data/data-service";
+import {
+  getCustomerAddresses,
+  getCustomerByAuthUserId,
+  getRestaurantSettings,
+} from "@/data/data-service";
 import { CheckoutForm } from "@/features/checkout";
 
 export default async function CheckoutPage() {
@@ -16,7 +20,19 @@ export default async function CheckoutPage() {
     redirect("/login?callbackUrl=%2Fcheckout");
   }
 
-  const settings = await getRestaurantSettings();
+  const [settings, addresses, customer] = await Promise.all([
+    getRestaurantSettings(),
+    getCustomerAddresses(),
+    getCustomerByAuthUserId(user.id),
+  ]);
 
-  return <CheckoutForm email={user.email} settings={settings} />;
+  return (
+    <CheckoutForm
+      email={user.email}
+      settings={settings}
+      addresses={addresses}
+      customerAddress={customer?.address ?? ""}
+      customerCity={customer?.city ?? ""}
+    />
+  );
 }

@@ -4,6 +4,8 @@ import { createClient } from "./supabase-client";
 
 const supabase = createClient();
 
+// Types
+
 type SignupData = {
   fullName: string;
   email: string;
@@ -14,6 +16,8 @@ type LoginData = {
   email: string;
   password: string;
 };
+
+// User registration
 
 export async function signup({ fullName, email, password }: SignupData) {
   const { data, error } = await supabase.auth.signUp({
@@ -29,8 +33,7 @@ export async function signup({ fullName, email, password }: SignupData) {
 
   if (error) throw new Error(error.message);
 
-  // Detect an existing Supabase account when signup returns an
-  // obfuscated user with no identities.
+  // Detect existing accounts when Supabase returns an obfuscated user.
   if (data.user && data.user.identities?.length === 0) {
     throw new Error(
       "An account with this email already exists. Please sign in instead.",
@@ -39,6 +42,8 @@ export async function signup({ fullName, email, password }: SignupData) {
 
   return data;
 }
+
+// User login
 
 export async function login({ email, password }: LoginData) {
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -50,6 +55,8 @@ export async function login({ email, password }: LoginData) {
 
   return data;
 }
+
+// Google authentication
 
 export async function loginWithGoogle(callbackUrl = "/menu") {
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -64,6 +71,8 @@ export async function loginWithGoogle(callbackUrl = "/menu") {
   return data;
 }
 
+// Current user
+
 export async function getCurrentUser() {
   const { data: sessionData } = await supabase.auth.getSession();
 
@@ -76,11 +85,15 @@ export async function getCurrentUser() {
   return data.user;
 }
 
+// User logout
+
 export async function logout() {
   const { error } = await supabase.auth.signOut();
 
   if (error) throw new Error(error.message);
 }
+
+// Password reset
 
 export async function resetPassword(email: string) {
   const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -91,6 +104,8 @@ export async function resetPassword(email: string) {
 
   return data;
 }
+
+// Password update
 
 export async function updatePassword(password: string) {
   const { data, error } = await supabase.auth.updateUser({

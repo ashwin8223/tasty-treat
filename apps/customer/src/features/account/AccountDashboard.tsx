@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import type { AccountSection } from "./types/account";
+import type { CustomerAddress, CustomerReservation } from "@/data/data-service";
 
 import AccountPageHeader from "./components/AccountPageHeader";
 import AccountSidebar from "./components/AccountSidebar";
@@ -13,8 +14,17 @@ import AccountAddressesSection from "./components/AccountAddressesSection";
 import AccountProfileSection from "./components/AccountProfileSection";
 import AccountSecuritySection from "./components/AccountSecuritySection";
 import AccountSettingsSection from "./components/AccountSettingsSection";
+import AccountReservationsSection from "./components/AccountReservationSection";
 
-export default function AccountDashboard() {
+type AccountDashboardProps = {
+  reservations: CustomerReservation[];
+  addresses: CustomerAddress[];
+};
+
+export default function AccountDashboard({
+  reservations,
+  addresses,
+}: AccountDashboardProps) {
   const router = useRouter();
 
   const [activeSection, setActiveSection] =
@@ -44,7 +54,13 @@ export default function AccountDashboard() {
             <AccountOverviewSection onSectionChange={selectSection} />
           )}
 
-          {activeSection === "addresses" && <AccountAddressesSection />}
+          {activeSection === "reservations" && (
+            <AccountReservationsSection reservations={reservations} />
+          )}
+
+          {activeSection === "addresses" && (
+            <AccountAddressesSection addresses={addresses} />
+          )}
 
           {activeSection === "profile" && <AccountProfileSection />}
 

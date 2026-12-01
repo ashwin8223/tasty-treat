@@ -1,9 +1,13 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
+import { type ComponentType } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { ArrowRight, CalendarDays } from "lucide-react";
+
+import { createReservation } from "@/data/actions";
 
 import type {
   DropdownOption,
@@ -58,6 +62,14 @@ function isTodayOrFuture(date: Date) {
   return selectedDate >= today;
 }
 
+function formatLocalDate(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 export function ReservationForm({
   guestOptions,
   timeOptions,
@@ -65,6 +77,8 @@ export function ReservationForm({
   experienceIcon: ExperienceIcon,
   onRemoveExperience,
 }: ReservationFormProps) {
+  const router = useRouter();
+
   const {
     register,
     control,
@@ -79,8 +93,32 @@ export function ReservationForm({
 
   const isRegularReservation = reservationType === "regular-table";
 
-  function onSubmit(_data: ReservationFormValues) {
-    // Reservation backend integration will be implemented next.
+  async function onSubmit(data: ReservationFormValues) {
+    if (!data.reservationDate) {
+      toast.error("Please select a reservation date.");
+      return;
+    }
+
+    try {
+      const result = await createReservation({
+        ...data,
+        reservationDate: formatLocalDate(data.reservationDate),
+      });
+
+      router.push(
+        `/reservations/success?reservationNumber=${encodeURIComponent(
+          result.reservationNumber,
+        )}`,
+      );
+    } catch (error) {
+      console.error("Reservation submission failed:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Your reservation could not be submitted. Please try again.",
+      );
+    }
   }
 
   return (
@@ -263,7 +301,7 @@ export function ReservationForm({
             {...register("phone", {
               validate: (value) =>
                 value.trim() === "" ||
-                /^[+]?[\d\s().-]{7,20}$/.test(value.trim()) ||
+                /^[+]?[ \d().-]{7,20}$/.test(value.trim()) ||
                 "Please enter a valid phone number.",
             })}
             type="tel"
@@ -318,7 +356,7 @@ export function ReservationForm({
       </button>
 
       <p className="mt-3 text-center text-[9px] leading-[1.6] text-[#858b82]">
-        Demo form only — connect this to your reservation backend before launch.
+        Reservations are subject to restaurant confirmation.
       </p>
     </form>
   );

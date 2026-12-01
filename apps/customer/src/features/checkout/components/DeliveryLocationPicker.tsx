@@ -13,13 +13,14 @@ import { LocateFixed, MapPin } from "lucide-react";
 
 import type { DeliveryLocationSelection } from "../types/checkout";
 
-type DeliveryLocationPickerProps = {
-  onLocationSelect: (location: DeliveryLocationSelection) => void;
-};
-
 type Position = {
   latitude: number;
   longitude: number;
+};
+
+type DeliveryLocationPickerProps = {
+  onLocationSelect: (location: DeliveryLocationSelection) => void;
+  selectedPosition?: Position | null;
 };
 
 type PhotonFeature = {
@@ -152,6 +153,7 @@ async function reverseGeocode(
 
 export default function DeliveryLocationPicker({
   onLocationSelect,
+  selectedPosition,
 }: DeliveryLocationPickerProps) {
   const [position, setPosition] = useState<Position | null>(null);
   const [isLocating, setIsLocating] = useState(false);
@@ -160,12 +162,17 @@ export default function DeliveryLocationPicker({
   const [addressStatus, setAddressStatus] = useState("");
   const lookupController = useRef<AbortController | null>(null);
 
+  // Use the parent's position when controlled; otherwise use local state.
+  const currentPosition =
+    selectedPosition !== undefined ? selectedPosition : position;
+
   useEffect(() => {
     return () => lookupController.current?.abort();
   }, []);
 
   async function handleLocationSelect(latitude: number, longitude: number) {
     const nextPosition = { latitude, longitude };
+
     setPosition(nextPosition);
     setError("");
     setAddressStatus("Finding address details...");
@@ -297,11 +304,11 @@ export default function DeliveryLocationPicker({
           />
 
           <MapClickHandler onLocationSelect={handleLocationSelect} />
-          <MapPositionController position={position} />
+          <MapPositionController position={currentPosition} />
 
-          {position && (
+          {currentPosition && (
             <Marker
-              position={[position.latitude, position.longitude]}
+              position={[currentPosition.latitude, currentPosition.longitude]}
               icon={deliveryMarkerIcon}
               draggable={true}
               eventHandlers={{
@@ -316,7 +323,7 @@ export default function DeliveryLocationPicker({
           )}
         </MapContainer>
 
-        {!position && (
+        {!currentPosition && (
           <div className="pointer-events-none absolute right-3 bottom-7 z-500 inline-flex max-w-[calc(100%-24px)] items-center gap-1.75 rounded-lg border border-white/14 bg-[#101110]/90 px-2.75 py-2 font-sans text-[11px] leading-[1.35] font-[550] text-foreground backdrop-blur-[8px] max-[480px]:right-2 max-[480px]:bottom-6 max-[480px]:px-2.25 max-[480px]:py-1.75 max-[480px]:text-[10px]">
             <MapPin
               size={14}

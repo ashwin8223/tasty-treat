@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   PackageCheck,
+  CalendarDays,
   MapPin,
   UserRound,
   ShieldCheck,
@@ -21,6 +22,12 @@ export const accountNavigation: AccountNavigationItem[] = [
     label: "My orders",
     description: "Your order history",
     icon: PackageCheck,
+  },
+  {
+    id: "reservations",
+    label: "My reservations",
+    description: "View your table reservations",
+    icon: CalendarDays,
   },
   {
     id: "addresses",

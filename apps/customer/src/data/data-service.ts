@@ -1,4 +1,6 @@
+import "server-only";
 import { supabase } from "./supabase";
+import { createClient as createSupabaseServerClient } from "./supabase-server";
 
 // TYPES
 
@@ -35,6 +37,34 @@ export type RestaurantSettings = {
   deliveryFee: number;
   minimumOrderAmount: number;
   taxRate: number;
+};
+
+export type ReservationSettings = {
+  openingTime: string;
+  closingTime: string;
+  reservationDuration: number;
+};
+
+export type CustomerReservation = {
+  id: number;
+  reservationNumber: string | null;
+  reservationDate: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  guestCount: number | null;
+  reservationType: string | null;
+  status: string | null;
+};
+
+export type CustomerAddress = {
+  id: number;
+  created_at: string;
+  label: string | null;
+  address: string | null;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  isDefault: boolean;
 };
 
 type Customer = {
@@ -96,6 +126,44 @@ export async function getRestaurantSettings(): Promise<RestaurantSettings> {
   };
 }
 
+// GET RESERVATION SETTINGS
+
+export async function getReservationSettings(): Promise<ReservationSettings> {
+  const { data, error } = await supabase
+    .from("settings")
+    .select("openingTime, closingTime, reservationDuration")
+    .single();
+
+  if (error || !data) {
+    console.error("Reservation settings retrieval failed:", error);
+    throw new Error("Reservation settings could not be retrieved");
+  }
+
+  const openingTime = data.openingTime;
+  const closingTime = data.closingTime;
+  const reservationDuration = Number(data.reservationDuration);
+
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
+
+  if (
+    !openingTime ||
+    !closingTime ||
+    !timePattern.test(openingTime) ||
+    !timePattern.test(closingTime) ||
+    data.reservationDuration == null ||
+    !Number.isInteger(reservationDuration) ||
+    reservationDuration <= 0
+  ) {
+    throw new Error("Reservation settings contain invalid values");
+  }
+
+  return {
+    openingTime,
+    closingTime,
+    reservationDuration,
+  };
+}
+
 // GET MENU ITEMS
 
 export async function getMenuItems(): Promise<MenuItem[]> {
@@ -139,12 +207,10 @@ export async function validateOrderItems(
     throw new Error("Your cart is empty");
   }
 
-  // Maximum 10 distinct menu items per order
   if (items.length > 10) {
     throw new Error("Your cart can contain up to 10 different items");
   }
 
-  // Validate item IDs and quantities
   if (
     !items.every(
       (item) =>
@@ -162,12 +228,10 @@ export async function validateOrderItems(
 
   const itemIds = items.map((item) => item.id);
 
-  // Prevent duplicate menu item IDs
   if (new Set(itemIds).size !== itemIds.length) {
     throw new Error("Duplicate menu items detected");
   }
 
-  // Fetch authoritative menu data from Supabase
   const { data, error } = await supabase
     .from("menu")
     .select("id, price, isAvailable")
@@ -234,6 +298,68 @@ export async function getCustomerByAuthUserId(
   }
 
   return data as Customer | null;
+}
+
+// GET CUSTOMER RESERVATIONS
+
+export async function getCustomerReservations(
+  customerId: number,
+): Promise<CustomerReservation[]> {
+  const { data, error } = await supabase
+    .from("reservations")
+    .select(
+      `
+      id,
+      reservationNumber,
+      reservationDate,
+      startTime,
+      endTime,
+      guestCount,
+      reservationType,
+      status
+      `,
+    )
+    .eq("customerId", customerId)
+    .order("reservationDate", { ascending: false })
+    .order("startTime", { ascending: false });
+
+  if (error) {
+    console.error("Reservation retrieval failed:", error);
+    throw new Error("Reservation history could not be retrieved");
+  }
+
+  return data as CustomerReservation[];
+}
+
+// GET CUSTOMER ADDRESSES
+
+export async function getCustomerAddresses(): Promise<CustomerAddress[]> {
+  const supabaseServer = await createSupabaseServerClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabaseServer.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("You must be logged in to retrieve saved addresses");
+  }
+
+  const { data, error } = await supabase
+    .from("customerAddresses")
+    .select(
+      "id, created_at, label, address, city, latitude, longitude, isDefault",
+    )
+    .eq("userId", user.id)
+    .order("isDefault", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Customer addresses retrieval failed:", error);
+    throw new Error("Saved addresses could not be retrieved");
+  }
+
+  return data as CustomerAddress[];
 }
 
 // CREATE CUSTOMER
