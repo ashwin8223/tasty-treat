@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -27,6 +27,26 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
 
   const isSignUp = activeTab === "signup";
   const router = useRouter();
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const error = url.searchParams.get("error");
+
+    if (!error) return;
+
+    if (error === "google-account-not-found") {
+      toast.error(
+        "No Tasty Treat account found. Please use Sign Up with Google first.",
+      );
+    } else if (error === "customer-provisioning") {
+      toast.error("We couldn't complete your account setup. Please try again.");
+    } else if (error === "auth-callback") {
+      toast.error("Google authentication failed. Please try again.");
+    }
+
+    url.searchParams.delete("error");
+    window.history.replaceState({}, "", url.toString());
+  }, []);
 
   const {
     register,
@@ -94,7 +114,8 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
   async function handleGoogleLogin() {
     try {
       setIsLoading(true);
-      await loginWithGoogle(callbackUrl);
+
+      await loginWithGoogle(callbackUrl, isSignUp ? "signup" : "signin");
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Google login failed.",
@@ -313,7 +334,9 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
             height={16}
             width={16}
           />
-          <span>Continue with Google</span>
+          <span>
+            {isSignUp ? "Sign up with Google" : "Sign in with Google"}
+          </span>
         </button>
 
         <div className="mt-6.25 text-center text-[11px] leading-[1.8] text-muted max-[480px]:mt-5.5">

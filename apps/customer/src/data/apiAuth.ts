@@ -17,6 +17,8 @@ type LoginData = {
   password: string;
 };
 
+type GoogleAuthIntent = "signin" | "signup";
+
 // User registration
 
 export async function signup({ fullName, email, password }: SignupData) {
@@ -58,11 +60,19 @@ export async function login({ email, password }: LoginData) {
 
 // Google authentication
 
-export async function loginWithGoogle(callbackUrl = "/menu") {
+export async function loginWithGoogle(
+  callbackUrl = "/menu",
+  intent: GoogleAuthIntent = "signin",
+) {
+  const redirectTo = new URL("/auth/callback", window.location.origin);
+
+  redirectTo.searchParams.set("next", callbackUrl);
+  redirectTo.searchParams.set("intent", intent);
+
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(callbackUrl)}`,
+      redirectTo: redirectTo.toString(),
     },
   });
 
@@ -105,7 +115,7 @@ export async function resetPassword(email: string) {
   return data;
 }
 
-// Password update
+// Password update (password recovery)
 
 export async function updatePassword(password: string) {
   const { data, error } = await supabase.auth.updateUser({
@@ -113,6 +123,56 @@ export async function updatePassword(password: string) {
   });
 
   if (error) throw new Error(error.message);
+
+  return data;
+}
+
+// Change password (authenticated account)
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+) {
+  if (!currentPassword || !newPassword) {
+    throw new Error("Please complete all password fields.");
+  }
+
+  if (newPassword.length < 8 || newPassword.length > 72) {
+    throw new Error(
+      "Your new password must contain between 8 and 72 characters.",
+    );
+  }
+
+  if (currentPassword === newPassword) {
+    throw new Error(
+      "Your new password must be different from your current password.",
+    );
+  }
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+
+  if (userError || !userData.user?.email) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+
+  // Verify the current password.
+  const { error: verifyError } = await supabase.auth.signInWithPassword({
+    email: userData.user.email,
+    password: currentPassword,
+  });
+
+  if (verifyError) {
+    throw new Error("Your current password is incorrect.");
+  }
+
+  // Update the authenticated user's password.
+  const { data, error } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
 
   return data;
 }

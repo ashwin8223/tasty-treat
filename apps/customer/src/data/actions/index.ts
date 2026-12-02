@@ -8,3 +8,7 @@ export {
   deleteCustomerAddress,
   setDefaultCustomerAddress,
 } from "./customer-address-actions";
+
+export { updateCustomerProfile } from "./customer-profile-actions";
+
+export { deleteCustomerAccount } from "./customer-account-actions";

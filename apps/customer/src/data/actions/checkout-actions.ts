@@ -23,7 +23,7 @@ type CheckoutDetails = {
   latitude: number | null;
   longitude: number | null;
   orderNotes: string;
-  payment: "cod" | "online";
+  payment: "cod";
 };
 
 // Checkout validation
@@ -52,8 +52,9 @@ function validateCheckoutDetails(formData: FormData): CheckoutDetails {
     throw new Error("Please provide your delivery address");
   }
 
-  if (payment !== "cod" && payment !== "online") {
-    throw new Error("Please select a valid payment method");
+  // Only Cash on Delivery is currently supported.
+  if (payment !== "cod") {
+    throw new Error("Cash on delivery is the only available payment method");
   }
 
   if (orderNotes.length > 500) {
@@ -95,7 +96,7 @@ function validateCheckoutDetails(formData: FormData): CheckoutDetails {
     latitude,
     longitude,
     orderNotes,
-    payment,
+    payment: "cod",
   };
 }
 

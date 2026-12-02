@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import type { AccountSection } from "./types/account";
-import type { CustomerAddress, CustomerReservation } from "@/data/data-service";
+import type {
+  Customer,
+  CustomerAddress,
+  CustomerReservation,
+} from "@/data/data-service";
 
 import AccountPageHeader from "./components/AccountPageHeader";
 import AccountSidebar from "./components/AccountSidebar";
@@ -17,13 +21,19 @@ import AccountSettingsSection from "./components/AccountSettingsSection";
 import AccountReservationsSection from "./components/AccountReservationSection";
 
 type AccountDashboardProps = {
+  customer: Customer | null;
+  authEmail: string | null;
   reservations: CustomerReservation[];
   addresses: CustomerAddress[];
+  hasEmailPassword: boolean;
 };
 
 export default function AccountDashboard({
+  customer,
+  authEmail,
   reservations,
   addresses,
+  hasEmailPassword,
 }: AccountDashboardProps) {
   const router = useRouter();
 
@@ -62,9 +72,13 @@ export default function AccountDashboard({
             <AccountAddressesSection addresses={addresses} />
           )}
 
-          {activeSection === "profile" && <AccountProfileSection />}
+          {activeSection === "profile" && (
+            <AccountProfileSection customer={customer} authEmail={authEmail} />
+          )}
 
-          {activeSection === "security" && <AccountSecuritySection />}
+          {activeSection === "security" && (
+            <AccountSecuritySection hasEmailPassword={hasEmailPassword} />
+          )}
 
           {activeSection === "settings" && <AccountSettingsSection />}
         </div>

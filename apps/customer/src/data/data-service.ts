@@ -67,7 +67,7 @@ export type CustomerAddress = {
   isDefault: boolean;
 };
 
-type Customer = {
+export type Customer = {
   id: number;
   created_at: string;
   fullName: string;
@@ -324,7 +324,7 @@ export async function getCustomerReservations(
     .order("startTime", { ascending: false });
 
   if (error) {
-    console.error("Reservation retrieval failed:", error);
+    console.error(error);
     throw new Error("Reservation history could not be retrieved");
   }
 
@@ -355,7 +355,7 @@ export async function getCustomerAddresses(): Promise<CustomerAddress[]> {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Customer addresses retrieval failed:", error);
+    console.error(error);
     throw new Error("Saved addresses could not be retrieved");
   }
 

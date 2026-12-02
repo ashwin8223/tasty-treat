@@ -27,5 +27,19 @@ export default async function AccountPage() {
 
   const addresses = await getCustomerAddresses();
 
-  return <AccountDashboard reservations={reservations} addresses={addresses} />;
+  const providers = user.app_metadata?.providers;
+
+  const hasEmailPassword =
+    user.app_metadata?.provider === "email" ||
+    (Array.isArray(providers) && providers.includes("email"));
+
+  return (
+    <AccountDashboard
+      customer={customer}
+      authEmail={user.email ?? null}
+      reservations={reservations}
+      addresses={addresses}
+      hasEmailPassword={hasEmailPassword}
+    />
+  );
 }

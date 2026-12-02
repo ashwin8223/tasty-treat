@@ -28,16 +28,6 @@ export default function CheckoutPaymentSection({
         />
         Cash on delivery
       </label>
-
-      <label className="my-2 flex min-h-11.75 cursor-pointer flex-row items-center gap-2.5 rounded-[9px] border border-line bg-white/[0.018] px-3.25 py-2.75 text-[11px] font-semibold text-[#e2e3de] transition-colors duration-180 has-[input:checked]:border-accent/55 has-[input:checked]:bg-accent/7.5">
-        <input
-          {...register("payment")}
-          type="radio"
-          value="online"
-          className="m-0 h-4 w-4 accent-accent"
-        />
-        Pay online (demo)
-      </label>
     </>
   );
 }

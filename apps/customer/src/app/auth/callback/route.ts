@@ -2,12 +2,23 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/data/supabase-server";
 import { supabase } from "@/data/supabase";
 
-async function ensureCustomerRecord(user: {
+type AuthenticatedUser = {
   id: string;
   email?: string;
   email_confirmed_at?: string;
   user_metadata?: Record<string, unknown>;
-}) {
+};
+
+const CUSTOMER_ACCOUNT_NOT_FOUND =
+  "No Tasty Treat account exists for this Google account.";
+
+const CUSTOMER_ACCOUNT_ALREADY_EXISTS =
+  "A Tasty Treat account already exists for this Google account.";
+
+async function ensureCustomerRecord(
+  user: AuthenticatedUser,
+  allowCreate: boolean,
+) {
   if (!user.email || !user.email_confirmed_at) {
     throw new Error("A verified email address is required");
   }
@@ -25,6 +36,11 @@ async function ensureCustomerRecord(user: {
   }
 
   if (existingCustomer) {
+    // Google signup is only for creating a new Tasty Treat account.
+    if (allowCreate) {
+      throw new Error(CUSTOMER_ACCOUNT_ALREADY_EXISTS);
+    }
+
     // Prevent linking an existing customer to a different account.
     if (
       existingCustomer.authUserId &&
@@ -66,7 +82,12 @@ async function ensureCustomerRecord(user: {
     return;
   }
 
-  // No existing customer record: create one for this authenticated user.
+  // Sign-in must never create a new Tasty Treat customer.
+  if (!allowCreate) {
+    throw new Error(CUSTOMER_ACCOUNT_NOT_FOUND);
+  }
+
+  // Only the signup flow can create a new customer record.
   const metadata = user.user_metadata ?? {};
 
   const fullName =
@@ -95,19 +116,24 @@ export async function GET(request: Request) {
 
   const code = searchParams.get("code");
   const requestedNext = searchParams.get("next");
+  const requestedIntent = searchParams.get("intent");
 
   const next =
     requestedNext?.startsWith("/") && !requestedNext.startsWith("//")
       ? requestedNext
       : "/menu";
 
+  // Default to signup to preserve existing email signup confirmation
+  // callbacks, which do not currently include an intent parameter.
+  const intent = requestedIntent === "signin" ? "signin" : "signup";
+
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=auth-callback`);
   }
 
-  try {
-    const supabaseSession = await createClient();
+  const supabaseSession = await createClient();
 
+  try {
     // Exchange the authorization code and establish the session.
     const { error: exchangeError } =
       await supabaseSession.auth.exchangeCodeForSession(code);
@@ -125,18 +151,41 @@ export async function GET(request: Request) {
 
     if (userError || !user) {
       console.error("Authenticated user could not be retrieved:", userError);
+      await supabaseSession.auth.signOut();
+
       return NextResponse.redirect(`${origin}/login?error=auth-callback`);
     }
 
     // Password recovery establishes a session but should not create
     // or link a customer record.
     if (next !== "/reset-password") {
-      await ensureCustomerRecord(user);
+      await ensureCustomerRecord(user, intent === "signup");
     }
 
     return NextResponse.redirect(`${origin}${next}`);
   } catch (error) {
     console.error("Authentication callback processing failed:", error);
+
+    // Do not leave a rejected Google sign-in or signup authenticated.
+    await supabaseSession.auth.signOut();
+
+    if (
+      error instanceof Error &&
+      error.message === CUSTOMER_ACCOUNT_NOT_FOUND
+    ) {
+      return NextResponse.redirect(
+        `${origin}/login?error=google-account-not-found`,
+      );
+    }
+
+    if (
+      error instanceof Error &&
+      error.message === CUSTOMER_ACCOUNT_ALREADY_EXISTS
+    ) {
+      return NextResponse.redirect(
+        `${origin}/login?error=google-account-exists`,
+      );
+    }
 
     return NextResponse.redirect(`${origin}/login?error=customer-provisioning`);
   }
