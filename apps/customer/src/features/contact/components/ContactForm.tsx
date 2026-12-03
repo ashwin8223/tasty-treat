@@ -2,6 +2,7 @@
 
 import { toast } from "react-hot-toast";
 import { useForm } from "react-hook-form";
+import { submitContactMessage } from "@/data/actions";
 
 type ContactFormValues = {
   name: string;
@@ -14,7 +15,8 @@ export default function ContactForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
     defaultValues: {
       name: "",
@@ -24,11 +26,20 @@ export default function ContactForm() {
     },
   });
 
-  function onSubmit(values: ContactFormValues) {
-    // Demo only: no backend or email service is connected yet.
-    console.log("Contact form submission:", values);
+  async function onSubmit(values: ContactFormValues) {
+    try {
+      await submitContactMessage(values);
 
-    toast("This demo form is not connected to a messaging service yet.");
+      toast.success("Your message has been sent successfully!");
+
+      reset();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    }
   }
 
   return (
@@ -42,7 +53,7 @@ export default function ContactForm() {
       </h2>
 
       <p className="text-[11px] text-muted">
-        We&apos;ll get back to you as soon as we can.
+        We'll get back to you as soon as we can.
       </p>
 
       <label className="my-4.5 flex flex-col gap-2 text-[11px] font-[650] text-[#d4d7d0]">
@@ -58,6 +69,10 @@ export default function ContactForm() {
             minLength: {
               value: 2,
               message: "Name must be at least 2 characters.",
+            },
+            maxLength: {
+              value: 100,
+              message: "Name cannot exceed 100 characters.",
             },
           })}
         />
@@ -81,6 +96,10 @@ export default function ContactForm() {
             pattern: {
               value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
               message: "Please enter a valid email address.",
+            },
+            maxLength: {
+              value: 254,
+              message: "Email address is too long.",
             },
           })}
         />
@@ -125,6 +144,10 @@ export default function ContactForm() {
               value: 10,
               message: "Message must be at least 10 characters.",
             },
+            maxLength: {
+              value: 5000,
+              message: "Message cannot exceed 5000 characters.",
+            },
           })}
         />
         {errors.message && (
@@ -135,15 +158,12 @@ export default function ContactForm() {
       </label>
 
       <button
-        className="mt-2.5 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-transparent bg-accent px-5.25 text-[13px] font-bold text-[#17130f] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-accent-hover"
+        className="mt-2.5 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-transparent bg-accent px-5.25 text-[13px] font-bold text-[#17130f] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
         type="submit"
+        disabled={isSubmitting}
       >
-        Send message
+        {isSubmitting ? "Sending..." : "Send message"}
       </button>
-
-      <p className="mt-3 text-[9px] leading-[1.6] text-[#858b82]">
-        Demo form only — connect an email or backend service before launch.
-      </p>
     </form>
   );
 }

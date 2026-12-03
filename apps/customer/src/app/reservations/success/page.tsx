@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -12,6 +13,12 @@ import {
 
 import { supabase } from "../../../data/supabase";
 import { createClient as createSupabaseServerClient } from "../../../data/supabase-server";
+
+export const metadata: Metadata = {
+  title: "Reservation Confirmation",
+  description:
+    "Your Tasty Treat reservation request has been received. Review your reservation details and check its current status.",
+};
 
 type ReservationSuccessPageProps = {
   searchParams: Promise<{

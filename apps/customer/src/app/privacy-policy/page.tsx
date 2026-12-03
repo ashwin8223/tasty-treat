@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "Read the Tasty Treat Privacy Policy to understand how we collect, use, store and protect your personal information when you use our website.",
+};
+
 export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto w-[min(1000px,calc(100%-48px))] py-20 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:py-12">
@@ -227,7 +235,7 @@ export default function PrivacyPolicyPage() {
               href="mailto:hello@tastytreat.example"
               className="text-foreground transition-colors hover:text-accent"
             >
-              hello@tastytreat.example
+              contact@tastytreat.example
             </a>
           </p>
         </section>

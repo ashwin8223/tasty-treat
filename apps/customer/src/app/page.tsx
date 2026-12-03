@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
@@ -7,6 +8,12 @@ import { MenuCard } from "@/features/menu/components/MenuCard";
 import { Hero } from "@/features/home/components/Hero";
 import { FeatureStrip } from "@/features/home/components/FeatureStrip";
 import { getMenuItems } from "@/data/data-service";
+
+export const metadata: Metadata = {
+  title: "Home",
+  description:
+    "Discover delicious food at Tasty Treat. Explore our menu, order your favourites online, and reserve a table for your next dining experience.",
+};
 
 export default async function HomePage() {
   const menuItems = await getMenuItems();

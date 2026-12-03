@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import AccountDashboard from "@/features/account/AccountDashboard";
@@ -7,6 +8,12 @@ import {
   getCustomerAddresses,
 } from "@/data/data-service";
 import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
+
+export const metadata: Metadata = {
+  title: "My Account",
+  description:
+    "Manage your Tasty Treat account, update your personal details, manage saved addresses and view your reservations.",
+};
 
 export default async function AccountPage() {
   const supabase = await createSupabaseServerClient();

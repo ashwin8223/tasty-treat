@@ -16,6 +16,17 @@ export const metadata: Metadata = {
   },
   description:
     "Discover delicious food, order online or reserve your table at Tasty Treat.",
+  icons: {
+    icon: "/favicon.ico",
+    apple: [
+      {
+        url: "/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({

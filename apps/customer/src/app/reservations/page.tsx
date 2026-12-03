@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
+
 import {
   ReservationsClient,
   type ReservationContactDetails,
 } from "@/features/reservations";
 
 import { createClient } from "@/data/supabase-server";
+
+export const metadata: Metadata = {
+  title: "Table Reservations",
+  description:
+    "Reserve your table at Tasty Treat. Plan your next dining experience with friends and family and let us make your visit special.",
+};
 
 export default async function ReservationsPage() {
   const supabase = await createClient();

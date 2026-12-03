@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHero } from "../../features/reservations/components/PageHero";
 import { getMenuItems } from "../../data/data-service";
 import { LoaderCircle } from "lucide-react";
 import { MenuClient } from "@/features/menu";
+
+export const metadata: Metadata = {
+  title: "Our Menu",
+  description:
+    "Explore the Tasty Treat menu and discover delicious meals, food favourites and something for every craving. Find your next favourite today.",
+};
 
 async function MenuContent() {
   const menuItems = await getMenuItems();

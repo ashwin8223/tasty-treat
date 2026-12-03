@@ -12,3 +12,5 @@ export {
 export { updateCustomerProfile } from "./customer-profile-actions";
 
 export { deleteCustomerAccount } from "./customer-account-actions";
+
+export { submitContactMessage } from "./contact-actions";

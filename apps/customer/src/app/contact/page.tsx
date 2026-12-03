@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { Mail, MapPin, Phone, Clock3 } from "lucide-react";
 import { ContactForm } from "@/features/contact";
 import { PageHero } from "@/features/reservations";
+
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description:
+    "Get in touch with Tasty Treat. Send us your questions, feedback or enquiries through our contact form. We'd love to hear from you.",
+};
 
 export default function ContactPage() {
   return (
@@ -20,9 +27,9 @@ export default function ContactPage() {
             <div>
               <h3 className="mt-0.5 mb-1.5 text-[13px]">Come find us</h3>
               <p className="m-0 text-[11px] leading-[1.8] text-muted">
-                123 Market Street
+                128 Orchard Boulevard
                 <br />
-                Your City, Country
+                Grandview, Westbridge 48210 Norland
               </p>
             </div>
           </div>
@@ -34,7 +41,7 @@ export default function ContactPage() {
             <div>
               <h3 className="mt-0.5 mb-1.5 text-[13px]">Give us a call</h3>
               <p className="m-0 text-[11px] leading-[1.8] text-muted">
-                +1 (000) 123-4567
+                +1 (202) 555-0147
               </p>
             </div>
           </div>
@@ -46,7 +53,7 @@ export default function ContactPage() {
             <div>
               <h3 className="mt-0.5 mb-1.5 text-[13px]">Drop us a line</h3>
               <p className="m-0 text-[11px] leading-[1.8] text-muted">
-                hello@tastytreat.example
+                contact@tastytreat.example
               </p>
             </div>
           </div>

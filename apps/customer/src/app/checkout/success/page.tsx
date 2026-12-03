@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -11,6 +12,12 @@ import {
 import { createClient as createSupabaseServerClient } from "../../../data/supabase-server";
 import { supabase } from "../../../data/supabase";
 import { ClearCartOnSuccess } from "@/features/cart";
+
+export const metadata: Metadata = {
+  title: "Order Confirmation",
+  description:
+    "Your Tasty Treat order has been placed successfully. View your order confirmation, payment method and order details.",
+};
 
 type CheckoutSuccessPageProps = {
   searchParams: Promise<{

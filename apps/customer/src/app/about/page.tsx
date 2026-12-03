@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHero } from "../../features/reservations/components/PageHero";
 import { FeatureStrip } from "../../features/home/components/FeatureStrip";
+
+export const metadata: Metadata = {
+  title: "About Us",
+  description:
+    "Discover the story behind Tasty Treat. Learn about our love for good food, fresh ingredients, thoughtful hospitality and memorable dining experiences.",
+};
 
 export default function AboutPage() {
   return (

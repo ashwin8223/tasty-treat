@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   PackageCheck,
@@ -10,6 +11,12 @@ import { redirect } from "next/navigation";
 
 import { createClient as createSupabaseServerClient } from "../../data/supabase-server";
 import { supabase } from "../../data/supabase";
+
+export const metadata: Metadata = {
+  title: "My Orders",
+  description:
+    "View your Tasty Treat order history, track order statuses, review payment details and revisit your favourite meals.",
+};
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",

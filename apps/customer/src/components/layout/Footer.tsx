@@ -81,15 +81,15 @@ export function Footer() {
         <div>
           <h4 className="mt-1 mb-4.25 text-[12px]">Find us</h4>
           <p className="max-w-62.5 text-[11px] leading-[1.8] text-muted">
-            123 Market Street
+            128 Orchard Boulevardc
             <br />
-            Your City, Country
+            Grandview, Westbridge 48210, Norland
           </p>
           <a
             href="mailto:hello@tastytreat.example"
             className={footerLinkClasses}
           >
-            hello@tastytreat.example <ArrowUpRight size={14} />
+            contact@tastytreat.example <ArrowUpRight size={14} />
           </a>
         </div>
       </div>
