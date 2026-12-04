@@ -4,16 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useClickOutside } from "@/components/hooks/useClickOutside";
 import { dietaryOptions, type DietaryFilter } from "../types/menu";
 
-const cuisines = [
-  "All",
-  "American",
-  "Italian",
-  "Mexican",
-  "Japanese",
-  "Indian",
-];
-
 type MenuFiltersProps = {
+  cuisines: string[];
   categories: string[];
   cuisine: string;
   category: string;
@@ -26,6 +18,7 @@ type MenuFiltersProps = {
 };
 
 export function MenuFilters({
+  cuisines,
   categories,
   cuisine,
   category,

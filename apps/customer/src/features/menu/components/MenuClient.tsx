@@ -21,6 +21,19 @@ export function MenuClient({ menuItems }: MenuClientProps) {
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
+  // Get unique cuisine names from menu items.
+  const cuisines = useMemo(() => {
+    const uniqueCuisines = Array.from(
+      new Set(
+        menuItems
+          .map((item) => item.categories?.cuisines?.name)
+          .filter((name): name is string => Boolean(name) && name !== "Shared"),
+      ),
+    );
+
+    return ["All", ...uniqueCuisines.sort((a, b) => a.localeCompare(b))];
+  }, [menuItems]);
+
   // Get unique category names and place Desserts and Beverages at the end.
   const categories = useMemo(() => {
     const uniqueCategories = Array.from(
@@ -106,6 +119,7 @@ export function MenuClient({ menuItems }: MenuClientProps) {
   return (
     <section className="mx-auto w-[min(1160px,calc(100%-48px))] py-25 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:py-12">
       <MenuFilters
+        cuisines={cuisines}
         categories={categories}
         cuisine={cuisine}
         category={category}
