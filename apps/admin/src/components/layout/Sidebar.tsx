@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   CalendarDays,
   ChevronLeft,
@@ -11,12 +11,16 @@ import {
   CookingPot,
   LayoutDashboard,
   LogOut,
+  Loader2,
   Settings,
   Shapes,
   Table2,
   Users,
   Utensils,
 } from "lucide-react";
+import Image from "next/image";
+
+import { useLogout } from "../../features/auth/useLogout";
 
 const groups = [
   {
@@ -59,29 +63,37 @@ export function Sidebar({
   onNavigate,
 }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
+
+  const { logout, isPending } = useLogout();
 
   return (
     <>
       {mobileOpen && (
         <button
-          className="fixed inset-0 z-[25] border-0 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-25 border-0 bg-black/40 lg:hidden"
           aria-label="Close navigation"
           onClick={onNavigate}
         />
       )}
+
       <aside
-        className={`fixed inset-y-0 left-0 z-30 flex w-[270px] flex-col border-r px-4 pb-4 pt-5 transition-all duration-200 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "lg:w-[82px]" : "lg:w-[258px]"}`}
-        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+        className={`fixed inset-y-0 left-0 z-30 flex w-67.5 flex-col border-r px-4 pb-4 pt-5 transition-all duration-200 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "lg:w-20.5" : "lg:w-64.5"}`}
+        style={{
+          background: "var(--surface)",
+          borderColor: "var(--border)",
+        }}
       >
         <div className="relative mb-6 flex h-11 items-center justify-between px-1">
-          <img
-            src="/tasty-treat-logo-placeholder.svg"
+          <Image
+            src="/logo.png"
             alt="Tasty Treat"
-            className={`h-auto max-h-11 object-contain object-left ${collapsed ? "lg:w-12" : "w-[178px]"}`}
+            width={178}
+            height={44}
+            className={`h-auto max-h-11 object-contain object-left ${collapsed ? "lg:w-12" : "w-44.5"}`}
           />
+
           <button
-            className="absolute -right-3.5 top-1 hidden h-[35px] w-[35px] place-items-center rounded-full border lg:grid"
+            className="absolute -right-3.5 top-1 hidden h-8.75 w-8.75 place-items-center rounded-full border lg:grid"
             style={{
               background: "var(--surface)",
               borderColor: "var(--border)",
@@ -93,16 +105,21 @@ export function Sidebar({
             {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
           </button>
         </div>
+
         <div
-          className={`mb-6 flex h-[58px] items-center gap-3 overflow-hidden rounded-xl border px-2 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
+          className={`mb-6 flex h-14.5 items-center gap-3 overflow-hidden rounded-xl border px-2 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
           style={{ borderColor: "var(--border)" }}
         >
           <span
-            className="grid h-[34px] w-[34px] flex-none place-items-center rounded-[9px] font-extrabold"
-            style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+            className="grid h-8.5 w-8.5 flex-none place-items-center rounded-[9px] font-extrabold"
+            style={{
+              background: "var(--accent-soft)",
+              color: "var(--accent)",
+            }}
           >
             TT
           </span>
+
           <span
             className={`whitespace-nowrap font-bold ${collapsed ? "lg:hidden" : ""}`}
           >
@@ -115,6 +132,7 @@ export function Sidebar({
             </span>
           </span>
         </div>
+
         <nav className="flex-1 overflow-auto">
           {groups.map((group) => (
             <div className="mb-6" key={group.label}>
@@ -124,17 +142,19 @@ export function Sidebar({
               >
                 {group.label}
               </div>
+
               {group.items.map(({ to, label, icon: Icon }) => {
                 const isActive =
                   to === "/"
                     ? pathname === "/"
                     : pathname === to || pathname.startsWith(`${to}/`);
+
                 return (
                   <Link
                     key={to}
                     href={to}
                     onClick={onNavigate}
-                    className={`my-1 flex h-[41px] items-center gap-3 whitespace-nowrap rounded-lg px-3 font-medium transition-colors ${collapsed ? "lg:justify-center lg:px-0" : ""} ${isActive ? "font-bold" : ""}`}
+                    className={`my-1 flex h-10.25 items-center gap-3 whitespace-nowrap rounded-lg px-3 font-medium transition-colors ${collapsed ? "lg:justify-center lg:px-0" : ""} ${isActive ? "font-bold" : ""}`}
                     style={{
                       background: isActive
                         ? "var(--accent-soft)"
@@ -145,6 +165,7 @@ export function Sidebar({
                     }}
                   >
                     <Icon size={18} strokeWidth={1.8} />
+
                     <span className={collapsed ? "lg:hidden" : ""}>
                       {label}
                     </span>
@@ -154,25 +175,38 @@ export function Sidebar({
             </div>
           ))}
         </nav>
+
         <div className="border-t pt-3" style={{ borderColor: "var(--border)" }}>
           <a
-            className={`my-1 flex h-[41px] items-center gap-3 rounded-lg px-3 font-medium ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
+            className={`my-1 flex h-10.25 items-center gap-3 rounded-lg px-3 font-medium ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
             style={{ color: "var(--text-secondary)" }}
             href="mailto:support@tastytreat.example"
           >
             <CircleHelp size={18} />
+
             <span className={collapsed ? "lg:hidden" : ""}>
               Help &amp; support
             </span>
           </a>
+
           <button
-            className={`my-1 flex h-[41px] w-full items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-left font-medium ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
+            className={`my-1 flex h-10.25 w-full items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-left font-medium transition-colors hover:bg-(--accent-soft) disabled:cursor-not-allowed disabled:opacity-60 ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
             style={{ color: "var(--text-secondary)" }}
-            onClick={() => router.push("/login")}
+            onClick={() => logout()}
+            disabled={isPending}
+            type="button"
           >
-            <LogOut size={18} />
-            <span className={collapsed ? "lg:hidden" : ""}>Sign out</span>
+            {isPending ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <LogOut size={18} />
+            )}
+
+            <span className={collapsed ? "lg:hidden" : ""}>
+              {isPending ? "Signing out..." : "Sign out"}
+            </span>
           </button>
+
           <div
             className={`px-2.5 pt-3 text-[10px] ${collapsed ? "lg:hidden" : ""}`}
             style={{ color: "var(--text-muted)" }}

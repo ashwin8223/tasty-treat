@@ -19,7 +19,7 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <article
-      className="rounded-xl border p-[18px] shadow-[var(--shadow)]"
+      className="rounded-xl border p-4.5 shadow-(--shadow)"
       style={{ background: "var(--surface)", borderColor: "var(--border)" }}
     >
       <div className="flex items-center justify-between">
@@ -30,7 +30,7 @@ export function StatCard({
           {label}
         </span>
         <span
-          className="grid h-[34px] w-[34px] place-items-center rounded-[9px]"
+          className="grid h-8.5 w-8.5 place-items-center rounded-[9px]"
           style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
         >
           <Icon size={19} />

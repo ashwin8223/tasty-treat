@@ -1,1198 +1,915 @@
-**# Tasty Treat**
-
-**### Restaurant Ordering & Management Platform**
-
-**\*\*Tasty Treat\*\*** is a full-stack portfolio project built around a fictional restaurant. It demonstrates the design and development of a customer-facing restaurant application and a separate administration application, supported by a shared backend architecture.
-
-The customer application provides restaurant discovery, menu browsing, customer authentication, ordering, reservations and account management. The wider platform is being developed with a separate administrative experience for restaurant operations.
-
-The project uses Next.js, React, TypeScript, Supabase and PostgreSQL, with a pnpm monorepo structure.
-
-**Live Demo:** https://tasty-treat-website.vercel.app  
-**Source Code:** https://github.com/ashwin8223/tasty-treat
-
-\> **\*\*Project status:\*\*** The customer application has reached its MVP feature-completion milestone. Final functional testing and deployment are the next steps. The administration application is a separate development workstream.
-
-Tasty Treat is a fictional restaurant created for software development and portfolio demonstration. Its restaurant identity, location, contact details and demonstration data are fictional. The underlying application functionality and engineering work are real.
-
-\---
-
-**## Table of Contents**
-
-1\. [Platform Overview]\(#platform-overview)
-
-2\. [Applications]\(#applications)
-
-3\. [Customer Application Features]\(#customer-application-features)
-
-4\. [Technology Stack]\(#technology-stack)
-
-5\. [System Architecture]\(#system-architecture)
-
-6\. [Customer Application Architecture]\(#customer-application-architecture)
-
-7\. [Authentication and Identity]\(#authentication-and-identity)
-
-8\. [Database Architecture]\(#database-architecture)
-
-9\. [Order Processing]\(#order-processing)
-
-10\. [Reservation Management]\(#reservation-management)
-
-11\. [Chatbot]\(#chatbot)
-
-12\. [Security]\(#security)
-
-13\. [Repository Organization]\(#repository-organization)
-
-14\. [Local Development]\(#local-development)
-
-15\. [Testing and Deployment]\(#testing-and-deployment)
-
-16\. [Roadmap]\(#roadmap)
-
-17\. [Ownership and Intellectual Property]\(#ownership-and-intellectual-property)
-
-18\. [License]\(#license)
-
-\---
-
-**## Platform Overview**
-
-Tasty Treat is organized around two complementary applications backed by shared infrastructure.
-
-\| Application      | Responsibility                                                                |
-
-\| ---------------- | ----------------------------------------------------------------------------- |
-
-\| Customer Website | Menu discovery, authentication, ordering, reservations and account management |
-
-\| Admin Portal     | Restaurant administration and operational management                          |
-
-\| Shared Backend   | Authentication, database persistence and application data                     |
-
-**### Platform objectives**
-
-\- Deliver a cohesive online restaurant experience.
-
-\- Demonstrate full-stack application development.
-
-\- Maintain clear boundaries between customer and administrative functionality.
-
-\- Use database-backed business operations and server-side validation.
-
-\- Apply authentication, authorization and data ownership controls.
-
-\- Establish a foundation for further development and deployment.
-
-\---
-
-**## Applications**
-
-**### 1. Customer Website**
-
-The customer website is the first completed application milestone.
-
-**\*\*Implemented functionality\*\***
-
-\- Responsive restaurant website.
-
-\- Home and About pages.
-
-\- Database-backed menu browsing.
-
-\- Cuisine and category exploration.
-
-\- Menu search and pagination.
-
-\- Shopping cart management.
-
-\- Customer registration and authentication.
-
-\- Email/password authentication.
-
-\- Google OAuth.
-
-\- Password recovery and reset.
-
-\- Checkout and COD order creation.
-
-\- Order confirmation.
-
-\- Customer order history.
-
-\- Customer profile and account management.
-
-\- Customer address management.
-
-\- Password management.
-
-\- Account deletion with historical record preservation.
-
-\- Reservation submission and confirmation.
-
-\- Contact form with server-side message submission.
-
-\- Rule-based menu assistance chatbot.
-
-\- Page-specific metadata and browser favicon assets.
-
-**\*\*Current payment method:\*\*** Cash on Delivery (COD).
+# Tasty Treat
+
+## Restaurant Ordering & Management Platform
+
+Tasty Treat is a full-stack restaurant ordering and management platform consisting of two independent web applications backed by a shared Supabase infrastructure.
+
+The platform provides customers with an online restaurant experience for discovering menu items, placing orders, making reservations and managing their accounts. It also provides restaurant administrators with a dedicated workspace for managing restaurant operations, menu configuration and business settings.
+
+The system is built using a modern TypeScript-based technology stack, with a pnpm monorepo architecture and a shared PostgreSQL database.
+
+**Customer Website:** https://tasty-treat-website.vercel.app
+**GitHub Repository:** https://github.com/ashwin8223/tasty-treat
+
+---
+
+## Contents
+
+1. [Platform Overview](#platform-overview)
+2. [Applications](#applications)
+3. [Customer Website](#customer-website)
+4. [Administration Portal](#administration-portal)
+5. [Technology Stack](#technology-stack)
+6. [System Architecture](#system-architecture)
+7. [Authentication and Authorization](#authentication-and-authorization)
+8. [Database Architecture](#database-architecture)
+9. [Order Processing](#order-processing)
+10. [Reservation Management](#reservation-management)
+11. [Security](#security)
+12. [Repository Structure](#repository-structure)
+13. [Local Development](#local-development)
+14. [Environment Configuration](#environment-configuration)
+15. [Build and Verification](#build-and-verification)
+16. [Deployment](#deployment)
+17. [Development Roadmap](#development-roadmap)
+18. [Ownership and License](#ownership-and-license)
+
+---
+
+## Platform Overview
+
+Tasty Treat is organized into two applications that serve different user groups while sharing the same backend infrastructure.
+
+| Application           | Purpose                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| Customer Website      | Restaurant discovery, menu browsing, ordering, reservations and account management        |
+| Administration Portal | Restaurant configuration, menu administration, table management and operational workflows |
+| Shared Backend        | Authentication, database persistence, application data and access control                 |
+
+### Platform capabilities
+
+- Customer-facing restaurant website.
+- Dedicated administration application.
+- Shared Supabase authentication and PostgreSQL database.
+- Database-driven menu and restaurant configuration.
+- Customer registration and account management.
+- Online order placement and order history.
+- Reservation submission.
+- Role-based administrative access.
+- Responsive interfaces with light and dark themes.
+
+## Applications
+
+### 1. Customer Website
+
+The customer application provides the online restaurant experience.
+
+**Implemented functionality**
+
+| Feature                 | Description                                         |
+| ----------------------- | --------------------------------------------------- |
+| Home                    | Restaurant landing page                             |
+| About                   | Restaurant information                              |
+| Menu                    | Database-backed menu browsing                       |
+| Cuisine filtering       | Browse menu items by cuisine                        |
+| Category filtering      | Browse menu items by category                       |
+| Search                  | Search menu items                                   |
+| Pagination              | Paginated menu browsing                             |
+| Shopping cart           | Add, remove and update cart items                   |
+| Customer authentication | Email/password and Google sign-in                   |
+| Password recovery       | Password reset workflow                             |
+| Checkout                | Customer and delivery information validation        |
+| Order creation          | Cash on Delivery order placement                    |
+| Order confirmation      | Order success experience                            |
+| Order history           | View previous customer orders                       |
+| Account management      | Customer profile management                         |
+| Address management      | Manage saved customer addresses                     |
+| Password management     | Update account password                             |
+| Account deletion        | Account removal with historical record preservation |
+| Reservations            | Submit and confirm reservation requests             |
+| Contact                 | Submit contact messages                             |
+| Chatbot                 | Rule-based menu assistance                          |
+| Metadata                | Page-specific metadata and favicon                  |
+
+**Payment support:** Cash on Delivery (COD).
 
 Online payment gateway integration is not currently implemented.
 
-**### 2. Admin Portal**
+### 2. Administration Portal
 
-The administration application is maintained as a separate application and development workstream.
+The administration application provides a separate workspace for restaurant operations.
 
-Its intended responsibilities include:
+It uses its own authentication flow and verifies administrative authorization independently of customer authentication.
 
-\- Restaurant operations dashboard.
+**Implemented foundation**
 
-\- Menu and category administration.
+| Module            | Functionality                                            | Status                 |
+| ----------------- | -------------------------------------------------------- | ---------------------- |
+| Authentication    | Admin email/password login                               | Implemented            |
+| Authorization     | Admin role verification and protected routes             | Implemented            |
+| Password recovery | Forgot-password and reset-password workflows             | Implemented            |
+| Dashboard         | Dashboard interface and existing overview components     | Initial implementation |
+| Categories        | Create, view, update and delete categories               | Supabase integrated    |
+| Cuisines          | Create, view, update and delete cuisines                 | Supabase integrated    |
+| Menu              | Manage menu items, availability and category assignments | Supabase integrated    |
+| Settings          | Manage restaurant operating and pricing settings         | Supabase integrated    |
+| Tables            | Manage restaurant tables and availability                | Supabase integrated    |
+| Orders            | Order administration                                     | Pending integration    |
+| Reservations      | Reservation administration                               | Pending integration    |
+| Customers         | Customer administration                                  | Pending integration    |
 
-\- Order management.
+The five foundational management modules are connected to Supabase and have been manually tested.
 
-\- Reservation management.
+The Orders and Reservations modules, dashboard analytics and related operational workflows are the next development milestones.
 
-\- Table and seating administration.
+### Administration interface
 
-\- Customer information management, subject to authorization.
+The Admin application includes:
 
-\- Operational statistics and analytics.
+- Responsive dashboard layout.
+- Collapsible navigation sidebar.
+- Global navigation search.
+- Keyboard shortcut for search (`Ctrl + K` / `⌘ + K`).
+- Light and dark themes.
+- Theme preference persistence.
+- Authenticated administrator profile.
+- Logout functionality.
+- Notification panel foundation.
+- Reusable UI components.
+- Toast notifications.
+- Form validation and confirmation dialogs.
 
-\- Restaurant configuration.
+Notifications will be connected to actual order and reservation events as those workflows are implemented.
 
-These are intended platform capabilities. Their implementation and authorization must be assessed against the current admin application before being described as completed.
+---
 
-**### 3. Shared Backend**
+## Customer Website
 
-Supabase provides the shared backend infrastructure:
+The customer application follows a feature-oriented architecture built with the Next.js App Router.
 
-\- PostgreSQL database.
+### Customer experience
 
-\- Authentication services.
+The application supports the customer journey from menu discovery to order placement and account management.
 
-\- Persistent application data.
+### Checkout and payment
 
-\- Shared customer, menu, order and reservation records.
+Checkout validates submitted customer information and cart contents before creating an order.
 
-\- Storage services where required.
+The current payment implementation supports Cash on Delivery.
 
-\---
+- Payment method: `cod`
+- Initial payment status: `pending`
+- Online payment processing: Not implemented
 
-**## Customer Application Features**
+### Customer identity
 
-\| Capability                    | Status      |
+Customer authentication is handled through Supabase Auth.
 
-\| ----------------------------- | ----------- |
+The application maintains a separate customer record in PostgreSQL, linked to the authenticated Supabase identity.
 
-\| Responsive customer website   | Implemented |
+This allows customer-facing business records to use the application's customer identifier rather than exposing authentication implementation details throughout the application.
 
-\| Menu retrieval from Supabase  | Implemented |
+---
 
-\| Cuisine and category browsing | Implemented |
+## Administration Portal
 
-\| Menu search and pagination    | Implemented |
+The Admin application is maintained as a separate Next.js application within the monorepo.
 
-\| Shopping cart                 | Implemented |
+### Authentication
 
-\| Email/password authentication | Implemented |
+- Email/password authentication.
+- Supabase Auth session management.
+- Protected application routes.
+- Admin role verification through `userRoles`.
+- Password recovery and reset.
+- Logout and query-cache clearing.
 
-\| Google OAuth                  | Integrated  |
+### Role-based access
 
-\| Password recovery and reset   | Implemented |
+Administrative permissions are verified against the `userRoles` table.
 
-\| Customer identity linkage     | Implemented |
+An authenticated user must have the `admin` role to access protected administration functionality.
 
-\| Checkout validation           | Implemented |
+Database access is additionally restricted through Supabase Row Level Security policies.
 
-\| COD order creation            | Implemented |
+### Management modules
 
-\| Order confirmation            | Implemented |
+**Categories**
 
-\| Customer order history        | Implemented |
+- Category listing.
+- Category creation and editing.
+- Cuisine association.
+- Linked menu-item counts.
+- Protection against deleting categories referenced by menu items.
+
+**Cuisines**
+
+- Cuisine listing.
+- Cuisine creation and editing.
+- Linked category counts.
+- Protection against deleting cuisines referenced by categories.
+
+**Menu**
 
-\| Profile management            | Implemented |
+- Menu-item listing.
+- Menu-item creation and editing.
+- Category assignment.
+- Cuisine information derived through category relationships.
+- Availability management.
+- Featured-item configuration.
+- Menu-item deletion with foreign-key protection.
 
-\| Address management            | Implemented |
+**Settings**
 
-\| Password management           | Implemented |
+- Restaurant opening time.
+- Restaurant closing time.
+- Delivery fee.
+- Minimum order amount.
+- Tax rate.
+- Reservation duration.
 
-\| Account deletion              | Implemented |
+**Tables**
 
-\| Reservation submission        | Implemented |
+- Table listing.
+- Table creation and editing.
+- Table number.
+- Seating capacity.
+- Table location.
+- Availability management.
+- Protection against deleting tables referenced by reservations.
 
-\| Reservation confirmation      | Implemented |
+### Admin application architecture
 
-\| Contact form                  | Implemented |
+The application separates:
 
-\| Rule-based chatbot            | Implemented |
+- Authentication and authorization.
+- Feature-specific API operations.
+- TanStack Query hooks.
+- Page-level components.
+- Shared UI components.
+- Theme and application providers.
 
-\| Page metadata and favicon     | Implemented |
+React Hook Form is used for form management, TanStack Query for server-state operations and React Hot Toast for user feedback.
 
-\| Final functional verification | Pending     |
+---
 
-\| Production deployment         | Pending     |
+## Technology Stack
 
-\---
+### Core application technologies
 
-**## Technology Stack**
+| Technology   | Responsibility                            |
+| ------------ | ----------------------------------------- |
+| Next.js      | Application framework and App Router      |
+| React        | Component-based user interfaces           |
+| TypeScript   | Static typing                             |
+| Tailwind CSS | Styling and responsive layouts            |
+| pnpm         | Package management and monorepo workspace |
+| Git          | Version control                           |
+| GitHub       | Source-code hosting                       |
 
-**### Customer application**
+### Backend and database
 
-\| Technology        | Responsibility                             |
+| Technology         | Responsibility                                 |
+| ------------------ | ---------------------------------------------- |
+| Supabase           | Backend platform                               |
+| PostgreSQL         | Relational database                            |
+| Supabase Auth      | Authentication and session management          |
+| Supabase SSR       | Server-side authentication and cookie handling |
+| Row Level Security | Database access control                        |
 
-\| ----------------- | ------------------------------------------ |
+### Customer application
 
-\| Next.js 16        | Full-stack framework and App Router        |
+| Technology             | Responsibility                     |
+| ---------------------- | ---------------------------------- |
+| Google OAuth           | Customer authentication            |
+| React Hot Toast        | Notifications                      |
+| Next.js Server Actions | Server-side application operations |
 
-\| React 19          | Component-based user interface             |
+### Administration application
 
-\| TypeScript        | Static typing                              |
+| Technology      | Responsibility                        |
+| --------------- | ------------------------------------- |
+| TanStack Query  | Server-state management               |
+| React Hook Form | Form state and validation             |
+| React Hot Toast | Mutation feedback and notifications   |
+| Lucide React    | Interface icons                       |
+| Supabase SSR    | Authentication and session management |
 
-\| Tailwind CSS 4    | Styling and responsive layouts             |
+### Infrastructure
 
-\| Supabase          | Backend services and database connectivity |
+| Platform | Responsibility                 |
+| -------- | ------------------------------ |
+| Vercel   | Customer application hosting   |
+| Supabase | Managed backend infrastructure |
+| GitHub   | Source control                 |
 
-\| Supabase Auth     | Authentication and session management      |
+---
 
-\| PostgreSQL        | Relational database                        |
+## System Architecture
 
-\| \`@supabase/ssr\`   | Cookie-aware Supabase clients              |
+Tasty Treat uses two independent frontend applications connected to shared backend services.
 
-\| Google OAuth      | Federated authentication                   |
-
-\| \`react-hot-toast\` | User notifications                         |
-
-\| pnpm              | Package management                         |
-
-\| Git and GitHub    | Version control                            |
-
-**### Administration application**
-
-The administration application is maintained separately from the customer application. Its implementation-specific framework, dependencies and versions should be documented from its own package manifest.
-
-**### Infrastructure**
-
-\| Technology     | Responsibility                       |
-
-\| -------------- | ------------------------------------ |
-
-\| Supabase       | Managed backend infrastructure       |
-
-\| Vercel         | Planned customer application hosting |
-
-\| GitHub         | Source control                       |
-
-\| Docker         | Future containerization              |
-
-\| GitHub Actions | Planned CI/CD automation             |
-
-\---
-
-**## System Architecture**
-
-The platform follows a two-application architecture backed by shared services.
-
-\`\`\`mermaid
-
+```mermaid
 flowchart TB
+    CUSTOMER["Customers"]
+    ADMIN["Restaurant Administrators"]
 
-    CUSTOMER["Customers"]
+    subgraph APPLICATIONS["Tasty Treat Applications"]
+        CUSTOMER_APP["Customer Website"]
+        ADMIN_APP["Administration Portal"]
+    end
 
-    STAFF["Restaurant Staff"]
+    subgraph BACKEND["Shared Supabase Backend"]
+        AUTH["Supabase Auth"]
+        DATABASE[("PostgreSQL Database")]
+        STORAGE["Supabase Storage"]
+    end
 
-    subgraph APPS["Tasty Treat Applications"]
+    CUSTOMER --> CUSTOMER_APP
+    ADMIN --> ADMIN_APP
 
-        CUSTOMER_APP["Customer Website"]
+    CUSTOMER_APP <--> AUTH
+    CUSTOMER_APP <--> DATABASE
+    CUSTOMER_APP <--> STORAGE
 
-        ADMIN_APP["Admin Portal"]
+    ADMIN_APP <--> AUTH
+    ADMIN_APP <--> DATABASE
+    ADMIN_APP <--> STORAGE
+```
 
-    end
+### Architectural principles
 
-    subgraph BACKEND["Shared Backend"]
+- Separate customer and administrator interfaces.
+- Shared backend and database.
+- Centralized authentication infrastructure.
+- Independent authorization for administrative functionality.
+- Feature-oriented application organization.
+- Database-backed business operations.
+- Server-side validation for sensitive operations.
+- Reusable UI and application components.
 
-        AUTH["Supabase Auth"]
+---
 
-        DB[("Supabase PostgreSQL")]
+## Authentication and Authorization
 
-        STORAGE["Supabase Storage"]
+Supabase Auth manages authentication and sessions across the platform.
 
-    end
+### Customer authentication
 
-    CUSTOMER --> CUSTOMER_APP
+The Customer application supports:
 
-    STAFF --> ADMIN_APP
+- Email/password authentication.
+- Google OAuth.
+- Password recovery and reset.
+- Cookie-based session management.
+- Customer identity linkage.
 
-    CUSTOMER_APP --> AUTH
+### Administrative authentication
 
-    CUSTOMER_APP --> DB
+The Admin application uses email/password authentication.
 
-    CUSTOMER_APP --> STORAGE
+Administrative authorization is verified separately using the `userRoles` table.
 
-    ADMIN_APP --> AUTH
+The Admin application protects its routes through its authentication proxy and server-side authorization checks.
 
-    ADMIN_APP --> DB
+### Identity relationship
 
-    ADMIN_APP --> STORAGE
+```mermaid
+flowchart TD
+    AUTH_USER["Supabase Auth User"]
+    ROLE["userRoles"]
+    CUSTOMER["customers"]
 
-\`\`\`
+    AUTH_USER --> ROLE
+    AUTH_USER --> CUSTOMER
 
-**### Architectural boundaries**
+    ROLE --> ADMIN_ACCESS["Administrative Access"]
+    CUSTOMER --> CUSTOMER_ACCESS["Customer Application Data"]
+```
 
-\| Layer                  | Responsibility                              |
+Customer and administrator permissions are separate. A customer account does not automatically receive administrative access.
 
-\| ---------------------- | ------------------------------------------- |
+---
 
-\| Presentation           | Customer and administrative interfaces      |
+## Database Architecture
 
-\| Routing                | Application navigation and page composition |
+Supabase PostgreSQL provides persistent storage for restaurant configuration, menu data, customer information, orders and reservations.
 
-\| Authentication         | Identity verification and session handling  |
+### Core database tables
 
-\| Authorization          | Role and resource access enforcement        |
+| Table               | Responsibility                                    |
+| ------------------- | ------------------------------------------------- |
+| `customers`         | Customer information and authentication linkage   |
+| `customerAddresses` | Customer delivery addresses                       |
+| `cuisines`          | Cuisine definitions                               |
+| `categories`        | Menu categories and cuisine relationships         |
+| `menu`              | Menu items, descriptions, prices and availability |
+| `orders`            | Customer order records                            |
+| `orderItems`        | Individual items associated with orders           |
+| `reservations`      | Customer reservation records                      |
+| `tables`            | Restaurant table information                      |
+| `reservationTables` | Reservation-to-table relationships                |
+| `settings`          | Restaurant operating and pricing configuration    |
+| `contactMessages`   | Customer contact submissions                      |
+| `userRoles`         | Administrative role assignments                   |
 
-\| Application operations | Business rules and server-side validation   |
+### Entity relationships
 
-\| Data access            | Database queries and data retrieval         |
-
-\| Persistence            | PostgreSQL relational data                  |
-
-\| Storage                | Application assets and uploaded files       |
-
-\---
-
-**## Customer Application Architecture**
-
-The customer application uses the Next.js App Router with React components and server-side application operations.
-
-\`\`\`mermaid
-
-flowchart TB
-
-    USER["Customer"]
-
-    BROWSER["Browser"]
-
-    subgraph APP["Customer Next.js Application"]
-
-        UI["React UI and Components"]
-
-        ROUTER["App Router"]
-
-        AUTH_CLIENT["Supabase Auth Integration"]
-
-        SERVER_OPS["Server Actions and API Routes"]
-
-        DATA_LAYER["Data Access Layer"]
-
-        PROXY["Session Refresh Proxy"]
-
-        CHATBOT["Chatbot Components"]
-
-    end
-
-    subgraph SERVICES["Backend Services"]
-
-        AUTH["Supabase Auth"]
-
-        GOOGLE["Google OAuth"]
-
-        DB[("Supabase PostgreSQL")]
-
-    end
-
-    USER --> BROWSER
-
-    BROWSER --> UI
-
-    UI --> ROUTER
-
-    UI --> AUTH_CLIENT
-
-    UI --> SERVER_OPS
-
-    UI --> CHATBOT
-
-    AUTH_CLIENT <--> AUTH
-
-    AUTH <--> GOOGLE
-
-    PROXY <--> AUTH
-
-    SERVER_OPS --> DATA_LAYER
-
-    DATA_LAYER --> DB
-
-    CHATBOT --> DB
-
-\`\`\`
-
-**### Customer application responsibilities**
-
-\- Render customer-facing pages and reusable components.
-
-\- Handle authenticated customer interactions.
-
-\- Validate submitted information through trusted server-side operations.
-
-\- Retrieve menu and restaurant information.
-
-\- Create customer orders using authoritative database values.
-
-\- Maintain customer-specific data access restrictions.
-
-\- Provide navigation and customer assistance.
-
-**### Server-side operations**
-
-Server actions are organized under the customer application's data layer. Privileged operations remain server-side and validate the relevant user identity and submitted data.
-
-\---
-
-**## Authentication and Identity**
-
-Supabase Auth manages customer identity and authentication.
-
-The customer application supports:
-
-\- Google OAuth.
-
-\- Email/password authentication.
-
-\- Password recovery and reset.
-
-\- Cookie-based session handling.
-
-\- Authentication identity linkage to application customer records.
-
-**### Customer identity model**
-
-Authentication identity and application customer identity are maintained separately.
-
-\- Supabase Auth identifies a user using a UUID.
-
-\- The \`customers\` table retains its numeric customer ID.
-
-\- \`customers.authUserId\` links the customer record to the Supabase Auth identity.
-
-\- Orders and reservations reference the application customer record.
-
-**### Account deletion and historical data**
-
-Account deletion is designed to preserve historical business records.
-
-The application removes the customer's authentication identity and associated account information while anonymizing the customer record where historical orders and reservations depend on it.
-
-This avoids unintentionally deleting historical order and reservation relationships.
-
-**### Administrative identity**
-
-Administrative access must be independently authorized.
-
-Customer authentication alone must never grant administrative permissions.
-
-\---
-
-**## Database Architecture**
-
-Supabase PostgreSQL provides relational persistence for restaurant, customer, ordering, reservation and configuration data.
-
-**### Core entities**
-
-\| Entity              | Responsibility                                 |
-
-\| ------------------- | ---------------------------------------------- |
-
-\| \`customers\`         | Customer records and authentication linkage    |
-
-\| \`cuisines\`          | Cuisine definitions                            |
-
-\| \`categories\`        | Menu categories                                |
-
-\| \`menu\`              | Dishes, pricing and availability               |
-
-\| \`orders\`            | Customer order records                         |
-
-\| \`orderItems\`        | Items associated with an order                 |
-
-\| \`reservations\`      | Customer reservation records                   |
-
-\| \`tables\`            | Restaurant table information                   |
-
-\| \`reservationTables\` | Reservation-to-table relationships             |
-
-\| \`settings\`          | Restaurant operating and pricing configuration |
-
-**### Relationship overview**
-
-\`\`\`mermaid
-
+```mermaid
 erDiagram
+    AUTH_USERS ||--o| CUSTOMERS : identifies
+    AUTH_USERS ||--o| USER_ROLES : has
+    CUSTOMERS ||--o{ CUSTOMER_ADDRESSES : owns
+    CUSTOMERS ||--o{ ORDERS : places
+    CUSTOMERS ||--o{ RESERVATIONS : makes
 
-    AUTH_USERS ||--o| CUSTOMERS : identifies
+    CUISINES ||--o{ CATEGORIES : contains
+    CATEGORIES ||--o{ MENU : classifies
 
-    CUSTOMERS ||--o{ ORDERS : places
+    ORDERS ||--|{ ORDER_ITEMS : contains
+    MENU ||--o{ ORDER_ITEMS : references
 
-    CUSTOMERS ||--o{ RESERVATIONS : makes
+    RESERVATIONS ||--o{ RESERVATION_TABLES : assigns
+    TABLES ||--o{ RESERVATION_TABLES : allocated_to
+```
 
-    CUISINES ||--o{ CATEGORIES : contains
+`AUTH_USERS` represents Supabase-managed authentication identities.
 
-    CATEGORIES ||--o{ MENU : classifies
+### Data integrity
 
-    ORDERS ||--|{ ORDER_ITEMS : contains
+The database uses relational constraints and foreign keys to maintain relationships between customers, menu items, orders, reservations and tables.
 
-    MENU ||--o{ ORDER_ITEMS : references
+Examples:
 
-    RESERVATIONS ||--o{ RESERVATION_TABLES : assigns
+- Orders reference customers.
+- Order items reference their parent order and menu item.
+- Categories reference cuisines.
+- Menu items reference categories.
+- Reservations reference customers.
+- Reservation-table relationships use a junction table.
 
-    TABLES ||--o{ RESERVATION_TABLES : allocated_to
+### Database access
 
-\`\`\`
+Row Level Security is enabled on application tables.
 
-\`AUTH_USERS\` represents Supabase-managed authentication records, not a separately maintained application table.
+Customer access is governed by customer ownership policies where applicable. Administrative operations use policies that verify the authenticated user's administrative role.
 
-**### Data integrity considerations**
+---
 
-\- Customer IDs remain numeric at the application level.
+## Order Processing
 
-\- Supabase Auth UUIDs are linked through \`customers.authUserId\`.
+The customer checkout flow uses database-backed information to validate orders.
 
-\- Orders reference customers through \`customerId\`.
-
-\- Order items reference orders and menu items.
-
-\- Reservation-table associations use a junction table.
-
-\- Checkout retrieves authoritative menu pricing and availability.
-
-\- Checkout totals are calculated server-side using database-backed pricing and restaurant settings.
-
-\---
-
-**## Order Processing**
-
-Checkout validates submitted information on the server and uses authoritative database values instead of trusting client-submitted prices or totals.
-
-\`\`\`mermaid
-
+```mermaid
 flowchart TD
+    START["Customer Checkout"]
+    AUTH["Verify Authentication"]
+    CUSTOMER["Resolve Customer Record"]
+    VALIDATE["Validate Customer and Delivery Details"]
+    CART["Validate Cart Items and Quantities"]
+    MENU["Retrieve Menu Prices and Availability"]
+    SETTINGS["Retrieve Restaurant Settings"]
+    TOTAL["Calculate Order Totals"]
+    CREATE["Create Order"]
+    ITEMS["Create Order Items"]
+    SUCCESS["Order Confirmation"]
 
-    START["Customer starts checkout"]
+    START --> AUTH
+    AUTH --> CUSTOMER
+    CUSTOMER --> VALIDATE
+    VALIDATE --> CART
+    CART --> MENU
+    MENU --> SETTINGS
+    SETTINGS --> TOTAL
+    TOTAL --> CREATE
+    CREATE --> ITEMS
+    ITEMS --> SUCCESS
+```
 
-    AUTH["Verify authenticated user"]
+### Checkout validation
 
-    CUSTOMER["Resolve linked customer"]
+The customer checkout implementation includes:
 
-    DETAILS["Validate checkout details"]
+- Authenticated-user verification.
+- Customer identity resolution.
+- Customer and delivery information validation.
+- Cart item and quantity validation.
+- Duplicate-item detection.
+- Menu availability verification.
+- Database-backed price retrieval.
+- Server-side subtotal and total calculations.
+- Tax and delivery-fee calculation.
+- Minimum-order validation.
+- Order creation linked to the customer record.
 
-    CART["Validate cart items and quantities"]
+Client-submitted prices and totals are not treated as authoritative values.
 
-    PRICE["Retrieve authoritative menu prices"]
+### Payment processing
 
-    SETTINGS["Retrieve restaurant settings"]
+Cash on Delivery is the currently supported payment method.
 
-    TOTAL["Calculate subtotal, tax and total"]
+Online payment gateway integration and payment reconciliation are future development items.
 
-    ORDER["Create order record"]
+**Engineering consideration:** The current order creation flow uses best-effort cleanup if order-item insertion fails. Stronger database transaction guarantees remain part of future hardening.
 
-    ITEMS["Create order-item records"]
+---
 
-    SUCCESS["Return order confirmation"]
+## Reservation Management
 
-    START --> AUTH
+The Customer application supports reservation submission and confirmation.
 
-    AUTH --> CUSTOMER
+The database includes:
 
-    CUSTOMER --> DETAILS
+- Customer reservation records.
+- Restaurant table records.
+- Reservation-to-table relationships.
 
-    DETAILS --> CART
+The reservation workflow is designed to connect customer booking requests with restaurant-side table administration.
 
-    CART --> PRICE
+The Admin reservation-management workflow and operational table allocation are still under development.
 
-    PRICE --> SETTINGS
+---
 
-    SETTINGS --> TOTAL
+## Security
 
-    TOTAL --> ORDER
+Security is enforced across the application and database layers.
 
-    ORDER --> ITEMS
+### Authentication and authorization
 
-    ITEMS --> SUCCESS
+- Supabase Auth manages user identities and sessions.
+- Customer and administrator access are separated.
+- Administrative access requires role verification.
+- Protected Admin routes enforce authorization.
+- Database policies restrict unauthorized access.
 
-\`\`\`
+### Credential management
 
-**### Current checkout safeguards**
+The applications use separate public and server-only configuration.
 
-\- Server-side authenticated-user verification.
+| Variable                   | Purpose                                   | Exposure             |
+| -------------------------- | ----------------------------------------- | -------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL                      | Public               |
+| `NEXT_PUBLIC_SUPABASE_KEY` | Supabase publishable key                  | Public               |
+| `SUPABASE_URL`             | Server-side Supabase project URL          | Server configuration |
+| `SUPABASE_KEY`             | Privileged server-side key where required | Server-only secret   |
 
-\- Customer identity resolved through authenticated identity.
+Privileged credentials must never be exposed through client components, browser requests or public environment variables.
 
-\- Input validation for customer and delivery information.
+### Additional safeguards
 
-\- Cart item and quantity validation.
+- Row Level Security.
+- Foreign-key constraints.
+- Customer ownership validation.
+- Server-side input validation.
+- Database-backed pricing.
+- Administrative role verification.
+- Protected authentication routes.
 
-\- Duplicate-item detection.
+---
 
-\- Menu availability verification.
+## Repository Structure
 
-\- Database-backed price retrieval.
+Tasty Treat is organized as a pnpm monorepo.
 
-\- Server-side total calculation.
-
-\- Minimum-order and delivery-fee validation.
-
-\- Order creation linked to the existing customer record.
-
-**### Payment handling**
-
-The current checkout supports Cash on Delivery.
-
-\- Payment method: \`cod\`
-
-\- Initial payment status: \`pending\`
-
-\- Online payment gateway: Not implemented.
-
-The administrative application is expected to support subsequent order and payment-status management.
-
-**\*\*Known engineering consideration:\*\*** The current order creation flow uses best-effort cleanup if order-item insertion fails. Full database transaction boundaries and payment reconciliation remain future hardening work.
-
-\---
-
-**## Reservation Management**
-
-The customer application provides reservation submission and confirmation experiences.
-
-The database model includes:
-
-\- Customer reservation records.
-
-\- Restaurant table information.
-
-\- Reservation-to-table associations through \`reservationTables\`.
-
-The reservation workflow connects customer booking requests with the shared reservation data model.
-
-\`\`\`mermaid
-
-flowchart TD
-
-    CUSTOMER["Customer"]
-
-    REQUEST["Reservation Request"]
-
-    VALIDATION["Validate Booking Details"]
-
-    RECORD["Create Reservation"]
-
-    CONFIRMATION["Reservation Confirmation"]
-
-    ADMIN["Future Admin Reservation Management"]
-
-    CUSTOMER --> REQUEST
-
-    REQUEST --> VALIDATION
-
-    VALIDATION --> RECORD
-
-    RECORD --> CONFIRMATION
-
-    RECORD --> ADMIN
-
-\`\`\`
-
-Detailed restaurant-side reservation administration and operational table allocation remain part of the wider platform development.
-
-\---
-
-**## Chatbot**
-
-The customer website includes a rule-based chatbot intended to assist visitors with common restaurant questions and menu discovery.
-
-The chatbot is modularized into reusable components, a custom React hook, constants, types and utility functions.
-
-**### Chatbot responsibilities**
-
-\| Module                    | Responsibility                              |
-
-\| ------------------------- | ------------------------------------------- |
-
-\| \`Chatbot.tsx\`             | Main chatbot composition                    |
-
-\| \`ChatHeader.tsx\`          | Chat header and close control               |
-
-\| \`ChatMessages.tsx\`        | Message rendering and recommendations       |
-
-\| \`ChatInput.tsx\`           | Message input and submission                |
-
-\| \`ChatLauncher.tsx\`        | Chat open/close launcher                    |
-
-\| \`useChatbot.ts\`           | Message state and conversation handling     |
-
-\| \`message-utils.ts\`        | Intent matching and replies                 |
-
-\| \`recommendation-utils.ts\` | Menu filtering and recommendation selection |
-
-\| \`constants.ts\`            | Suggested questions and chatbot intents     |
-
-\| \`types.ts\`                | Shared chatbot types                        |
-
-The current chatbot uses predefined intent patterns and menu recommendations. LLM-based conversational capabilities are not part of the current implementation.
-
-\---
-
-**## Security**
-
-Security is treated as an application-wide responsibility.
-
-**### Current approach**
-
-\- Supabase Auth manages customer identity and authentication sessions.
-
-\- Server-side operations verify authenticated users.
-
-\- Customer records are linked using verified authentication identities.
-
-\- Checkout validates user input and database-backed pricing on the server.
-
-\- Privileged Supabase credentials are restricted to server-side code.
-
-\- Database policies restrict public access.
-
-\- Account operations preserve historical business records.
-
-**### Credential separation**
-
-\| Credential                 | Purpose                           | Exposure             |
-
-\| -------------------------- | --------------------------------- | -------------------- |
-
-\| \`NEXT_PUBLIC_SUPABASE_URL\` | Supabase project endpoint         | Public configuration |
-
-\| \`NEXT_PUBLIC_SUPABASE_KEY\` | Supabase publishable key          | Public configuration |
-
-\| \`SUPABASE_KEY\`             | Privileged server-side operations | Server-only secret   |
-
-The privileged secret must never be exposed through client components, browser requests, public environment variables or committed source code.
-
-The privileged server-side client can bypass Row Level Security. Operations using it must verify identity, authorization and resource ownership in trusted server-side code.
-
-**### Customer and administrator separation**
-
-The customer and administration applications must enforce separate authorization policies.
-
-Important controls include:
-
-\- Role-based access control.
-
-\- Server-side authorization.
-
-\- Row Level Security.
-
-\- Customer ownership validation.
-
-\- Administrative route protection.
-
-\- Secure handling of privileged credentials.
-
-\- Restricted demonstration account permissions.
-
-\---
-
-**## Repository Organization**
-
-Tasty Treat uses a pnpm monorepo structure.
-
-\`\`\`text
-
+```text
 tasty-treat/
-
+│
 ├── apps/
-
-│   ├── customer/
-
-│   │   ├── public/
-
-│   │   ├── src/
-
-│   │   │   ├── app/
-
-│   │   │   ├── components/
-
-│   │   │   ├── data/
-
-│   │   │   └── features/
-
-│   │   ├── package.json
-
-│   │   └── ...
-
-│   └── admin/
-
-│       └── Administration application
-
+│   │
+│   ├── customer/
+│   │   ├── public/
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   ├── components/
+│   │   │   ├── data/
+│   │   │   └── features/
+│   │   └── package.json
+│   │
+│   └── admin/
+│       ├── public/
+│       ├── src/
+│       │   ├── app/
+│       │   ├── components/
+│       │   │   ├── layout/
+│       │   │   ├── providers/
+│       │   │   └── ui/
+│       │   ├── data/
+│       │   ├── features/
+│       │   │   ├── auth/
+│       │   │   ├── categories/
+│       │   │   ├── cuisines/
+│       │   │   ├── customers/
+│       │   │   ├── dashboard/
+│       │   │   ├── menu/
+│       │   │   ├── orders/
+│       │   │   ├── reservations/
+│       │   │   ├── settings/
+│       │   │   └── tables/
+│       │   └── lib/
+│       ├── package.json
+│       └── ...
+│
 ├── packages/
-
-│   └── Shared packages, where applicable
-
+│   └── Shared packages, where applicable
+│
 ├── pnpm-workspace.yaml
-
 ├── package.json
-
 ├── pnpm-lock.yaml
-
 └── README.md
+```
 
-\`\`\`
+### Feature organization
 
-The tree illustrates the workspace organization. Individual application directories may contain additional files and modules.
+The Admin application follows a feature-oriented structure.
 
-**### Customer application organization**
+Each integrated feature separates:
 
-The customer application separates routing, reusable components, data operations and feature-specific functionality.
+- API functions and database operations.
+- TanStack Query hooks.
+- Feature-specific components and pages.
+- Form handling and validation.
 
-\`\`\`text
+Shared components and providers are maintained separately to avoid duplicating common application functionality.
 
-apps/customer/src/
+---
 
-├── app/
+## Local Development
 
-│   ├── about/
+### Prerequisites
 
-│   ├── account/
+- Node.js compatible with the project dependencies.
+- pnpm.
+- Git.
+- A Supabase project.
+- Google OAuth credentials if Google sign-in is enabled.
 
-│   ├── api/
+### 1. Clone the repository
 
-│   ├── auth/
-
-│   ├── cart/
-
-│   ├── checkout/
-
-│   ├── contact/
-
-│   ├── forgot-password/
-
-│   ├── login/
-
-│   ├── menu/
-
-│   ├── orders/
-
-│   ├── reservations/
-
-│   ├── reset-password/
-
-│   ├── layout.tsx
-
-│   ├── page.tsx
-
-│   └── not-found.tsx
-
-├── components/
-
-├── data/
-
-│   └── actions/
-
-└── features/
-
-\`\`\`
-
-\---
-
-**## Local Development**
-
-**### Prerequisites**
-
-\- Node.js compatible with the project.
-
-\- pnpm.
-
-\- Git.
-
-\- Supabase project.
-
-\- Google OAuth credentials if Google sign-in is enabled.
-
-**### 1. Clone the repository**
-
-\`\`\`bash
-
-git clone https\://github.com/ashwin8223/tasty-treat.git
+```bash
+git clone https://github.com/ashwin8223/tasty-treat.git
 
 cd tasty-treat
+```
 
-\`\`\`
+### 2. Install dependencies
 
-**### 2. Install dependencies**
+Run from the monorepo root:
+
+```bash
+pnpm install
+```
+
+### 3. Configure environment variables
+
+Create the required `.env.local` files in the respective application directories.
+
+See [Environment Configuration](#environment-configuration).
+
+### 4. Run the Customer application
 
 From the monorepo root:
 
-\`\`\`bash
+```bash
+pnpm --filter @tasty-treat/customer dev
+```
 
-pnpm install
+Customer application:
 
-\`\`\`
+```text
+http://localhost:3000
+```
 
-**### 3. Configure environment variables**
+### 5. Run the Admin application
 
-Create \`.env.local\` in the customer application directory.
+From the monorepo root:
 
-\`\`\`env
+```bash
+pnpm --filter @tasty-treat/admin dev
+```
 
-\# Supabase project configuration
+Use the development URL displayed by Next.js in the terminal. If port 3000 is occupied by the Customer application, Next.js may select another available port.
 
-SUPABASE_URL=your_supabase_project_url
+---
 
-SUPABASE_KEY=your_supabase_secret_key
+## Environment Configuration
 
-\# Public Supabase configuration
+Environment variables must be configured separately for the Customer and Admin applications.
 
+### Customer application
+
+Create:
+
+```text
+apps/customer/.env.local
+```
+
+Configure the variables required by the Customer application:
+
+```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-
 NEXT_PUBLIC_SUPABASE_KEY=your_supabase_publishable_key
 
-\`\`\`
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_KEY=your_server_side_supabase_key
+```
 
-Use the actual variable names expected by the application configuration. Never commit actual credentials or \`.env.local\`.
+### Admin application
 
-**### 4. Configure authentication**
+Create:
+
+```text
+apps/admin/.env.local
+```
+
+Configure:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_KEY=your_supabase_publishable_key
+
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_KEY=your_server_side_supabase_key
+```
+
+Use the appropriate Supabase keys for the installed project configuration.
+
+Never commit `.env.local` files or privileged credentials to source control.
+
+### Supabase authentication configuration
 
 In the Supabase Dashboard:
 
-1\. Enable the authentication providers required by the application.
+1. Configure the required authentication providers.
+2. Configure Google OAuth credentials for customer Google sign-in.
+3. Configure the Site URL.
+4. Add the appropriate local and production callback URLs to the allowed redirect URLs.
+5. Configure email delivery for password recovery in production.
 
-2\. Configure Google OAuth credentials if Google sign-in is used.
+The authentication callback path is:
 
-3\. Set the application Site URL.
+```text
+/auth/callback
+```
 
-4\. Add the local callback URL to the allowed redirect URLs.
+The exact redirect URLs should match the application and environment being configured.
 
-Local callback URL:
+---
 
-\`\`\`text
+## Build and Verification
 
-http\://localhost:3000/auth/callback
+Run commands from the monorepo root.
 
-\`\`\`
+### Customer application
 
-**### 5. Start the customer application**
+Development:
 
-From the monorepo root:
-
-\`\`\`bash
-
+```bash
 pnpm --filter @tasty-treat/customer dev
+```
 
-\`\`\`
+TypeScript verification:
 
-Open:
-
-\`\`\`text
-
-http\://localhost:3000
-
-\`\`\`
-
-**### 6. Run TypeScript checks**
-
-\`\`\`bash
-
+```bash
 pnpm --filter @tasty-treat/customer exec tsc --noEmit
+```
 
-\`\`\`
+Production build:
 
-**### 7. Create a production build**
-
-\`\`\`bash
-
+```bash
 pnpm --filter @tasty-treat/customer build
-
-\`\`\`
-
-The administration application has its own development and configuration requirements.
-
-\---
-
-**## Testing and Deployment**
-
-**### Current milestone**
-
-The customer application has reached MVP feature completion and is deployed to Vercel. The following manual production verification has been completed; additional production-readiness checks remain.
-
-**\*\*Manual production verification completed\*\***
-
-\- Existing-customer Google sign-in.
-
-\- New-customer Google sign-up and Supabase customer-record creation.
-
-\- Email/password login.
-
-\- Password recovery email delivery and password reset.
-
-\- Session persistence after refresh and reopening the browser tab.
-
-\- Sign-out and protected-page access behavior.
-
-These checks were performed manually in the production browser. They do not represent an automated test suite.
-
-**\*\*Technical verification\*\***
-
-\- TypeScript checks.
-
-\- Production build.
-
-\- Environment variable configuration.
-
-\- Supabase authentication redirect configuration.
-
-\- Database access and Row Level Security review.
-
-\- Verification that privileged credentials are not exposed.
-
-\- Production deployment smoke tests.
-
-**### Customer production deployment**
-
-\| Component            | Platform            |
-
-\| -------------------- | ------------------- |
-
-\| Customer application | Vercel              |
-
-\| Database             | Supabase PostgreSQL |
-
-\| Authentication       | Supabase Auth       |
-
-\| Source control       | GitHub              |
-
-The customer application is deployed at https://tasty-treat-website.vercel.app. The deployment is connected to the GitHub main branch, so pushes to main trigger a Vercel production deployment. A custom domain can be configured later if required.
-
-**### Deployment considerations**
-
-\- Configure production environment variables in the hosting platform.
-
-\- Configure Supabase production Site URL and allowed redirect URLs.
-
-\- Verify OAuth callback behavior.
-
-\- Confirm that privileged credentials remain server-only.
-
-\- Test authentication, ordering and reservations in the deployed environment.
-
-\- Use fictional demonstration data.
-
-\- Avoid real customer transactions.
-
-The customer application is deployed and the authentication smoke tests listed above have passed. Broader production-readiness checks remain ongoing.
-
-\---
-
-**## Roadmap**
-
-\| Workstream                           | Status                          |
-
-\| ------------------------------------ | ------------------------------- |
-
-\| Customer website and responsive UI   | Implemented                     |
-
-\| Database-backed menu                 | Implemented                     |
-
-\| Menu search and filtering            | Implemented                     |
-
-\| Cart experience                      | Implemented                     |
-
-\| Customer authentication              | Implemented                     |
-
-\| Google OAuth                         | Implemented                     |
-
-\| Account management                   | Implemented                     |
-
-\| Checkout and COD order creation      | Implemented                     |
-
-\| Order history                        | Implemented                     |
-
-\| Reservation submission               | Implemented                     |
-
-\| Contact form                         | Implemented                     |
-
-\| Chatbot modularization               | Implemented                     |
-
-\| Metadata and favicon                 | Implemented                     |
-
-\| Customer MVP functional verification | Pending                         |
-
-\| Customer production deployment       | Pending                         |
-
-\| Admin application                    | Separate development workstream |
-
-\| Menu administration                  | Planned / to be verified        |
-
-\| Order management                     | Planned / to be verified        |
-
-\| Reservation administration           | Planned / to be verified        |
-
-\| Operational analytics                | Planned / to be verified        |
-
-\| Online payment integration           | Planned                         |
-
-\| Stronger transaction guarantees      | Planned                         |
-
-\| Expanded automated testing           | Planned                         |
-
-\| Docker workflow                      | Planned                         |
-
-\| GitHub Actions CI/CD                 | Planned                         |
-
-\| Production monitoring                | Planned                         |
-
-\---
-
-**## Ownership and Intellectual Property**
-
-**\*\*Tasty Treat, including its original source code, application architecture, custom components, documentation and project-specific implementations, is independently developed and owned by the project author.\*\***
-
-Copyright notice:
-
-\> Copyright © 2026 Ashwin. All rights reserved.
-
-This repository is provided for viewing and evaluation purposes only.
-
-No license or permission is granted to copy, reproduce, redistribute, publish, modify, create derivative works from, sublicense, sell, commercially exploit, or otherwise use the source code or substantial portions of this project without prior written permission from the copyright owner.
-
-Public repository visibility does not grant permission to reuse, copy, modify, redistribute or claim this project or its original code as another person's work.
-
-Third-party libraries, frameworks, dependencies, trademarks and other materials remain subject to their respective owners' licenses and terms.
-
-The copyright owner retains all rights not expressly granted.
-
-\---
-
-**## License**
-
-**\*\*Proprietary — All Rights Reserved\*\***
-
-Copyright © 2026 Ashwin.
-
-This project is not open source and is not offered under an MIT, Apache, GPL or other open-source license.
-
-All rights to the original project source code and original project-specific materials are reserved by the copyright owner.
-
-See the repository's \`LICENSE\` file for the applicable terms.
-
-\---
-
-\<div align="center">
-
-**### Tasty Treat**
-
-_\_Good food. Great moments.\__
-
-**\*\*Restaurant Ordering & Management Platform\*\***
+```
+
+### Administration application
+
+Development:
+
+```bash
+pnpm --filter @tasty-treat/admin dev
+```
+
+TypeScript verification:
+
+```bash
+pnpm --filter @tasty-treat/admin typecheck
+```
+
+Production build:
+
+```bash
+pnpm --filter @tasty-treat/admin build
+```
+
+Both applications should pass their respective checks before deployment.
+
+---
+
+## Deployment
+
+### Customer application
+
+| Component         | Platform            |
+| ----------------- | ------------------- |
+| Customer frontend | Vercel              |
+| Backend           | Supabase            |
+| Database          | Supabase PostgreSQL |
+| Authentication    | Supabase Auth       |
+| Source control    | GitHub              |
+
+The Customer application is deployed at:
+
+https://tasty-treat-website.vercel.app
+
+The deployment is connected to the GitHub repository's `main` branch.
+
+### Administration application
+
+The Admin application is developed as a separate application within the same monorepo.
+
+Its production deployment and environment configuration are part of the ongoing platform development.
+
+### Deployment requirements
+
+Before production deployment:
+
+- Configure application-specific environment variables.
+- Configure Supabase Site URL and redirect URLs.
+- Verify authentication and authorization.
+- Verify Row Level Security policies.
+- Ensure privileged credentials remain server-only.
+- Test customer ordering and reservation workflows.
+- Test administrative management operations.
+- Verify application builds and deployment behavior.
+
+---
+
+## Development Roadmap
+
+The following roadmap reflects the current implementation state.
+
+| Workstream                           | Status              |
+| ------------------------------------ | ------------------- |
+| Customer website                     | Implemented         |
+| Responsive customer interface        | Implemented         |
+| Database-backed menu                 | Implemented         |
+| Cuisine and category filtering       | Implemented         |
+| Search and pagination                | Implemented         |
+| Shopping cart                        | Implemented         |
+| Customer authentication              | Implemented         |
+| Google OAuth                         | Integrated          |
+| Password recovery                    | Implemented         |
+| Customer account management          | Implemented         |
+| Checkout and COD orders              | Implemented         |
+| Order history                        | Implemented         |
+| Reservation submission               | Implemented         |
+| Contact form                         | Implemented         |
+| Customer chatbot                     | Implemented         |
+| Customer deployment                  | Deployed            |
+| Admin authentication                 | Implemented         |
+| Admin role verification              | Implemented         |
+| Admin protected routes               | Implemented         |
+| Admin theme and layout               | Implemented         |
+| Category management                  | Supabase integrated |
+| Cuisine management                   | Supabase integrated |
+| Menu management                      | Supabase integrated |
+| Restaurant settings                  | Supabase integrated |
+| Table management                     | Supabase integrated |
+| Demo database seeding                | Upcoming            |
+| Admin order management               | Upcoming            |
+| Admin reservation management         | Upcoming            |
+| Customer management in Admin         | Upcoming            |
+| Dashboard analytics using live data  | Upcoming            |
+| Cross-application end-to-end testing | Upcoming            |
+| Online payment integration           | Future              |
+| Stronger transaction guarantees      | Future              |
+| Expanded automated testing           | Future              |
+| Production monitoring                | Future              |
+
+---
+
+## Ownership and License
 
 Copyright © 2026 Ashwin. All rights reserved.
 
-\</div>
+Tasty Treat, including its original source code, application architecture, custom components, documentation and project-specific implementations, is independently developed and owned by the project author.
+
+This repository is publicly accessible for viewing and evaluation purposes.
+
+No license or permission is granted to copy, reproduce, redistribute, publish, modify, create derivative works from, sublicense, sell, commercially exploit or otherwise use the original source code or substantial portions of this project without prior written permission from the copyright owner.
+
+Third-party libraries, frameworks, dependencies, trademarks and other materials remain subject to their respective licenses and terms.
+
+**License:** Proprietary — All Rights Reserved.
+
+---
+
+<p align="center">
+
+**Tasty Treat**
+
+_Good food. Great moments._
+
+Restaurant Ordering & Management Platform
+
+Copyright © 2026 Ashwin. All rights reserved.
+
+</p>

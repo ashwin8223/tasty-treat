@@ -59,14 +59,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         onNavigate={() => setMobileOpen(false)}
       />
       <main
-        className={`min-h-screen transition-all duration-200 ${collapsed ? "lg:ml-[82px]" : "lg:ml-[258px]"}`}
+        className={`min-h-screen transition-all duration-200 ${collapsed ? "lg:ml-20.5" : "lg:ml-64.5"}`}
       >
         <Topbar
           title={meta.title}
           subtitle={meta.subtitle}
           onMenuClick={() => setMobileOpen(true)}
         />
-        <div className="mx-auto max-w-[1600px] px-3.5 pb-8 pt-5 sm:px-5 lg:px-[34px] lg:pt-7">
+        <div className="mx-auto max-w-[1600px] px-3.5 pb-8 pt-5 sm:px-5 lg:px-8.5 lg:pt-7">
           {children}
         </div>
       </main>
