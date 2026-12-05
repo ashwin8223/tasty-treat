@@ -3,13 +3,28 @@ export type OrderStatus =
   | "Preparing"
   | "On the way"
   | "Pending"
-  | "Cancelled";
+  | "Confirmed"
+  | "Cancelled"
+  | "Unknown";
+
+export interface OrderItem {
+  id: number;
+  menuItemId: number | null;
+  name: string;
+  quantity: number | null;
+  unitPrice: number | null;
+  totalPrice: number | null;
+}
 
 export interface Order {
   id: string;
+  databaseId: number;
+  customerId: number | null;
   customer: string;
   date: string;
   amount: number;
   status: OrderStatus;
   method: string;
+  paymentStatus: string;
+  items: OrderItem[];
 }

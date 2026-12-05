@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  ChartNoAxesCombined,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
@@ -27,6 +28,7 @@ const groups = [
     label: "WORKSPACE",
     items: [
       { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+      { to: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
       { to: "/orders", label: "Orders", icon: ClipboardList },
       { to: "/reservations", label: "Reservations", icon: CalendarDays },
     ],

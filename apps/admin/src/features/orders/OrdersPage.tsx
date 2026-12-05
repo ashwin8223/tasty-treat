@@ -1,86 +1,107 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-  Search,
-  ShoppingBag,
-  Clock3,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react";
-import { formatCurrency, recentOrders } from "../../data/mockData";
-import { StatusBadge } from "./StatusBadge";
-
-const statusOptions = [
-  "All",
-  "Pending",
-  "Preparing",
-  "On the way",
-  "Completed",
-  "Cancelled",
-] as const;
+import { useEffect, useMemo, useState } from "react";
+import { XCircle, Lock } from "lucide-react";
+import { getCurrentUserRole } from "../../data/apiAuth";
+import { useOrders } from "./useOrders";
+import { useUpdateOrderStatus } from "./useUpdateOrderStatus";
+import type { UpdatableOrderStatus } from "./apiOrders";
+import { matchesOrderStatus, type StatusFilter } from "./orderUtils";
+import { OrdersFilters } from "./components/OrdersFilters";
+import { OrdersPagination } from "./components/OrdersPagination";
+import { OrdersTable } from "./components/OrdersTable";
+import { OrderCard } from "./components/OrderCard";
+import { OrdersSummary } from "./components/OrdersSummary";
 
 export function OrdersPage() {
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] =
-    useState<(typeof statusOptions)[number]>("All");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [isReadOnly, setIsReadOnly] = useState(true);
+  const [roleVerified, setRoleVerified] = useState(false);
+
+  const { data: orders = [], isLoading, isError, error } = useOrders();
+
+  const updateOrderStatus = useUpdateOrderStatus();
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function verifyRole() {
+      try {
+        const role = await getCurrentUserRole();
+
+        if (isMounted) {
+          setIsReadOnly(role !== "admin");
+          setRoleVerified(true);
+        }
+      } catch {
+        if (isMounted) {
+          setIsReadOnly(true);
+          setRoleVerified(true);
+        }
+      }
+    }
+
+    verifyRole();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const filteredOrders = useMemo(() => {
-    return recentOrders.filter((order) => {
+    const searchValue = search.trim().toLowerCase();
+
+    return orders.filter((order) => {
       const matchesSearch =
-        order.id.toLowerCase().includes(search.toLowerCase()) ||
-        order.customer.toLowerCase().includes(search.toLowerCase());
+        order.id.toLowerCase().includes(searchValue) ||
+        order.customer.toLowerCase().includes(searchValue);
 
-      const matchesStatus =
-        statusFilter === "All" || order.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesOrderStatus(order.status, statusFilter);
     });
-  }, [search, statusFilter]);
+  }, [orders, search, statusFilter]);
 
-  const totalOrders = recentOrders.length;
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
 
-  const pendingOrders = recentOrders.filter(
-    (order) => order.status === "Pending",
-  ).length;
+  // Keep the displayed page within the available page range.
+  const currentPage = Math.min(page, totalPages);
 
-  const preparingOrders = recentOrders.filter(
-    (order) => order.status === "Preparing",
-  ).length;
+  const paginatedOrders = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
 
-  const completedOrders = recentOrders.filter(
-    (order) => order.status === "Completed",
-  ).length;
+    return filteredOrders.slice(startIndex, startIndex + pageSize);
+  }, [filteredOrders, currentPage, pageSize]);
 
-  const summaryCards = [
-    {
-      label: "Total orders",
-      value: totalOrders,
-      icon: ShoppingBag,
-      description: "Orders in sample data",
-    },
-    {
-      label: "Pending orders",
-      value: pendingOrders,
-      icon: Clock3,
-      description: "Awaiting preparation",
-    },
-    {
-      label: "Preparing",
-      value: preparingOrders,
-      icon: ShoppingBag,
-      description: "Currently being prepared",
-    },
-    {
-      label: "Completed",
-      value: completedOrders,
-      icon: CheckCircle2,
-      description: "Successfully completed",
-    },
-  ];
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handleStatusFilterChange(value: StatusFilter) {
+    setStatusFilter(value);
+    setPage(1);
+  }
+
+  function handlePageSizeChange(size: number) {
+    setPageSize(size);
+    setPage(1);
+  }
+
+  function handleStatusChange(orderId: number, status: UpdatableOrderStatus) {
+    if (!roleVerified || isReadOnly) return;
+
+    updateOrderStatus.mutate({
+      orderId,
+      status,
+    });
+  }
+
+  const canEdit = roleVerified && !isReadOnly;
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className="mb-6">
         <h2
           className="m-0 text-xl font-extrabold tracking-tight sm:text-2xl"
@@ -97,217 +118,119 @@ export function OrdersPage() {
         </p>
       </div>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {summaryCards.map((card) => {
-          const Icon = card.icon;
+      {roleVerified && isReadOnly && (
+        <div
+          className="mb-5 flex items-center gap-2 rounded-lg border px-4 py-3 text-xs"
+          style={{
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+            color: "var(--text-secondary)",
+          }}
+        >
+          <Lock size={15} />
+          <span>Read-only access. Order status updates are disabled.</span>
+        </div>
+      )}
 
-          return (
-            <div
-              key={card.label}
-              className="rounded-xl border p-4 shadow-(--shadow)"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border)",
-              }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className="text-[11px] font-semibold"
-                  style={{ color: "var(--text-secondary)" }}
-                >
-                  {card.label}
-                </span>
-
-                <Icon size={18} style={{ color: "var(--accent)" }} />
-              </div>
-
-              <div className="mt-3 text-2xl font-extrabold">{card.value}</div>
-
-              <p
-                className="mb-0 mt-1 text-[10px]"
-                style={{ color: "var(--text-muted)" }}
-              >
-                {card.description}
-              </p>
-            </div>
-          );
-        })}
-      </div>
+      <OrdersSummary orders={orders} isLoading={isLoading} />
 
       <section
-        className="overflow-hidden rounded-xl border shadow-(--shadow)"
+        className="min-w-0 overflow-hidden rounded-xl border shadow-(--shadow)"
         style={{
           background: "var(--surface)",
           borderColor: "var(--border)",
         }}
       >
-        <div
-          className="flex flex-col justify-between gap-3 border-b p-4 sm:flex-row sm:items-center sm:p-5"
-          style={{ borderColor: "var(--border)" }}
-        >
-          <div>
-            <h3 className="m-0 text-sm font-bold">All orders</h3>
+        <OrdersFilters
+          search={search}
+          statusFilter={statusFilter}
+          totalOrders={filteredOrders.length}
+          onSearchChange={handleSearchChange}
+          onStatusFilterChange={handleStatusFilterChange}
+        />
+
+        {isLoading ? (
+          <div
+            className="px-5 py-12 text-center text-xs"
+            style={{ color: "var(--text-muted)" }}
+          >
+            Loading orders...
+          </div>
+        ) : isError ? (
+          <div className="px-5 py-12 text-center">
+            <XCircle
+              size={25}
+              className="mx-auto"
+              style={{ color: "var(--danger, #dc2626)" }}
+            />
+
+            <p className="mb-0 mt-3 text-xs font-semibold">
+              Unable to load orders
+            </p>
 
             <p
               className="mb-0 mt-1 text-[10px]"
               style={{ color: "var(--text-muted)" }}
             >
-              {filteredOrders.length} of {totalOrders} sample orders
+              {error instanceof Error
+                ? error.message
+                : "Something went wrong while fetching orders."}
             </p>
           </div>
-
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div
-              className="flex h-10 min-w-0 items-center gap-2 rounded-lg border px-3 sm:w-57.5"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--text-muted)",
-              }}
-            >
-              <Search size={16} />
-
-              <input
-                className="w-full bg-transparent text-xs outline-none"
-                style={{ color: "var(--text-primary)" }}
-                placeholder="Search order or customer..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+        ) : (
+          <>
+            <div className="space-y-3 p-3 md:hidden">
+              {paginatedOrders.map((order) => (
+                <OrderCard
+                  key={order.databaseId}
+                  order={order}
+                  canEdit={canEdit}
+                  isPending={updateOrderStatus.isPending}
+                  onStatusChange={handleStatusChange}
+                />
+              ))}
             </div>
 
-            <select
-              className="h-10 rounded-lg border px-3 text-xs outline-none"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--text-primary)",
-              }}
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(
-                  event.target.value as (typeof statusOptions)[number],
-                )
-              }
-              aria-label="Filter orders by status"
-            >
-              {statusOptions.map((status) => (
-                <option key={status} value={status}>
-                  {status === "All" ? "All statuses" : status}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+            <OrdersTable
+              orders={paginatedOrders}
+              canEdit={canEdit}
+              isPending={updateOrderStatus.isPending}
+              onStatusChange={handleStatusChange}
+            />
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[11px]">
-            <thead>
-              <tr>
-                {["Order", "Customer", "Order type", "Amount", "Status"].map(
-                  (heading) => (
-                    <th
-                      key={heading}
-                      className="border-b px-4 py-3 text-[9px] font-bold uppercase tracking-wider sm:px-5"
-                      style={{
-                        color: "var(--text-muted)",
-                        borderColor: "var(--border)",
-                      }}
-                    >
-                      {heading}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
+            {paginatedOrders.length === 0 && (
+              <div className="px-5 py-12 text-center">
+                <XCircle
+                  size={25}
+                  className="mx-auto"
+                  style={{ color: "var(--text-muted)" }}
+                />
 
-            <tbody>
-              {filteredOrders.map((order) => (
-                <tr key={order.id}>
-                  <td
-                    className="border-b px-4 py-4 font-bold sm:px-5"
-                    style={{
-                      color: "var(--accent)",
-                      borderColor: "var(--border-subtle)",
-                    }}
-                  >
-                    {order.id}
-                  </td>
+                <p className="mb-0 mt-3 text-xs font-semibold">
+                  No orders found
+                </p>
 
-                  <td
-                    className="border-b px-4 py-4 sm:px-5"
-                    style={{ borderColor: "var(--border-subtle)" }}
-                  >
-                    <strong
-                      className="block text-[11px]"
-                      style={{ color: "var(--text-primary)" }}
-                    >
-                      {order.customer}
-                    </strong>
+                <p
+                  className="mb-0 mt-1 text-[10px]"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {orders.length === 0
+                    ? "There are no orders yet."
+                    : "Try changing your search or status filter."}
+                </p>
+              </div>
+            )}
 
-                    <span
-                      className="mt-1 block text-[9px]"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      {order.date}
-                    </span>
-                  </td>
-
-                  <td
-                    className="border-b px-4 py-4 sm:px-5"
-                    style={{
-                      color: "var(--text-secondary)",
-                      borderColor: "var(--border-subtle)",
-                    }}
-                  >
-                    {order.method}
-                  </td>
-
-                  <td
-                    className="border-b px-4 py-4 font-bold sm:px-5"
-                    style={{
-                      color: "var(--text-primary)",
-                      borderColor: "var(--border-subtle)",
-                    }}
-                  >
-                    {formatCurrency(order.amount)}
-                  </td>
-
-                  <td
-                    className="border-b px-4 py-4 sm:px-5"
-                    style={{ borderColor: "var(--border-subtle)" }}
-                  >
-                    <StatusBadge status={order.status} />
-                  </td>
-                </tr>
-              ))}
-
-              {filteredOrders.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-5 py-12 text-center">
-                    <div className="flex flex-col items-center">
-                      <XCircle
-                        size={25}
-                        style={{ color: "var(--text-muted)" }}
-                      />
-
-                      <p className="mb-0 mt-3 text-xs font-semibold">
-                        No orders found
-                      </p>
-
-                      <p
-                        className="mb-0 mt-1 text-[10px]"
-                        style={{ color: "var(--text-muted)" }}
-                      >
-                        Try changing your search or status filter.
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+            <OrdersPagination
+              page={currentPage}
+              pageSize={pageSize}
+              totalOrders={filteredOrders.length}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              onPageSizeChange={handlePageSizeChange}
+            />
+          </>
+        )}
 
         <div
           className="border-t px-4 py-3 text-[10px] sm:px-5"
@@ -316,7 +239,7 @@ export function OrdersPage() {
             color: "var(--text-muted)",
           }}
         >
-          Demo data · Orders are not connected to Supabase.
+          Live data · Connected to Supabase.
         </div>
       </section>
     </div>

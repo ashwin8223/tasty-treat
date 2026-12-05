@@ -5,7 +5,44 @@ type LoginData = {
   password: string;
 };
 
-// Admin login
+export type AdminAppRole = "admin" | "demo_admin";
+
+const ADMIN_ACCESS_ERROR =
+  "This account is not authorized to access the Admin application.";
+
+const ROLE_VERIFICATION_ERROR =
+  "Your Admin access could not be verified. Please try again.";
+
+const DEMO_PASSWORD_ERROR =
+  "Password changes are disabled for the public Demo Admin account.";
+
+// Verify Admin application access and retrieve the user's role.
+
+async function ensureAdminAccess(userId: string): Promise<AdminAppRole> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase
+    .from("userRoles")
+    .select("role")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    await supabase.auth.signOut();
+    throw new Error(ROLE_VERIFICATION_ERROR);
+  }
+
+  const role = data?.role?.toLowerCase();
+
+  if (role !== "admin" && role !== "demo_admin") {
+    await supabase.auth.signOut();
+    throw new Error(ADMIN_ACCESS_ERROR);
+  }
+
+  return role;
+}
+
+// Admin and Demo Admin login.
 
 export async function login({ email, password }: LoginData) {
   const supabase = createClient();
@@ -17,10 +54,17 @@ export async function login({ email, password }: LoginData) {
 
   if (error) throw new Error(error.message);
 
+  if (!data.user) {
+    await supabase.auth.signOut();
+    throw new Error(ADMIN_ACCESS_ERROR);
+  }
+
+  await ensureAdminAccess(data.user.id);
+
   return data;
 }
 
-// Current authenticated user
+// Current authenticated user.
 
 export async function getCurrentUser() {
   const supabase = createClient();
@@ -36,10 +80,35 @@ export async function getCurrentUser() {
 
   if (error) throw new Error(error.message);
 
+  if (!data.user) return null;
+
+  await ensureAdminAccess(data.user.id);
+
   return data.user;
 }
 
-// Admin logout
+// Retrieve the authenticated user's Admin application role.
+
+export async function getCurrentUserRole(): Promise<AdminAppRole | null> {
+  const supabase = createClient();
+
+  const { data: sessionData, error: sessionError } =
+    await supabase.auth.getSession();
+
+  if (sessionError) throw new Error(sessionError.message);
+
+  if (!sessionData.session) return null;
+
+  const { data, error } = await supabase.auth.getUser();
+
+  if (error) throw new Error(error.message);
+
+  if (!data.user) return null;
+
+  return ensureAdminAccess(data.user.id);
+}
+
+// Admin logout.
 
 export async function logout() {
   const supabase = createClient();
@@ -49,7 +118,8 @@ export async function logout() {
   if (error) throw new Error(error.message);
 }
 
-// Update password
+// Update password.
+// Demo Admin accounts cannot change the shared demo password.
 
 export async function updatePassword(
   currentPassword: string,
@@ -57,7 +127,6 @@ export async function updatePassword(
 ) {
   const supabase = createClient();
 
-  // Get the currently authenticated user.
   const {
     data: { user },
     error: userError,
@@ -65,6 +134,28 @@ export async function updatePassword(
 
   if (userError || !user?.email) {
     throw new Error("Unable to verify your account. Please sign in again.");
+  }
+
+  const role = await ensureAdminAccess(user.id);
+
+  if (role === "demo_admin") {
+    throw new Error(DEMO_PASSWORD_ERROR);
+  }
+
+  if (!currentPassword || !newPassword) {
+    throw new Error("Please complete all password fields.");
+  }
+
+  if (newPassword.length < 8 || newPassword.length > 72) {
+    throw new Error(
+      "Your new password must contain between 8 and 72 characters.",
+    );
+  }
+
+  if (currentPassword === newPassword) {
+    throw new Error(
+      "Your new password must be different from your current password.",
+    );
   }
 
   // Verify the current password.
@@ -77,7 +168,7 @@ export async function updatePassword(
     throw new Error("Your current password is incorrect.");
   }
 
-  // Update the password.
+  // Update the authenticated user's password.
   const { error: updateError } = await supabase.auth.updateUser({
     password: newPassword,
   });
@@ -87,7 +178,8 @@ export async function updatePassword(
   }
 }
 
-// Request password recovery email
+// Request password recovery email.
+
 export async function requestPasswordReset(email: string) {
   const supabase = createClient();
 
@@ -103,9 +195,28 @@ export async function requestPasswordReset(email: string) {
   return data;
 }
 
-// Complete password recovery
+// Complete password recovery.
+// Demo Admin accounts cannot reset the shared demo password.
+
 export async function completePasswordReset(password: string) {
   const supabase = createClient();
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error("Your recovery session is invalid or has expired.");
+  }
+
+  const role = await ensureAdminAccess(user.id);
+
+  if (role === "demo_admin") {
+    await supabase.auth.signOut();
+
+    throw new Error(DEMO_PASSWORD_ERROR);
+  }
 
   const { data, error } = await supabase.auth.updateUser({
     password,

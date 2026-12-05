@@ -6,9 +6,11 @@ const styles: Record<OrderStatus, string> = {
   Preparing:
     "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
   "On the way": "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
+  Confirmed: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200",
   Pending:
     "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200",
   Cancelled: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-200",
+  Unknown: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200",
 };
 
 export function StatusBadge({ status }: { status: OrderStatus }) {

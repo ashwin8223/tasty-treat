@@ -1,4 +1,13 @@
-import type { Order } from "@/features/orders/types";
+import type { OrderStatus } from "@/features/orders/types";
+
+interface MockOrder {
+  id: string;
+  customer: string;
+  date: string;
+  amount: number;
+  status: OrderStatus;
+  method: string;
+}
 
 export const revenueData = [
   { day: "Mon", revenue: 220, orders: 42 },
@@ -47,7 +56,7 @@ export const topItems = [
   },
 ];
 
-export const recentOrders: Order[] = [
+export const recentOrders: MockOrder[] = [
   {
     id: "#TT-2084",
     customer: "Olivia Rhye",

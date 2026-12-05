@@ -10,6 +10,9 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_KEY!,
     {
+      cookieOptions: {
+        name: "tasty-treat-admin-auth",
+      },
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -76,7 +79,7 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse;
   }
 
-  // 5. Verify the user's Admin role.
+  // 5. Verify the user's role.
   const { data: roleData, error: roleError } = await supabase
     .from("userRoles")
     .select("role")
@@ -100,10 +103,15 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  const isAdmin = roleData?.role === "admin";
+  // 7. Recognize full Admin and restricted Demo Admin accounts.
+  const userRole = roleData?.role?.toLowerCase();
 
-  // 7. Allow non-admin users to access public authentication pages.
-  if (!isAdmin) {
+  const isAdmin = userRole === "admin";
+  const isDemoAdmin = userRole === "demo_admin";
+  const hasAdminAppAccess = isAdmin || isDemoAdmin;
+
+  // 8. Reject accounts without an authorized Admin application role.
+  if (!hasAdminAppAccess) {
     if (isLoginPage || isForgotPasswordPage || isUnauthorizedPage) {
       return supabaseResponse;
     }
@@ -121,7 +129,8 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  // 8. Redirect Admin users away from login and unauthorized pages.
+  // 9. Redirect both Admin and Demo Admin users away from login
+  // and unauthorized pages.
   if (isLoginPage || isUnauthorizedPage) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/";
