@@ -15,6 +15,25 @@ const CUSTOMER_ACCOUNT_NOT_FOUND =
 const CUSTOMER_ACCOUNT_ALREADY_EXISTS =
   "A Tasty Treat account already exists for this Google account.";
 
+const ADMIN_ACCOUNT_ERROR = "ADMIN_ACCOUNT_NOT_ALLOWED";
+
+async function ensureCustomerAppAccess(userId: string) {
+  const { data, error } = await supabase
+    .from("userRoles")
+    .select("role")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Account role verification failed:", error);
+    throw new Error("Account access could not be verified");
+  }
+
+  if (data?.role?.toLowerCase() === "admin") {
+    throw new Error(ADMIN_ACCOUNT_ERROR);
+  }
+}
+
 async function ensureCustomerRecord(
   user: AuthenticatedUser,
   allowCreate: boolean,
@@ -156,6 +175,10 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}/login?error=auth-callback`);
     }
 
+    // Reject Admin accounts from the Customer application.
+    // This check also applies to password recovery callbacks.
+    await ensureCustomerAppAccess(user.id);
+
     // Password recovery establishes a session but should not create
     // or link a customer record.
     if (next !== "/reset-password") {
@@ -166,8 +189,12 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Authentication callback processing failed:", error);
 
-    // Do not leave a rejected Google sign-in or signup authenticated.
+    // Do not leave a rejected sign-in or signup authenticated.
     await supabaseSession.auth.signOut();
+
+    if (error instanceof Error && error.message === ADMIN_ACCOUNT_ERROR) {
+      return NextResponse.redirect(`${origin}/login?error=admin-account`);
+    }
 
     if (
       error instanceof Error &&

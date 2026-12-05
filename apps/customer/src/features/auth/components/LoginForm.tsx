@@ -34,9 +34,17 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
 
     if (!error) return;
 
-    if (error === "google-account-not-found") {
+    if (error === "admin-account") {
+      toast.error(
+        "This is an Admin account. Please sign in through the Tasty Treat Admin application.",
+      );
+    } else if (error === "google-account-not-found") {
       toast.error(
         "No Tasty Treat account found. Please use Sign Up with Google first.",
+      );
+    } else if (error === "google-account-exists") {
+      toast.error(
+        "A Tasty Treat account already exists for this Google account. Please sign in instead.",
       );
     } else if (error === "customer-provisioning") {
       toast.error("We couldn't complete your account setup. Please try again.");

@@ -10,6 +10,9 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_KEY!,
     {
+      cookieOptions: {
+        name: "tasty-treat-customer-auth",
+      },
       cookies: {
         getAll() {
           return request.cookies.getAll();
