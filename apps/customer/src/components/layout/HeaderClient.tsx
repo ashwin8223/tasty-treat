@@ -99,7 +99,7 @@ export function HeaderClient({ user }: HeaderClientProps) {
 
   return (
     <header className="sticky top-0 z-100 w-full border-b border-line bg-background/94 backdrop-blur-[18px]">
-      <div className="mx-auto flex min-h-19.5 w-[min(1160px,calc(100%-48px))] items-center justify-between gap-6 max-[1100px]:gap-4 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:gap-6 max-[360px]:gap-2">
+      <div className="mx-auto flex h-22.5 min-h-22.5 w-[min(1160px,calc(100%-48px))] items-center justify-between gap-6 max-[1100px]:h-19.5 max-[1100px]:min-h-19.5 max-[1100px]:gap-4 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:gap-6 max-[360px]:gap-2">
         <Link
           href="/"
           className="flex shrink-0 items-center"
@@ -112,7 +112,7 @@ export function HeaderClient({ user }: HeaderClientProps) {
             width={1024}
             height={512}
             loading="eager"
-            className="block h-auto w-45 shrink-0 object-contain max-[1100px]:w-38.75 max-[700px]:w-36.25 max-[360px]:w-31.25"
+            className="block h-16 w-auto max-w-36.25 shrink-0 object-contain max-[1100px]:h-14 max-[1100px]:max-w-32 max-[700px]:h-13 max-[700px]:max-w-29.5 max-[360px]:h-11.5 max-[360px]:max-w-26"
           />
         </Link>
 
