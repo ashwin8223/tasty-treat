@@ -1,169 +1,279 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Users, UserPlus, ShoppingBag } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { formatCurrency } from "../../data/mockData";
 import { DataTable } from "../../components/ui/DataTable";
 import { EmptyRow } from "../../components/ui/EmptyRow";
 import { PageHeading } from "../../components/ui/PageHeading";
 import { Panel } from "../../components/ui/Panel";
 import { SearchInput } from "../../components/ui/SearchInput";
-import { SoftBadge } from "../../components/ui/SoftBadge";
 import { TableCell } from "../../components/ui/TableCell";
+import { useCustomers } from "./useCustomers";
+import { CustomersSummary } from "./components/CustomersSummary";
+import { CustomersPagination } from "./components/CustomersPagination";
+import { CustomerDetailsPanel } from "./components/CustomerDetailsPanel";
+import type { Customer } from "./types";
 
-const customers = [
-  {
-    id: "CUS-1001",
-    name: "Olivia Rhye",
-    email: "olivia@example.com",
-    orders: 18,
-    spent: 426,
-    joined: "Nov 12, 2026",
-    tier: "Regular",
-  },
-  {
-    id: "CUS-1002",
-    name: "Phoenix Baker",
-    email: "phoenix@example.com",
-    orders: 9,
-    spent: 218,
-    joined: "Nov 18, 2026",
-    tier: "Regular",
-  },
-  {
-    id: "CUS-1003",
-    name: "Lana Steiner",
-    email: "lana@example.com",
-    orders: 31,
-    spent: 782,
-    joined: "Oct 29, 2026",
-    tier: "VIP",
-  },
-  {
-    id: "CUS-1004",
-    name: "Demi Wilkinson",
-    email: "demi@example.com",
-    orders: 3,
-    spent: 64,
-    joined: "Dec 01, 2026",
-    tier: "New",
-  },
-  {
-    id: "CUS-1005",
-    name: "Candice Wu",
-    email: "candice@example.com",
-    orders: 22,
-    spent: 594,
-    joined: "Oct 16, 2026",
-    tier: "VIP",
-  },
-];
+const PAGE_SIZE = 10;
+const EMPTY_CUSTOMERS: Customer[] = [];
+
+function formatDate(value: string) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      });
+}
 
 export function CustomersPage() {
   const [search, setSearch] = useState("");
-  const filtered = useMemo(
-    () =>
-      customers.filter((customer) =>
-        `${customer.name} ${customer.email} ${customer.id}`
-          .toLowerCase()
-          .includes(search.toLowerCase()),
-      ),
-    [search],
+  const [page, setPage] = useState(1);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(
+    null,
   );
+
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useCustomers();
+
+  const customers = data?.customers ?? EMPTY_CUSTOMERS;
+  const isRestricted = data?.access === "restricted";
+
+  const selectedCustomer = customers.find(
+    (customer) => customer.id === selectedCustomerId,
+  );
+
+  const filteredCustomers = useMemo(() => {
+    const searchTerm = search.trim().toLowerCase();
+
+    if (!searchTerm) return customers;
+
+    return customers.filter((customer) =>
+      [
+        customer.fullName,
+        customer.email ?? "",
+        customer.phone ?? "",
+        customer.city ?? "",
+        `CUS-${customer.id}`,
+        String(customer.id),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchTerm),
+    );
+  }, [customers, search]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredCustomers.length / PAGE_SIZE),
+  );
+
+  const currentPage = Math.min(page, totalPages);
+
+  const paginatedCustomers = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredCustomers.slice(start, start + PAGE_SIZE);
+  }, [filteredCustomers, currentPage]);
+
+  const handleCloseCustomer = useCallback(() => {
+    setSelectedCustomerId(null);
+  }, []);
+
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setPage(1);
+  }
+
   return (
     <div>
       <PageHeading
         title="Customer management"
-        description="View customer profiles, loyalty segments and purchase activity."
+        description="View customer profiles, purchase activity and reservation history."
       />
-      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          { label: "Total customers", value: "1,284", icon: Users },
-          { label: "New this month", value: "86", icon: UserPlus },
-          { label: "Average orders", value: "6.4", icon: ShoppingBag },
-        ].map(({ label, value, icon: Icon }) => (
-          <div
-            key={label}
-            className="rounded-xl border p-4 shadow-(--shadow)"
-            style={{
-              background: "var(--surface)",
-              borderColor: "var(--border)",
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span
-                className="text-[11px] font-semibold"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                {label}
-              </span>
-              <Icon size={18} style={{ color: "var(--accent)" }} />
-            </div>
-            <p className="mb-0 mt-3 text-2xl font-extrabold">{value}</p>
-          </div>
-        ))}
-      </div>
-      <Panel
-        title="All customers"
-        description={`${filtered.length} of ${customers.length} sample customers`}
-        toolbar={
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Search name, email or ID..."
-          />
-        }
-      >
-        <DataTable
-          headings={[
-            "Customer",
-            "Customer ID",
-            "Orders",
-            "Total spent",
-            "Segment",
-            "Joined",
-          ]}
+
+      {isRestricted ? (
+        <div
+          className="rounded-xl border p-5"
+          style={{
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
         >
-          {filtered.length ? (
-            filtered.map((customer) => (
-              <tr key={customer.id}>
-                <TableCell>
-                  <div className="font-bold">{customer.name}</div>
-                  <div
-                    className="mt-1 text-[10px]"
-                    style={{ color: "var(--text-muted)" }}
-                  >
-                    {customer.email}
-                  </div>
-                </TableCell>
-                <TableCell>{customer.id}</TableCell>
-                <TableCell>{customer.orders}</TableCell>
-                <TableCell strong>{formatCurrency(customer.spent)}</TableCell>
-                <TableCell>
-                  <SoftBadge
-                    tone={
-                      customer.tier === "VIP"
-                        ? "orange"
-                        : customer.tier === "New"
-                          ? "blue"
-                          : "neutral"
-                    }
-                  >
-                    {customer.tier}
-                  </SoftBadge>
-                </TableCell>
-                <TableCell>{customer.joined}</TableCell>
-              </tr>
-            ))
-          ) : (
-            <EmptyRow colSpan={6} message="No customers match your search." />
+          <h3 className="font-bold">Customer data restricted</h3>
+          <p
+            className="mt-1 text-sm"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            Customer records and personal information are not available in Demo
+            Mode.
+          </p>
+          <p
+            className="mt-3 text-xs font-semibold"
+            style={{ color: "var(--accent)" }}
+          >
+            DEMO MODE — READ ONLY
+          </p>
+        </div>
+      ) : (
+        <>
+          <CustomersSummary customers={customers} isLoading={isLoading} />
+
+          <Panel
+            title="All customers"
+            description={
+              isLoading
+                ? "Loading customer records..."
+                : `${filteredCustomers.length} of ${customers.length} customers`
+            }
+            toolbar={
+              <div className="flex items-center gap-2">
+                <SearchInput
+                  value={search}
+                  onChange={handleSearchChange}
+                  placeholder="Search name, email, phone or ID..."
+                />
+
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  disabled={isFetching}
+                  title="Refresh customers"
+                  aria-label="Refresh customers"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50"
+                  style={{
+                    borderColor: "var(--border)",
+                    color: "var(--text-secondary)",
+                  }}
+                >
+                  <RefreshCw
+                    size={15}
+                    className={isFetching ? "animate-spin" : ""}
+                  />
+                </button>
+              </div>
+            }
+          >
+            {isError ? (
+              <div className="p-6 text-center">
+                <p className="font-semibold text-red-500">
+                  Unable to load customers
+                </p>
+                <p
+                  className="mt-2 text-sm"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  {error instanceof Error ? error.message : "Unexpected error."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="mt-4 rounded-lg px-4 py-2 text-sm font-semibold"
+                  style={{ background: "var(--accent)", color: "white" }}
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <>
+                <DataTable
+                  headings={[
+                    "Customer",
+                    "Customer ID",
+                    "Orders",
+                    "Total spent",
+                    "Reservations",
+                    "Joined",
+                    "Profile",
+                  ]}
+                >
+                  {isLoading ? (
+                    <EmptyRow
+                      colSpan={7}
+                      message="Loading customer records..."
+                    />
+                  ) : paginatedCustomers.length ? (
+                    paginatedCustomers.map((customer) => (
+                      <tr key={customer.id}>
+                        <TableCell>
+                          <div className="font-bold">{customer.fullName}</div>
+                          <div
+                            className="mt-1 text-[10px]"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            {customer.email ||
+                              customer.phone ||
+                              "No contact details"}
+                          </div>
+                        </TableCell>
+
+                        <TableCell>
+                          CUS-{String(customer.id).padStart(4, "0")}
+                        </TableCell>
+
+                        <TableCell>{customer.orderCount}</TableCell>
+
+                        <TableCell strong>
+                          {formatCurrency(customer.totalSpent)}
+                        </TableCell>
+
+                        <TableCell>{customer.reservationCount}</TableCell>
+
+                        <TableCell>{formatDate(customer.createdAt)}</TableCell>
+
+                        <TableCell>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCustomerId(customer.id)}
+                            className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+                            style={{
+                              background: "var(--surface-hover)",
+                              color: "var(--accent)",
+                            }}
+                          >
+                            View profile
+                          </button>
+                        </TableCell>
+                      </tr>
+                    ))
+                  ) : (
+                    <EmptyRow
+                      colSpan={7}
+                      message={
+                        search
+                          ? "No customers match your search."
+                          : "No customer records found."
+                      }
+                    />
+                  )}
+                </DataTable>
+
+                {!isLoading && filteredCustomers.length > 0 && (
+                  <CustomersPagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalItems={filteredCustomers.length}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setPage}
+                  />
+                )}
+              </>
+            )}
+          </Panel>
+
+          {selectedCustomer && (
+            <CustomerDetailsPanel
+              customer={selectedCustomer}
+              onClose={handleCloseCustomer}
+            />
           )}
-        </DataTable>
-      </Panel>
-      <p className="mt-3 text-[10px]" style={{ color: "var(--text-muted)" }}>
-        Customer profiles are fictional demo records; no personal customer data
-        is connected.
-      </p>
+        </>
+      )}
     </div>
   );
 }

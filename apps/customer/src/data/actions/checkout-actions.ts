@@ -38,7 +38,7 @@ function validateCheckoutDetails(formData: FormData): CheckoutDetails {
   const latitudeValue = String(formData.get("latitude") ?? "").trim();
   const longitudeValue = String(formData.get("longitude") ?? "").trim();
 
-  if (fullName.length < 2) {
+  if (fullName.length < 2 || fullName.length > 100) {
     throw new Error("Please enter a valid full name");
   }
 
@@ -52,7 +52,6 @@ function validateCheckoutDetails(formData: FormData): CheckoutDetails {
     throw new Error("Please provide your delivery address");
   }
 
-  // Only Cash on Delivery is currently supported.
   if (payment !== "cod") {
     throw new Error("Cash on delivery is the only available payment method");
   }
@@ -61,7 +60,6 @@ function validateCheckoutDetails(formData: FormData): CheckoutDetails {
     throw new Error("Order notes cannot exceed 500 characters");
   }
 
-  // Validate optional delivery coordinates.
   const hasLatitude = latitudeValue !== "";
   const hasLongitude = longitudeValue !== "";
 
@@ -107,6 +105,14 @@ function roundToCents(amount: number) {
 
 // Order creation
 export async function createOrder(orderData: OrderData, formData: FormData) {
+  if (!orderData || !Array.isArray(orderData.items)) {
+    throw new Error("Invalid order data");
+  }
+
+  if (!(formData instanceof FormData)) {
+    throw new Error("Invalid checkout details");
+  }
+
   // Authenticate the customer.
   const supabaseServer = await createSupabaseServerClient();
 
@@ -178,35 +184,48 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     throw new Error("Your customer details could not be saved");
   }
 
-  // Generate a unique order reference.
-  const orderNumber = `TT-${randomUUID().slice(0, 8).toUpperCase()}`;
+  // Create the order, retrying if its unique reference collides.
+  const createOrderRecord = () => {
+    const orderNumber = `TT-${randomUUID().slice(0, 8).toUpperCase()}`;
 
-  // Create the order record.
-  const { data: order, error: orderError } = await supabase
-    .from("orders")
-    .insert({
-      orderNumber,
-      customerId: customer.id,
-      status: "pending",
-      paymentMethod: checkoutDetails.payment,
-      paymentStatus: "pending",
-      subTotal,
-      deliveryFee,
-      tax,
-      discount,
-      totalAmount,
-      deliveryAddress: `${checkoutDetails.address}, ${checkoutDetails.city}`,
-      deliveryLatitude: checkoutDetails.latitude,
-      deliveryLongitude: checkoutDetails.longitude,
-      customerNotes: checkoutDetails.orderNotes || null,
-    })
-    .select("id, orderNumber")
-    .single();
+    return supabase
+      .from("orders")
+      .insert({
+        orderNumber,
+        customerId: customer.id,
+        status: "pending",
+        paymentMethod: checkoutDetails.payment,
+        paymentStatus: "pending",
+        subTotal,
+        deliveryFee,
+        tax,
+        discount,
+        totalAmount,
+        deliveryAddress: `${checkoutDetails.address}, ${checkoutDetails.city}`,
+        deliveryLatitude: checkoutDetails.latitude,
+        deliveryLongitude: checkoutDetails.longitude,
+        customerNotes: checkoutDetails.orderNotes || null,
+      })
+      .select("id, orderNumber")
+      .single();
+  };
 
-  if (orderError || !order) {
-    console.error("Order creation failed:", orderError);
+  let orderResult = await createOrderRecord();
+
+  for (
+    let attempt = 1;
+    orderResult.error?.code === "23505" && attempt < 3;
+    attempt++
+  ) {
+    orderResult = await createOrderRecord();
+  }
+
+  if (orderResult.error || !orderResult.data) {
+    console.error("Order creation failed:", orderResult.error);
     throw new Error("Your order could not be created");
   }
+
+  const order = orderResult.data;
 
   // Create the associated order items.
   const orderItems = validatedItems.map((item) => ({
@@ -224,21 +243,29 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
   if (orderItemsError) {
     console.error("Order items creation failed:", orderItemsError);
 
-    // Roll back the order if item creation fails.
-    const { error: rollbackError } = await supabase
+    // Attempt to clean up the order and its associated items.
+    const { error: itemCleanupError } = await supabase
+      .from("orderItems")
+      .delete()
+      .eq("orderId", order.id);
+
+    if (itemCleanupError) {
+      console.error("Order items cleanup failed:", itemCleanupError);
+    }
+
+    const { error: orderCleanupError } = await supabase
       .from("orders")
       .delete()
       .eq("id", order.id);
 
-    if (rollbackError) {
-      console.error("Order cleanup failed:", rollbackError);
+    if (orderCleanupError) {
+      console.error("Order cleanup failed:", orderCleanupError);
     }
 
     throw new Error("Your order items could not be saved");
   }
 
   // Save the delivery address only after the order and its items succeed.
-  // Address-saving failures must not turn a successful order into a failure.
   let addressSaveStatus:
     | "not_requested"
     | "saved"

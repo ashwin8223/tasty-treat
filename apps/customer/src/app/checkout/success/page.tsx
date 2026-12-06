@@ -9,8 +9,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import { createClient as createSupabaseServerClient } from "../../../data/supabase-server";
-import { supabase } from "../../../data/supabase";
+import { createClient } from "../../../data/supabase-server";
 import { ClearCartOnSuccess } from "@/features/cart";
 
 export const metadata: Metadata = {
@@ -28,16 +27,14 @@ type CheckoutSuccessPageProps = {
 export default async function CheckoutSuccessPage({
   searchParams,
 }: CheckoutSuccessPageProps) {
-  const supabaseServer = await createSupabaseServerClient();
+  const supabase = await createClient();
 
   const {
     data: { user },
     error: authError,
-  } = await supabaseServer.auth.getUser();
+  } = await supabase.auth.getUser();
 
-  if (authError || !user) {
-    redirect("/login");
-  }
+  if (authError || !user) redirect("/login");
 
   const { data: customer, error: customerError } = await supabase
     .from("customers")
@@ -57,7 +54,7 @@ export default async function CheckoutSuccessPage({
     redirect("/menu");
   }
 
-  const { data: order, error } = await supabase
+  const { data: order, error: orderError } = await supabase
     .from("orders")
     .select(
       "id, orderNumber, paymentMethod, paymentStatus, totalAmount, status",
@@ -66,9 +63,7 @@ export default async function CheckoutSuccessPage({
     .eq("customerId", customer.id)
     .single();
 
-  if (error || !order) {
-    redirect("/menu");
-  }
+  if (orderError || !order) redirect("/menu");
 
   const paymentMethod =
     order.paymentMethod === "cod" ? "Cash on delivery" : "Online payment";

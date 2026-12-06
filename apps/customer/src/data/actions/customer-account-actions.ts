@@ -71,29 +71,31 @@ export async function deleteCustomerAccount() {
     );
   }
 
-  // 4. Find only the customer linked to this Auth identity.
-  const { data: customer, error: customerError } = await supabase
+  // 4. Retrieve the customer's record using the authenticated client.
+  const { data: customer, error: customerError } = await supabaseServer
     .from("customers")
     .select("id")
     .eq("authUserId", user.id)
     .maybeSingle();
 
   if (customerError) {
+    console.error("Customer lookup failed:", customerError);
     throw new Error("Unable to retrieve your customer account.");
   }
 
-  // 5. Delete saved addresses belonging to this Auth identity.
-  const { error: addressesError } = await supabase
+  // 5. Delete saved addresses using the authenticated client.
+  const { error: addressesError } = await supabaseServer
     .from("customerAddresses")
     .delete()
     .eq("userId", user.id);
 
   if (addressesError) {
+    console.error("Saved address deletion failed:", addressesError);
     throw new Error("Unable to remove your saved addresses.");
   }
 
   if (customer) {
-    // 6. Anonymize historical orders.
+    // 6. Anonymize historical orders using the service-role client.
     // Preserve order totals, payment details and order items.
     const { error: ordersError } = await supabase
       .from("orders")
@@ -107,12 +109,13 @@ export async function deleteCustomerAccount() {
       .eq("customerId", customer.id);
 
     if (ordersError) {
+      console.error("Order anonymization failed:", ordersError);
       throw new Error(
         "Unable to anonymize your order information. Your account has not been deleted. Please try again.",
       );
     }
 
-    // 7. Anonymize the customer profile.
+    // 7. Anonymize the customer profile using the service-role client.
     // Preserve the customer row for historical relationships.
     const { data: updatedCustomer, error: profileError } = await supabase
       .from("customers")
@@ -132,6 +135,7 @@ export async function deleteCustomerAccount() {
       .maybeSingle();
 
     if (profileError || !updatedCustomer) {
+      console.error("Customer anonymization failed:", profileError);
       throw new Error(
         "Unable to anonymize your customer profile. Your authentication account has not been deleted. Please try again.",
       );
@@ -139,11 +143,13 @@ export async function deleteCustomerAccount() {
   }
 
   // 8. Permanently delete the Supabase Auth identity.
+  // The Auth Admin API requires the service-role client.
   const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(
     user.id,
   );
 
   if (deleteAuthError) {
+    console.error("Auth account deletion failed:", deleteAuthError);
     throw new Error(
       "Your customer information has been anonymized, but your authentication account could not be deleted. Please try again or contact support.",
     );

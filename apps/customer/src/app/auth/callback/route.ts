@@ -9,6 +9,8 @@ type AuthenticatedUser = {
   user_metadata?: Record<string, unknown>;
 };
 
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
 const CUSTOMER_ACCOUNT_NOT_FOUND =
   "No Tasty Treat account exists for this Google account.";
 
@@ -17,8 +19,11 @@ const CUSTOMER_ACCOUNT_ALREADY_EXISTS =
 
 const ADMIN_ACCOUNT_ERROR = "ADMIN_ACCOUNT_NOT_ALLOWED";
 
-async function ensureCustomerAppAccess(userId: string) {
-  const { data, error } = await supabase
+async function ensureCustomerAppAccess(
+  supabaseSession: ServerClient,
+  userId: string,
+) {
+  const { data, error } = await supabaseSession
     .from("userRoles")
     .select("role")
     .eq("user_id", userId)
@@ -42,7 +47,7 @@ async function ensureCustomerRecord(
     throw new Error("A verified email address is required");
   }
 
-  // Find an existing customer using the verified email.
+  // Service-role access is temporarily retained for secure account provisioning.
   const { data: existingCustomer, error: lookupError } = await supabase
     .from("customers")
     .select("id, authUserId")
@@ -55,12 +60,10 @@ async function ensureCustomerRecord(
   }
 
   if (existingCustomer) {
-    // Google signup is only for creating a new Tasty Treat account.
     if (allowCreate) {
       throw new Error(CUSTOMER_ACCOUNT_ALREADY_EXISTS);
     }
 
-    // Prevent linking an existing customer to a different account.
     if (
       existingCustomer.authUserId &&
       existingCustomer.authUserId !== user.id
@@ -68,7 +71,6 @@ async function ensureCustomerRecord(
       throw new Error("Customer account is already linked to another user");
     }
 
-    // Link the existing customer record if not already linked.
     if (!existingCustomer.authUserId) {
       const { data: updatedCustomer, error: updateError } = await supabase
         .from("customers")
@@ -83,7 +85,6 @@ async function ensureCustomerRecord(
         throw new Error("Customer account could not be linked");
       }
 
-      // Another request may have linked the record concurrently.
       if (!updatedCustomer) {
         const { data: linkedCustomer, error: linkedCustomerError } =
           await supabase
@@ -101,12 +102,10 @@ async function ensureCustomerRecord(
     return;
   }
 
-  // Sign-in must never create a new Tasty Treat customer.
   if (!allowCreate) {
     throw new Error(CUSTOMER_ACCOUNT_NOT_FOUND);
   }
 
-  // Only the signup flow can create a new customer record.
   const metadata = user.user_metadata ?? {};
 
   const fullName =
@@ -142,8 +141,6 @@ export async function GET(request: Request) {
       ? requestedNext
       : "/menu";
 
-  // Default to signup to preserve existing email signup confirmation
-  // callbacks, which do not currently include an intent parameter.
   const intent = requestedIntent === "signin" ? "signin" : "signup";
 
   if (!code) {
@@ -153,7 +150,6 @@ export async function GET(request: Request) {
   const supabaseSession = await createClient();
 
   try {
-    // Exchange the authorization code and establish the session.
     const { error: exchangeError } =
       await supabaseSession.auth.exchangeCodeForSession(code);
 
@@ -162,7 +158,6 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}/login?error=auth-callback`);
     }
 
-    // Verify the authenticated user.
     const {
       data: { user },
       error: userError,
@@ -175,12 +170,8 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}/login?error=auth-callback`);
     }
 
-    // Reject Admin accounts from the Customer application.
-    // This check also applies to password recovery callbacks.
-    await ensureCustomerAppAccess(user.id);
+    await ensureCustomerAppAccess(supabaseSession, user.id);
 
-    // Password recovery establishes a session but should not create
-    // or link a customer record.
     if (next !== "/reset-password") {
       await ensureCustomerRecord(user, intent === "signup");
     }
@@ -189,7 +180,6 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Authentication callback processing failed:", error);
 
-    // Do not leave a rejected sign-in or signup authenticated.
     await supabaseSession.auth.signOut();
 
     if (error instanceof Error && error.message === ADMIN_ACCOUNT_ERROR) {

@@ -23,48 +23,43 @@ export interface CuisineInput {
 
 export async function getCuisines(): Promise<Cuisine[]> {
   const [
-    { data: cuisineData, error: cuisineError },
-    { data: categoryData, error: categoryError },
+    { data: cuisines, error: cuisineError },
+    { data: categories, error: categoryError },
   ] = await Promise.all([
     supabase.from("cuisines").select("id, name").order("name"),
     supabase.from("categories").select("cuisineId"),
   ]);
 
-  if (cuisineError) throw cuisineError;
-  if (categoryError) throw categoryError;
+  if (cuisineError) throw new Error(cuisineError.message);
+  if (categoryError) throw new Error(categoryError.message);
 
-  const cuisineRows = (cuisineData ?? []) as CuisineRow[];
-  const categoryRows = (categoryData ?? []) as CategoryRow[];
+  const categoryCounts = (categories as CategoryRow[]).reduce(
+    (counts, { cuisineId }) => {
+      if (cuisineId !== null) {
+        counts.set(cuisineId, (counts.get(cuisineId) ?? 0) + 1);
+      }
 
-  const categoryCounts = new Map<number, number>();
+      return counts;
+    },
+    new Map<number, number>(),
+  );
 
-  for (const category of categoryRows) {
-    if (category.cuisineId === null) continue;
-
-    categoryCounts.set(
-      category.cuisineId,
-      (categoryCounts.get(category.cuisineId) ?? 0) + 1,
-    );
-  }
-
-  return cuisineRows.map((cuisine) => ({
-    id: cuisine.id,
-    name: cuisine.name,
-    categoryCount: categoryCounts.get(cuisine.id) ?? 0,
+  return ((cuisines ?? []) as CuisineRow[]).map(({ id, name }) => ({
+    id,
+    name,
+    categoryCount: categoryCounts.get(id) ?? 0,
   }));
 }
 
-export async function createCuisine(input: CuisineInput): Promise<void> {
-  const { error } = await supabase.from("cuisines").insert({
-    name: input.name,
-  });
+export async function createCuisine({ name }: CuisineInput): Promise<void> {
+  const { error } = await supabase.from("cuisines").insert({ name });
 
   if (error) {
     if (error.code === "23505") {
       throw new Error("A cuisine with this name already exists.");
     }
 
-    throw error;
+    throw new Error(error.message);
   }
 }
 
@@ -82,7 +77,7 @@ export async function updateCuisine({
       throw new Error("A cuisine with this name already exists.");
     }
 
-    throw error;
+    throw new Error(error.message);
   }
 }
 
@@ -96,6 +91,6 @@ export async function deleteCuisine(id: number): Promise<void> {
       );
     }
 
-    throw error;
+    throw new Error(error.message);
   }
 }

@@ -1,7 +1,6 @@
 "use server";
 
 import { createClient as createSupabaseServerClient } from "../supabase-server";
-import { supabase } from "../supabase";
 
 type CustomerProfileInput = {
   fullName: string;
@@ -45,6 +44,7 @@ function validateCustomerProfile(data: CustomerProfileInput) {
 export async function updateCustomerProfile(data: CustomerProfileInput) {
   const supabaseServer = await createSupabaseServerClient();
 
+  // Authenticate the customer.
   const {
     data: { user },
     error: authError,
@@ -56,7 +56,8 @@ export async function updateCustomerProfile(data: CustomerProfileInput) {
 
   const profileData = validateCustomerProfile(data);
 
-  const { data: updatedCustomer, error } = await supabase
+  // Update only the authenticated customer's profile.
+  const { data: updatedCustomer, error } = await supabaseServer
     .from("customers")
     .update(profileData)
     .eq("authUserId", user.id)

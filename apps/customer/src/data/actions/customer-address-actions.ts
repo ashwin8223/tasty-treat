@@ -1,7 +1,6 @@
 "use server";
 
 import { createClient as createSupabaseServerClient } from "../supabase-server";
-import { supabase } from "../supabase";
 
 // Types
 type CustomerAddressInput = {
@@ -13,7 +12,7 @@ type CustomerAddressInput = {
 };
 
 // Authenticate the customer before performing address operations.
-async function getAuthenticatedUserId() {
+async function getAuthenticatedContext() {
   const supabaseServer = await createSupabaseServerClient();
 
   const {
@@ -25,7 +24,10 @@ async function getAuthenticatedUserId() {
     throw new Error("You must be logged in to manage saved addresses");
   }
 
-  return user.id;
+  return {
+    supabaseServer,
+    userId: user.id,
+  };
 }
 
 // Validate address details on the server.
@@ -89,10 +91,10 @@ function normalizeAddress(value: string) {
 export async function saveCustomerAddressFromCheckout(
   data: CustomerAddressInput,
 ) {
-  const userId = await getAuthenticatedUserId();
+  const { supabaseServer, userId } = await getAuthenticatedContext();
   const addressData = validateCustomerAddress(data);
 
-  const { data: existingAddresses, error: lookupError } = await supabase
+  const { data: existingAddresses, error: lookupError } = await supabaseServer
     .from("customerAddresses")
     .select("id, address, city")
     .eq("userId", userId);
@@ -131,7 +133,7 @@ export async function saveCustomerAddressFromCheckout(
   // Only make this address the default if the customer has no saved addresses.
   const isDefault = existingAddresses.length === 0;
 
-  const { data: newAddress, error: insertError } = await supabase
+  const { data: newAddress, error: insertError } = await supabaseServer
     .from("customerAddresses")
     .insert({
       userId,
@@ -155,10 +157,10 @@ export async function saveCustomerAddressFromCheckout(
 
 // Add a saved address.
 export async function addCustomerAddress(data: CustomerAddressInput) {
-  const userId = await getAuthenticatedUserId();
+  const { supabaseServer, userId } = await getAuthenticatedContext();
   const addressData = validateCustomerAddress(data);
 
-  const { data: existingAddresses, error: countError } = await supabase
+  const { data: existingAddresses, error: countError } = await supabaseServer
     .from("customerAddresses")
     .select("id")
     .eq("userId", userId);
@@ -175,7 +177,7 @@ export async function addCustomerAddress(data: CustomerAddressInput) {
   // Make the first saved address the default automatically.
   const isDefault = existingAddresses.length === 0;
 
-  const { data: newAddress, error } = await supabase
+  const { data: newAddress, error } = await supabaseServer
     .from("customerAddresses")
     .insert({
       userId,
@@ -201,7 +203,7 @@ export async function updateCustomerAddress(
   addressId: number,
   data: CustomerAddressInput,
 ) {
-  const userId = await getAuthenticatedUserId();
+  const { supabaseServer, userId } = await getAuthenticatedContext();
 
   if (!Number.isInteger(addressId) || addressId <= 0) {
     throw new Error("Invalid address");
@@ -209,7 +211,7 @@ export async function updateCustomerAddress(
 
   const addressData = validateCustomerAddress(data);
 
-  const { data: updatedAddress, error } = await supabase
+  const { data: updatedAddress, error } = await supabaseServer
     .from("customerAddresses")
     .update(addressData)
     .eq("id", addressId)
@@ -234,14 +236,14 @@ export async function updateCustomerAddress(
 
 // Delete a saved address.
 export async function deleteCustomerAddress(addressId: number) {
-  const userId = await getAuthenticatedUserId();
+  const { supabaseServer, userId } = await getAuthenticatedContext();
 
   if (!Number.isInteger(addressId) || addressId <= 0) {
     throw new Error("Invalid address");
   }
 
   // Check whether the address being deleted is the current default.
-  const { data: addressToDelete, error: lookupError } = await supabase
+  const { data: addressToDelete, error: lookupError } = await supabaseServer
     .from("customerAddresses")
     .select("id, isDefault")
     .eq("id", addressId)
@@ -258,7 +260,7 @@ export async function deleteCustomerAddress(addressId: number) {
   }
 
   // Delete only an address owned by the authenticated customer.
-  const { data: deletedAddress, error: deleteError } = await supabase
+  const { data: deletedAddress, error: deleteError } = await supabaseServer
     .from("customerAddresses")
     .delete()
     .eq("id", addressId)
@@ -278,14 +280,15 @@ export async function deleteCustomerAddress(addressId: number) {
   // If the deleted address was the default, promote the most recently
   // created remaining address automatically.
   if (addressToDelete.isDefault) {
-    const { data: nextDefaultAddress, error: nextAddressError } = await supabase
-      .from("customerAddresses")
-      .select("id")
-      .eq("userId", userId)
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: nextDefaultAddress, error: nextAddressError } =
+      await supabaseServer
+        .from("customerAddresses")
+        .select("id")
+        .eq("userId", userId)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
     if (nextAddressError) {
       console.error(
@@ -299,7 +302,7 @@ export async function deleteCustomerAddress(addressId: number) {
 
     // If no addresses remain, the address book correctly has no default.
     if (nextDefaultAddress) {
-      const { error: defaultError } = await supabase
+      const { error: defaultError } = await supabaseServer
         .from("customerAddresses")
         .update({ isDefault: true })
         .eq("id", nextDefaultAddress.id)
@@ -324,14 +327,14 @@ export async function deleteCustomerAddress(addressId: number) {
 
 // Set a saved address as the default.
 export async function setDefaultCustomerAddress(addressId: number) {
-  const userId = await getAuthenticatedUserId();
+  const { supabaseServer, userId } = await getAuthenticatedContext();
 
   if (!Number.isInteger(addressId) || addressId <= 0) {
     throw new Error("Invalid address");
   }
 
   // Verify that the selected address belongs to the authenticated customer.
-  const { data: selectedAddress, error: lookupError } = await supabase
+  const { data: selectedAddress, error: lookupError } = await supabaseServer
     .from("customerAddresses")
     .select("id, isDefault")
     .eq("id", addressId)
@@ -347,7 +350,7 @@ export async function setDefaultCustomerAddress(addressId: number) {
   }
 
   // Remember the current default so it can be restored if necessary.
-  const { data: previousDefault, error: previousError } = await supabase
+  const { data: previousDefault, error: previousError } = await supabaseServer
     .from("customerAddresses")
     .select("id")
     .eq("userId", userId)
@@ -360,7 +363,7 @@ export async function setDefaultCustomerAddress(addressId: number) {
   }
 
   // Clear the existing default first to respect the unique partial index.
-  const { error: clearError } = await supabase
+  const { error: clearError } = await supabaseServer
     .from("customerAddresses")
     .update({ isDefault: false })
     .eq("userId", userId)
@@ -371,7 +374,7 @@ export async function setDefaultCustomerAddress(addressId: number) {
     throw new Error("Your default address could not be changed");
   }
 
-  const { error: setError } = await supabase
+  const { error: setError } = await supabaseServer
     .from("customerAddresses")
     .update({ isDefault: true })
     .eq("id", addressId)
@@ -382,7 +385,7 @@ export async function setDefaultCustomerAddress(addressId: number) {
 
     // Attempt to restore the previous default if the update fails.
     if (previousDefault) {
-      const { error: restoreError } = await supabase
+      const { error: restoreError } = await supabaseServer
         .from("customerAddresses")
         .update({ isDefault: true })
         .eq("id", previousDefault.id)

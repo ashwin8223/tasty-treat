@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarDays, Users, Clock3 } from "lucide-react";
+import { CalendarDays, Users, Clock3, Settings2 } from "lucide-react";
 import { DataTable } from "../../components/ui/DataTable";
 import { EmptyRow } from "../../components/ui/EmptyRow";
 import { PageHeading } from "../../components/ui/PageHeading";
@@ -16,6 +16,7 @@ import {
 } from "./reservationUtils";
 import { useReservations } from "./useReservations";
 import { ReservationsPagination } from "./components/ReservationsPagination";
+import { ReservationManagementPanel } from "./components/ReservationManagementPanel";
 
 function formatReservationDate(date: string) {
   if (!date) return "—";
@@ -54,6 +55,9 @@ export function ReservationsPage() {
   const [status, setStatus] = useState<ReservationStatusFilter>("All");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(pageSizeOptions[0]);
+  const [selectedReservationId, setSelectedReservationId] = useState<
+    number | null
+  >(null);
 
   const {
     data: reservations = [],
@@ -61,6 +65,10 @@ export function ReservationsPage() {
     isError,
     error,
   } = useReservations();
+
+  const selectedReservation = reservations.find(
+    (item) => item.databaseId === selectedReservationId,
+  );
 
   const filtered = useMemo(
     () =>
@@ -201,13 +209,14 @@ export function ReservationsPage() {
             "Party",
             "Table",
             "Status",
+            "Actions",
           ]}
         >
           {isLoading ? (
-            <EmptyRow colSpan={6} message="Loading reservations..." />
+            <EmptyRow colSpan={7} message="Loading reservations..." />
           ) : isError ? (
             <EmptyRow
-              colSpan={6}
+              colSpan={7}
               message={error?.message ?? "Failed to load reservations."}
             />
           ) : paginatedReservations.length ? (
@@ -234,11 +243,34 @@ export function ReservationsPage() {
                 <TableCell>
                   <ReservationStatusBadge status={item.status} />
                 </TableCell>
+
+                <TableCell>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedReservationId(
+                        selectedReservationId === item.databaseId
+                          ? null
+                          : item.databaseId,
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[10px] font-semibold transition hover:bg-black/5"
+                    style={{
+                      borderColor: "var(--border)",
+                      color: "var(--text-primary)",
+                    }}
+                  >
+                    <Settings2 size={13} />
+                    {selectedReservationId === item.databaseId
+                      ? "Close"
+                      : "Manage"}
+                  </button>
+                </TableCell>
               </tr>
             ))
           ) : (
             <EmptyRow
-              colSpan={6}
+              colSpan={7}
               message="No reservations match your filters."
             />
           )}
@@ -255,6 +287,14 @@ export function ReservationsPage() {
           />
         )}
       </Panel>
+
+      {selectedReservation && (
+        <ReservationManagementPanel
+          key={selectedReservation.databaseId}
+          reservation={selectedReservation}
+          onClose={() => setSelectedReservationId(null)}
+        />
+      )}
     </div>
   );
 }

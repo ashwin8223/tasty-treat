@@ -230,8 +230,8 @@ export async function createReservation(data: ReservationData) {
   let customerId: number | null = null;
 
   if (user) {
-    // Use the authenticated customer's record.
-    const { data: customer, error: customerError } = await supabase
+    // Retrieve the authenticated customer's own record.
+    const { data: customer, error: customerError } = await supabaseServer
       .from("customers")
       .select("id")
       .eq("authUserId", user.id)

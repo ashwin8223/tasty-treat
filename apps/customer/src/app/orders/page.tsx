@@ -9,8 +9,7 @@ import {
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
-import { createClient as createSupabaseServerClient } from "../../data/supabase-server";
-import { supabase } from "../../data/supabase";
+import { createClient } from "../../data/supabase-server";
 
 export const metadata: Metadata = {
   title: "My Orders",
@@ -35,11 +34,7 @@ function formatStatus(status: string) {
 }
 
 function getStatusBadgeClasses(status: string) {
-  const normalized = String(status)
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "-");
-
-  switch (normalized) {
+  switch (status.toLowerCase()) {
     case "delivered":
       return "bg-[#69c58a]/12 text-[#69c58a]";
     case "confirmed":
@@ -54,17 +49,51 @@ function getStatusBadgeClasses(status: string) {
   }
 }
 
+function EmptyOrders() {
+  return (
+    <section className="mx-auto min-h-[65vh] w-[min(1160px,calc(100%-48px))] pt-18.75 pb-25 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:pt-13.75 max-[700px]:pb-17.5">
+      <span className="inline-flex items-center gap-2 text-[10px] font-extrabold tracking-[0.16em] text-accent">
+        YOUR ACCOUNT
+      </span>
+
+      <h1 className="mt-3 mb-8.75 text-[clamp(42px,6vw,66px)] tracking-[-0.07em]">
+        Your orders<span className="text-accent">.</span>
+      </h1>
+
+      <div className="flex min-h-72.5 flex-col items-center justify-center rounded-xl border border-dashed border-line px-5 py-10 text-center">
+        <span className="mb-2 text-accent">
+          <PackageCheck size={28} />
+        </span>
+
+        <h2 className="my-2.5 text-[24px] tracking-[-0.04em]">
+          No orders yet.
+        </h2>
+
+        <p className="mb-5 max-w-115 text-[12px] leading-[1.8] text-muted">
+          Your next favourite meal is just a few clicks away. Once you place an
+          order, you&apos;ll find its details here.
+        </p>
+
+        <Link
+          href="/menu"
+          className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-transparent bg-accent px-5.25 text-[13px] font-bold text-[#17130f] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-accent-hover"
+        >
+          Explore the menu <ArrowUpRight size={16} />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export default async function OrdersPage() {
-  const supabaseServer = await createSupabaseServerClient();
+  const supabase = await createClient();
 
   const {
     data: { user },
     error: authError,
-  } = await supabaseServer.auth.getUser();
+  } = await supabase.auth.getUser();
 
-  if (authError || !user) {
-    redirect("/login");
-  }
+  if (authError || !user) redirect("/login");
 
   const { data: customer, error: customerError } = await supabase
     .from("customers")
@@ -89,55 +118,26 @@ export default async function OrdersPage() {
     throw new Error("Unable to load your order history.");
   }
 
-  if (!orders || orders.length === 0) {
-    return (
-      <section className="mx-auto min-h-[65vh] w-[min(1160px,calc(100%-48px))] pt-18.75 pb-25 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:pt-13.75 max-[700px]:pb-17.5">
-        <span className="inline-flex items-center gap-2 text-[10px] font-extrabold tracking-[0.16em] text-accent">
-          YOUR ACCOUNT
-        </span>
-
-        <h1 className="mt-3 mb-8.75 text-[clamp(42px,6vw,66px)] tracking-[-0.07em]">
-          Your orders<span className="text-accent">.</span>
-        </h1>
-
-        <div className="flex min-h-72.5 flex-col items-center justify-center rounded-xl border border-dashed border-line px-5 py-10 text-center">
-          <span className="mb-2 text-accent">
-            <PackageCheck size={28} />
-          </span>
-
-          <h2 className="my-2.5 text-[24px] tracking-[-0.04em]">
-            No orders yet.
-          </h2>
-
-          <p className="mb-5 max-w-115 text-[12px] leading-[1.8] text-muted">
-            Your next favourite meal is just a few clicks away. Once you place
-            an order, you&apos;ll find its details here.
-          </p>
-
-          <Link
-            href="/menu"
-            className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-transparent bg-accent px-5.25 text-[13px] font-bold text-[#17130f] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-accent-hover"
-          >
-            Explore the menu <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  const orderIds = orders.map((order) => order.id);
+  if (!orders?.length) return <EmptyOrders />;
 
   const { data: orderItems, error: itemsError } = await supabase
     .from("orderItems")
-    .select("orderId, menuItemId, quantity, unitPrice, totalPrice")
-    .in("orderId", orderIds);
+    .select("id, orderId, menuItemId, quantity, unitPrice, totalPrice")
+    .in(
+      "orderId",
+      orders.map((order) => order.id),
+    );
 
   if (itemsError) {
     throw new Error("Unable to load your order items.");
   }
 
   const menuItemIds = [
-    ...new Set((orderItems ?? []).map((item) => item.menuItemId)),
+    ...new Set(
+      (orderItems ?? [])
+        .map((item) => item.menuItemId)
+        .filter((id): id is number => id !== null),
+    ),
   ];
 
   const { data: menuItems, error: menuError } = menuItemIds.length
@@ -148,17 +148,17 @@ export default async function OrdersPage() {
     throw new Error("Unable to load menu item details.");
   }
 
-  const menuMap = new Map(
-    (menuItems ?? []).map((item) => [item.id, item.name]),
+  const menuNames = new Map(
+    (menuItems ?? []).map(({ id, name }) => [id, name]),
   );
 
-  const orderItemsMap = new Map<number, typeof orderItems>();
+  const itemsByOrder = (orderItems ?? []).reduce((groups, item) => {
+    const items = groups.get(item.orderId) ?? [];
+    items.push(item);
+    groups.set(item.orderId, items);
 
-  for (const item of orderItems ?? []) {
-    const existingItems = orderItemsMap.get(item.orderId) ?? [];
-
-    orderItemsMap.set(item.orderId, [...existingItems, item]);
-  }
+    return groups;
+  }, new Map<number, NonNullable<typeof orderItems>>());
 
   return (
     <section className="mx-auto min-h-[65vh] w-[min(1160px,calc(100%-48px))] pt-18.75 pb-25 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:pt-13.75 max-[700px]:pb-17.5">
@@ -176,7 +176,7 @@ export default async function OrdersPage() {
 
       <div className="grid gap-5">
         {orders.map((order) => {
-          const items = orderItemsMap.get(order.id) ?? [];
+          const items = itemsByOrder.get(order.id) ?? [];
 
           const paymentMethod =
             order.paymentMethod === "cod"
@@ -185,8 +185,8 @@ export default async function OrdersPage() {
 
           return (
             <article
-              className="rounded-xl border border-line bg-surface p-6.25 max-[520px]:p-4.5"
               key={order.id}
+              className="rounded-xl border border-line bg-surface p-6.25 max-[520px]:p-4.5"
             >
               <div className="flex items-start justify-between gap-3.75 border-b border-line pb-5 max-[520px]:flex-col">
                 <div>
@@ -220,12 +220,12 @@ export default async function OrdersPage() {
               <div className="grid gap-3.25 border-y border-line py-4.5">
                 {items.map((item) => (
                   <div
+                    key={item.id}
                     className="flex items-center justify-between gap-3.75 text-[12px] text-muted"
-                    key={`${order.id}-${item.menuItemId}`}
                   >
                     <span>
                       {item.quantity} ×{" "}
-                      {menuMap.get(item.menuItemId) ?? "Menu item"}
+                      {menuNames.get(item.menuItemId) ?? "Menu item"}
                     </span>
 
                     <strong className="text-[12px] text-foreground">
