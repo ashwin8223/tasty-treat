@@ -5,7 +5,11 @@ import { updateMenuItem } from "./apiMenu";
 export function useUpdateMenuItem() {
   const queryClient = useQueryClient();
 
-  const { mutate: update, isPending } = useMutation({
+  const {
+    mutate: update,
+    mutateAsync: updateAsync,
+    isPending,
+  } = useMutation({
     mutationFn: updateMenuItem,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["menu"] });
@@ -17,5 +21,5 @@ export function useUpdateMenuItem() {
     },
   });
 
-  return { update, isPending };
+  return { update, updateAsync, isPending };
 }

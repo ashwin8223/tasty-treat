@@ -1,9 +1,8 @@
 "use client";
 
+import { updatePassword } from "@/data/apiAuth";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-
-import { updatePassword } from "../../data/apiAuth";
 
 interface UpdatePasswordData {
   currentPassword: string;
@@ -20,8 +19,6 @@ export function useUpdatePassword() {
     },
 
     onError: (error) => {
-      console.error("Password update error:", error);
-
       toast.error(
         error instanceof Error
           ? error.message

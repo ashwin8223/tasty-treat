@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { formatCurrency } from "../../data/mockData";
 import { DataTable } from "../../components/ui/DataTable";
 import { EmptyRow } from "../../components/ui/EmptyRow";
 import { PageHeading } from "../../components/ui/PageHeading";
@@ -14,9 +13,23 @@ import { CustomersSummary } from "./components/CustomersSummary";
 import { CustomersPagination } from "./components/CustomersPagination";
 import { CustomerDetailsPanel } from "./components/CustomerDetailsPanel";
 import type { Customer } from "./types";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 const PAGE_SIZE = 10;
 const EMPTY_CUSTOMERS: Customer[] = [];
+
+type CustomerSortKey =
+  | "fullName"
+  | "id"
+  | "orderCount"
+  | "totalSpent"
+  | "reservationCount"
+  | "createdAt";
+
+type SortConfig = {
+  key: CustomerSortKey;
+  direction: "asc" | "desc";
+};
 
 function formatDate(value: string) {
   if (!value) return "—";
@@ -35,6 +48,7 @@ function formatDate(value: string) {
 export function CustomersPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(
     null,
   );
@@ -69,17 +83,42 @@ export function CustomersPage() {
     );
   }, [customers, search]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredCustomers.length / PAGE_SIZE),
-  );
+  const sortedCustomers = useMemo(() => {
+    if (!sortConfig) return filteredCustomers;
+
+    return [...filteredCustomers].sort((a, b) => {
+      let comparison = 0;
+
+      switch (sortConfig.key) {
+        case "fullName":
+          comparison = a.fullName.localeCompare(b.fullName);
+          break;
+
+        case "id":
+        case "orderCount":
+        case "totalSpent":
+        case "reservationCount":
+          comparison = a[sortConfig.key] - b[sortConfig.key];
+          break;
+
+        case "createdAt":
+          comparison =
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          break;
+      }
+
+      return sortConfig.direction === "asc" ? comparison : -comparison;
+    });
+  }, [filteredCustomers, sortConfig]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedCustomers.length / PAGE_SIZE));
 
   const currentPage = Math.min(page, totalPages);
 
   const paginatedCustomers = useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;
-    return filteredCustomers.slice(start, start + PAGE_SIZE);
-  }, [filteredCustomers, currentPage]);
+    return sortedCustomers.slice(start, start + PAGE_SIZE);
+  }, [sortedCustomers, currentPage]);
 
   const handleCloseCustomer = useCallback(() => {
     setSelectedCustomerId(null);
@@ -87,6 +126,20 @@ export function CustomersPage() {
 
   function handleSearchChange(value: string) {
     setSearch(value);
+    setPage(1);
+  }
+
+  function handleSort(key: string) {
+    const sortKey = key as CustomerSortKey;
+
+    setSortConfig((current) => ({
+      key: sortKey,
+      direction:
+        current?.key === sortKey && current.direction === "asc"
+          ? "desc"
+          : "asc",
+    }));
+
     setPage(1);
   }
 
@@ -183,14 +236,17 @@ export function CustomersPage() {
               <>
                 <DataTable
                   headings={[
-                    "Customer",
-                    "Customer ID",
-                    "Orders",
-                    "Total spent",
-                    "Reservations",
-                    "Joined",
+                    { label: "Customer", sortKey: "fullName" },
+                    { label: "Customer ID", sortKey: "id" },
+                    { label: "Orders", sortKey: "orderCount" },
+                    { label: "Total spent", sortKey: "totalSpent" },
+                    { label: "Reservations", sortKey: "reservationCount" },
+                    { label: "Joined", sortKey: "createdAt" },
                     "Profile",
                   ]}
+                  sortKey={sortConfig?.key}
+                  sortDirection={sortConfig?.direction}
+                  onSort={handleSort}
                 >
                   {isLoading ? (
                     <EmptyRow
@@ -253,11 +309,11 @@ export function CustomersPage() {
                   )}
                 </DataTable>
 
-                {!isLoading && filteredCustomers.length > 0 && (
+                {!isLoading && sortedCustomers.length > 0 && (
                   <CustomersPagination
                     currentPage={currentPage}
                     totalPages={totalPages}
-                    totalItems={filteredCustomers.length}
+                    totalItems={sortedCustomers.length}
                     pageSize={PAGE_SIZE}
                     onPageChange={setPage}
                   />

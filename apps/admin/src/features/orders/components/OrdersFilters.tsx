@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { Select } from "@/components/ui/Select";
 import { statusOptions, type StatusFilter } from "../orderUtils";
 
 interface OrdersFiltersProps {
@@ -16,6 +17,11 @@ export function OrdersFilters({
   onSearchChange,
   onStatusFilterChange,
 }: OrdersFiltersProps) {
+  const filterOptions = statusOptions.map((status) => ({
+    value: status,
+    label: status === "All" ? "All statuses" : status,
+  }));
+
   return (
     <div
       className="flex flex-col justify-between gap-3 border-b p-4 sm:flex-row sm:items-center sm:p-5"
@@ -32,7 +38,7 @@ export function OrdersFilters({
         </p>
       </div>
 
-      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+      <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row">
         <div
           className="flex h-10 min-w-0 items-center gap-2 rounded-lg border px-3 sm:w-57.5"
           style={{
@@ -41,7 +47,7 @@ export function OrdersFilters({
             color: "var(--text-muted)",
           }}
         >
-          <Search size={16} />
+          <Search size={16} className="shrink-0" />
 
           <input
             className="w-full min-w-0 bg-transparent text-xs outline-none"
@@ -52,25 +58,13 @@ export function OrdersFilters({
           />
         </div>
 
-        <select
-          className="h-10 w-full rounded-lg border px-3 text-xs outline-none sm:w-auto"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-primary)",
-          }}
+        <Select
           value={statusFilter}
-          onChange={(event) =>
-            onStatusFilterChange(event.target.value as StatusFilter)
-          }
-          aria-label="Filter orders by status"
-        >
-          {statusOptions.map((status) => (
-            <option key={status} value={status}>
-              {status === "All" ? "All statuses" : status}
-            </option>
-          ))}
-        </select>
+          options={filterOptions}
+          onChange={onStatusFilterChange}
+          ariaLabel="Filter orders by status"
+          className="w-full sm:w-40"
+        />
       </div>
     </div>
   );

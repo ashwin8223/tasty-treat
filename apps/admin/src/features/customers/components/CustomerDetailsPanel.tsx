@@ -11,8 +11,8 @@ import {
   Utensils,
   Star,
 } from "lucide-react";
-import { formatCurrency } from "../../../data/mockData";
 import type { Customer, CustomerOrder, CustomerReservation } from "../types";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 interface CustomerDetailsPanelProps {
   customer: Customer;

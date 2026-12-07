@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Select } from "@/components/ui/Select";
 import { pageSizeOptions } from "../reservationUtils";
 
 interface ReservationsPaginationProps {
@@ -9,6 +10,11 @@ interface ReservationsPaginationProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }
+
+const pageSizeSelectOptions = pageSizeOptions.map((size) => ({
+  value: String(size),
+  label: String(size),
+}));
 
 export function ReservationsPagination({
   page,
@@ -32,23 +38,13 @@ export function ReservationsPagination({
           Rows per page
         </span>
 
-        <select
-          className="h-8 rounded-lg border px-2 text-[10px] outline-none"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-primary)",
-          }}
-          value={pageSize}
-          onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          aria-label="Reservations per page"
-        >
-          {pageSizeOptions.map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={String(pageSize)}
+          options={pageSizeSelectOptions}
+          onChange={(value) => onPageSizeChange(Number(value))}
+          ariaLabel="Reservations per page"
+          className="h-8 w-16 text-[10px]"
+        />
 
         <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
           Showing {startItem}–{endItem} of {totalReservations}

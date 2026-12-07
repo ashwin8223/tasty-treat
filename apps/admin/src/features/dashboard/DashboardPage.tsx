@@ -7,9 +7,28 @@ import { RevenueChart } from "./components/RevenueChart";
 import { OrderMixChart } from "./components/OrderMixChart";
 import { RecentOrders } from "./components/RecentOrders";
 import { TopItems } from "./components/TopItems";
+import { useDashboard } from "./useDashboard";
+
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 export function DashboardPage() {
   const router = useRouter();
+  const { data, isLoading, isError, refetch } = useDashboard();
+
+  const stats = data?.stats;
+
+  const today = new Date();
+  const greeting =
+    today.getHours() < 12
+      ? "Good morning"
+      : today.getHours() < 18
+        ? "Good afternoon"
+        : "Good evening";
 
   return (
     <div>
@@ -19,22 +38,28 @@ export function DashboardPage() {
             className="mb-2 text-[10px] font-bold tracking-[.11em]"
             style={{ color: "var(--text-muted)" }}
           >
-            FRIDAY, 27 NOVEMBER 2026
+            {today
+              .toLocaleDateString("en-US", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })
+              .toUpperCase()}
           </div>
 
           <h2
             className="m-0 text-xl font-extrabold tracking-tight sm:text-2xl"
             style={{ fontFamily: "Manrope, sans-serif" }}
           >
-            Good morning, Owner{" "}
-            <span style={{ color: "var(--accent)" }}>✦</span>
+            {greeting}, Owner <span style={{ color: "var(--accent)" }}>✦</span>
           </h2>
 
           <p
             className="mb-0 mt-1.5 text-[11px] sm:text-[13px]"
             style={{ color: "var(--text-secondary)" }}
           >
-            Here's your restaurant's performance at a glance.
+            Here&apos;s your restaurant&apos;s performance at a glance.
           </p>
         </div>
 
@@ -47,32 +72,58 @@ export function DashboardPage() {
         </button>
       </div>
 
+      {isError ? (
+        <div
+          className="mb-4 flex flex-col items-start gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+          style={{
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <p className="m-0 text-xs" style={{ color: "var(--text-secondary)" }}>
+            Unable to load dashboard statistics. Please try again.
+          </p>
+
+          <button
+            className="rounded-lg px-3 py-2 text-xs font-bold text-white"
+            style={{ background: "var(--accent)" }}
+            onClick={() => refetch()}
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+
       <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard
-          label="Total revenue"
-          value="$2,284"
-          change="12.8%"
+          label="Revenue (7 days)"
+          value={isLoading ? "—" : formatCurrency(stats?.revenue ?? 0)}
+          change={stats?.revenueChange ?? "0%"}
+          positive={stats?.revenuePositive}
           icon={DollarSign}
         />
 
         <StatCard
-          label="Total orders"
-          value="451"
-          change="8.2%"
+          label="Orders (7 days)"
+          value={isLoading ? "—" : String(stats?.orders ?? 0)}
+          change={stats?.ordersChange ?? "0%"}
+          positive={stats?.ordersPositive}
           icon={ShoppingBag}
         />
 
         <StatCard
-          label="Reservations"
-          value="86"
-          change="4.6%"
+          label="Reservations (7 days)"
+          value={isLoading ? "—" : String(stats?.reservations ?? 0)}
+          change={stats?.reservationsChange ?? "0%"}
+          positive={stats?.reservationsPositive}
           icon={CalendarCheck}
         />
 
         <StatCard
-          label="Total customers"
-          value="1,284"
-          change="10.1%"
+          label="New customers (7 days)"
+          value={isLoading ? "—" : String(stats?.customers ?? 0)}
+          change={stats?.customersChange ?? "0%"}
+          positive={stats?.customersPositive}
           icon={Users}
         />
       </div>
@@ -85,14 +136,6 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
         <RecentOrders />
         <TopItems />
-      </div>
-
-      <div
-        className="mt-4 text-center text-[10px]"
-        style={{ color: "var(--text-muted)" }}
-      >
-        Demo dashboard · All figures and records are sample data and are not
-        connected to Supabase.
       </div>
     </div>
   );

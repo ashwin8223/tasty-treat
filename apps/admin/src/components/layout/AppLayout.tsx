@@ -10,6 +10,10 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
     title: "Dashboard",
     subtitle: "Here's what's happening at your restaurant today.",
   },
+  "/analytics": {
+    title: "Analytics",
+    subtitle: "Understand your restaurant's performance and trends.",
+  },
   "/orders": {
     title: "Orders",
     subtitle: "Track and manage incoming restaurant orders.",
@@ -42,13 +46,20 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
     title: "Settings",
     subtitle: "Configure your restaurant workspace.",
   },
+  "/contact-messages": {
+    title: "Contact Messages",
+    subtitle: "Review and manage customer enquiries.",
+  },
 };
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const meta = pageMeta[pathname] ?? pageMeta["/"];
+  const meta = pageMeta[pathname];
+
+  // Authentication and unknown routes don't use the Admin workspace shell.
+  if (!meta) return children;
 
   return (
     <div className="min-h-screen">
@@ -58,14 +69,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         mobileOpen={mobileOpen}
         onNavigate={() => setMobileOpen(false)}
       />
+
       <main
-        className={`min-h-screen transition-all duration-200 ${collapsed ? "lg:ml-20.5" : "lg:ml-64.5"}`}
+        className={`min-h-screen transition-all duration-200 ${
+          collapsed ? "lg:ml-20.5" : "lg:ml-64.5"
+        }`}
       >
         <Topbar
           title={meta.title}
           subtitle={meta.subtitle}
           onMenuClick={() => setMobileOpen(true)}
         />
+
         <div className="mx-auto max-w-[1600px] px-3.5 pb-8 pt-5 sm:px-5 lg:px-8.5 lg:pt-7">
           {children}
         </div>

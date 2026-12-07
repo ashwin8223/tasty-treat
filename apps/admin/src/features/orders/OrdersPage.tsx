@@ -13,16 +13,27 @@ import { OrdersTable } from "./components/OrdersTable";
 import { OrderCard } from "./components/OrderCard";
 import { OrdersSummary } from "./components/OrdersSummary";
 
+type SortKey = "id" | "customer" | "method" | "amount" | "status";
+type SortConfig = { key: SortKey; direction: "asc" | "desc" };
+
+const statusPriority: Record<string, number> = {
+  Pending: 1,
+  Preparing: 2,
+  "Out for delivery": 3,
+  Delivered: 4,
+  Cancelled: 5,
+};
+
 export function OrdersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [sort, setSort] = useState<SortConfig | null>(null);
   const [isReadOnly, setIsReadOnly] = useState(true);
   const [roleVerified, setRoleVerified] = useState(false);
 
   const { data: orders = [], isLoading, isError, error } = useOrders();
-
   const updateOrderStatus = useUpdateOrderStatus();
 
   useEffect(() => {
@@ -31,21 +42,16 @@ export function OrdersPage() {
     async function verifyRole() {
       try {
         const role = await getCurrentUserRole();
-
         if (isMounted) {
           setIsReadOnly(role !== "admin");
           setRoleVerified(true);
         }
       } catch {
-        if (isMounted) {
-          setIsReadOnly(true);
-          setRoleVerified(true);
-        }
+        if (isMounted) setRoleVerified(true);
       }
     }
 
     verifyRole();
-
     return () => {
       isMounted = false;
     };
@@ -54,48 +60,68 @@ export function OrdersPage() {
   const filteredOrders = useMemo(() => {
     const searchValue = search.trim().toLowerCase();
 
-    return orders.filter((order) => {
-      const matchesSearch =
-        order.id.toLowerCase().includes(searchValue) ||
-        order.customer.toLowerCase().includes(searchValue);
-
-      return matchesSearch && matchesOrderStatus(order.status, statusFilter);
-    });
+    return orders.filter(
+      (order) =>
+        (order.id.toLowerCase().includes(searchValue) ||
+          order.customer.toLowerCase().includes(searchValue)) &&
+        matchesOrderStatus(order.status, statusFilter),
+    );
   }, [orders, search, statusFilter]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
+  const sortedOrders = useMemo(() => {
+    if (!sort) return filteredOrders;
 
-  // Keep the displayed page within the available page range.
+    return [...filteredOrders].sort((a, b) => {
+      let result = 0;
+
+      switch (sort.key) {
+        case "id":
+        case "customer":
+        case "method":
+          result = String(a[sort.key]).localeCompare(
+            String(b[sort.key]),
+            undefined,
+            { numeric: true, sensitivity: "base" },
+          );
+          break;
+        case "amount":
+          result = a.amount - b.amount;
+          break;
+        case "status":
+          result =
+            (statusPriority[a.status] ?? 99) - (statusPriority[b.status] ?? 99);
+          break;
+      }
+
+      return sort.direction === "asc" ? result : -result;
+    });
+  }, [filteredOrders, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedOrders.length / pageSize));
   const currentPage = Math.min(page, totalPages);
 
-  const paginatedOrders = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
+  const paginatedOrders = useMemo(
+    () =>
+      sortedOrders.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [sortedOrders, currentPage, pageSize],
+  );
 
-    return filteredOrders.slice(startIndex, startIndex + pageSize);
-  }, [filteredOrders, currentPage, pageSize]);
+  function handleSort(key: string) {
+    const sortKey = key as SortKey;
 
-  function handleSearchChange(value: string) {
-    setSearch(value);
-    setPage(1);
-  }
-
-  function handleStatusFilterChange(value: StatusFilter) {
-    setStatusFilter(value);
-    setPage(1);
-  }
-
-  function handlePageSizeChange(size: number) {
-    setPageSize(size);
+    setSort((current) => ({
+      key: sortKey,
+      direction:
+        current?.key === sortKey && current.direction === "asc"
+          ? "desc"
+          : "asc",
+    }));
     setPage(1);
   }
 
   function handleStatusChange(orderId: number, status: UpdatableOrderStatus) {
     if (!roleVerified || isReadOnly) return;
-
-    updateOrderStatus.mutate({
-      orderId,
-      status,
-    });
+    updateOrderStatus.mutate({ orderId, status });
   }
 
   const canEdit = roleVerified && !isReadOnly;
@@ -109,7 +135,6 @@ export function OrdersPage() {
         >
           Order management
         </h2>
-
         <p
           className="mb-0 mt-1.5 text-[11px] sm:text-[13px]"
           style={{ color: "var(--text-secondary)" }}
@@ -136,17 +161,20 @@ export function OrdersPage() {
 
       <section
         className="min-w-0 overflow-hidden rounded-xl border shadow-(--shadow)"
-        style={{
-          background: "var(--surface)",
-          borderColor: "var(--border)",
-        }}
+        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
       >
         <OrdersFilters
           search={search}
           statusFilter={statusFilter}
           totalOrders={filteredOrders.length}
-          onSearchChange={handleSearchChange}
-          onStatusFilterChange={handleStatusFilterChange}
+          onSearchChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          onStatusFilterChange={(value) => {
+            setStatusFilter(value);
+            setPage(1);
+          }}
         />
 
         {isLoading ? (
@@ -163,11 +191,9 @@ export function OrdersPage() {
               className="mx-auto"
               style={{ color: "var(--danger, #dc2626)" }}
             />
-
             <p className="mb-0 mt-3 text-xs font-semibold">
               Unable to load orders
             </p>
-
             <p
               className="mb-0 mt-1 text-[10px]"
               style={{ color: "var(--text-muted)" }}
@@ -196,6 +222,9 @@ export function OrdersPage() {
               canEdit={canEdit}
               isPending={updateOrderStatus.isPending}
               onStatusChange={handleStatusChange}
+              sortKey={sort?.key}
+              sortDirection={sort?.direction}
+              onSort={handleSort}
             />
 
             {paginatedOrders.length === 0 && (
@@ -205,11 +234,9 @@ export function OrdersPage() {
                   className="mx-auto"
                   style={{ color: "var(--text-muted)" }}
                 />
-
                 <p className="mb-0 mt-3 text-xs font-semibold">
                   No orders found
                 </p>
-
                 <p
                   className="mb-0 mt-1 text-[10px]"
                   style={{ color: "var(--text-muted)" }}
@@ -224,20 +251,20 @@ export function OrdersPage() {
             <OrdersPagination
               page={currentPage}
               pageSize={pageSize}
-              totalOrders={filteredOrders.length}
+              totalOrders={sortedOrders.length}
               totalPages={totalPages}
               onPageChange={setPage}
-              onPageSizeChange={handlePageSizeChange}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
             />
           </>
         )}
 
         <div
           className="border-t px-4 py-3 text-[10px] sm:px-5"
-          style={{
-            borderColor: "var(--border)",
-            color: "var(--text-muted)",
-          }}
+          style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
         >
           Live data · Connected to Supabase.
         </div>

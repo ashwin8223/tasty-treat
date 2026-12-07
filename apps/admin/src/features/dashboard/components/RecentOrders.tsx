@@ -1,11 +1,22 @@
 "use client";
 
-import { formatCurrency, recentOrders } from "@/data/mockData";
-import { StatusBadge } from "@/features/orders/StatusBadge";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { StatusBadge } from "@/features/orders/StatusBadge";
+import { useDashboard } from "../useDashboard";
+
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 export function RecentOrders() {
+  const { data, isLoading, isError, refetch } = useDashboard();
+
+  const recentOrders = data?.recentOrders ?? [];
+
   return (
     <section
       className="rounded-xl border p-4 shadow-(--shadow) sm:p-5"
@@ -26,6 +37,7 @@ export function RecentOrders() {
             Latest activity from your restaurant
           </p>
         </div>
+
         <Link
           className="inline-flex items-center gap-1 text-[11px] font-bold"
           style={{ color: "var(--accent)" }}
@@ -34,84 +46,119 @@ export function RecentOrders() {
           View all <ArrowUpRight size={15} />
         </Link>
       </div>
-      <div className="-mx-1 -mb-1 mt-4 overflow-auto">
-        <table className="w-full border-collapse text-left text-[11px]">
-          <thead>
-            <tr>
-              {["Order", "Customer", "Type", "Amount", "Status"].map(
-                (heading) => (
-                  <th
-                    key={heading}
-                    className="border-b px-2 py-2.5 text-[9px] font-bold uppercase tracking-wider"
+
+      {isLoading ? (
+        <div
+          className="flex h-40 items-center justify-center text-xs"
+          style={{ color: "var(--text-muted)" }}
+        >
+          Loading recent orders...
+        </div>
+      ) : isError ? (
+        <div className="flex h-40 flex-col items-center justify-center gap-2">
+          <p className="m-0 text-xs" style={{ color: "var(--text-secondary)" }}>
+            Unable to load recent orders.
+          </p>
+          <button
+            className="text-xs font-bold"
+            style={{ color: "var(--accent)" }}
+            onClick={() => refetch()}
+          >
+            Try again
+          </button>
+        </div>
+      ) : recentOrders.length === 0 ? (
+        <div
+          className="flex h-40 items-center justify-center text-xs"
+          style={{ color: "var(--text-muted)" }}
+        >
+          No orders found.
+        </div>
+      ) : (
+        <div className="-mx-1 -mb-1 mt-4 overflow-auto">
+          <table className="w-full border-collapse text-left text-[11px]">
+            <thead>
+              <tr>
+                {["Order", "Customer", "Type", "Amount", "Status"].map(
+                  (heading) => (
+                    <th
+                      key={heading}
+                      className="border-b px-2 py-2.5 text-[9px] font-bold uppercase tracking-wider"
+                      style={{
+                        color: "var(--text-muted)",
+                        borderColor: "var(--border)",
+                      }}
+                    >
+                      {heading}
+                    </th>
+                  ),
+                )}
+              </tr>
+            </thead>
+
+            <tbody>
+              {recentOrders.map((order) => (
+                <tr key={order.id}>
+                  <td
+                    className="border-b px-2 py-3 font-bold"
                     style={{
-                      color: "var(--text-muted)",
-                      borderColor: "var(--border)",
+                      color: "var(--accent)",
+                      borderColor: "var(--border-subtle)",
                     }}
                   >
-                    {heading}
-                  </th>
-                ),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {recentOrders.map((order) => (
-              <tr key={order.id}>
-                <td
-                  className="border-b px-2 py-3 font-bold"
-                  style={{
-                    color: "var(--accent)",
-                    borderColor: "var(--border-subtle)",
-                  }}
-                >
-                  {order.id}
-                </td>
-                <td
-                  className="border-b px-2 py-3"
-                  style={{ borderColor: "var(--border-subtle)" }}
-                >
-                  <strong
-                    className="block text-[11px]"
-                    style={{ color: "var(--text-primary)" }}
+                    {order.id}
+                  </td>
+
+                  <td
+                    className="border-b px-2 py-3"
+                    style={{ borderColor: "var(--border-subtle)" }}
                   >
-                    {order.customer}
-                  </strong>
-                  <span
-                    className="mt-1 block text-[9px]"
-                    style={{ color: "var(--text-muted)" }}
+                    <strong
+                      className="block text-[11px]"
+                      style={{ color: "var(--text-primary)" }}
+                    >
+                      {order.customer}
+                    </strong>
+                    <span
+                      className="mt-1 block text-[9px]"
+                      style={{ color: "var(--text-muted)" }}
+                    >
+                      {order.date}
+                    </span>
+                  </td>
+
+                  <td
+                    className="border-b px-2 py-3"
+                    style={{
+                      color: "var(--text-secondary)",
+                      borderColor: "var(--border-subtle)",
+                    }}
                   >
-                    {order.date}
-                  </span>
-                </td>
-                <td
-                  className="border-b px-2 py-3"
-                  style={{
-                    color: "var(--text-secondary)",
-                    borderColor: "var(--border-subtle)",
-                  }}
-                >
-                  {order.method}
-                </td>
-                <td
-                  className="border-b px-2 py-3 font-bold"
-                  style={{
-                    color: "var(--text-primary)",
-                    borderColor: "var(--border-subtle)",
-                  }}
-                >
-                  {formatCurrency(order.amount)}
-                </td>
-                <td
-                  className="border-b px-2 py-3"
-                  style={{ borderColor: "var(--border-subtle)" }}
-                >
-                  <StatusBadge status={order.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    {order.method}
+                  </td>
+
+                  <td
+                    className="border-b px-2 py-3 font-bold"
+                    style={{
+                      color: "var(--text-primary)",
+                      borderColor: "var(--border-subtle)",
+                    }}
+                  >
+                    {formatCurrency(order.amount)}
+                  </td>
+
+                  <td
+                    className="border-b px-2 py-3"
+                    style={{ borderColor: "var(--border-subtle)" }}
+                  >
+                    <StatusBadge status={order.status} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

@@ -2,37 +2,21 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { createClient } from "../../../data/supabase-client";
+
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
+
 import { ReservationDetails } from "./ReservationDetails";
 import { ReservationStatusSection } from "./ReservationStatusSection";
 import { ReservationTableAssignment } from "./ReservationTableAssignment";
+
+import { useReservationRole } from "../useReservationRole";
+
 import type { Reservation } from "../types";
 
 interface ReservationManagementPanelProps {
   reservation: Reservation;
   onClose: () => void;
-}
-
-async function getCurrentRole(): Promise<string | null> {
-  const supabase = createClient();
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) return null;
-
-  const { data, error } = await supabase
-    .from("userRoles")
-    .select("role")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error) throw new Error(error.message);
-
-  return data?.role ?? null;
 }
 
 export function ReservationManagementPanel({
@@ -41,34 +25,14 @@ export function ReservationManagementPanel({
 }: ReservationManagementPanelProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [onClose]);
+  useLockBodyScroll();
+  useEscapeKey(onClose);
 
   const {
     data: role,
     isLoading: isRoleLoading,
     isError: isRoleError,
-  } = useQuery({
-    queryKey: ["reservation-management-role"],
-    queryFn: getCurrentRole,
-  });
+  } = useReservationRole();
 
   const isReadOnly =
     role !== "admin" ||
@@ -77,6 +41,10 @@ export function ReservationManagementPanel({
     reservation.status === "Cancelled" ||
     reservation.status === "Rejected" ||
     reservation.status === "Completed";
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+  }, []);
 
   return (
     <div className="fixed inset-0 z-100">
@@ -105,6 +73,7 @@ export function ReservationManagementPanel({
             <h2 id="reservation-drawer-title" className="text-base font-bold">
               Manage reservation
             </h2>
+
             <p
               className="mt-1 text-xs"
               style={{ color: "var(--text-secondary)" }}

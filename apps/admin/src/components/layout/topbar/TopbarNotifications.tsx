@@ -1,0 +1,42 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { TopbarNotificationDropdown } from "./TopbarNotificationDropdown";
+import { TopbarNotificationToasts } from "./TopbarNotificationToasts";
+import { useTopbarNotifications } from "./useTopbarNotifications";
+
+export function TopbarNotifications() {
+  const router = useRouter();
+
+  const {
+    notifications,
+    toasts,
+    unreadCount,
+    dismissToast,
+    markAsRead,
+    markAllAsRead,
+  } = useTopbarNotifications();
+
+  function openNotification(notification: { id: string; path: string }) {
+    markAsRead(notification.id);
+    dismissToast(notification.id);
+    router.push(notification.path);
+  }
+
+  return (
+    <>
+      <TopbarNotificationDropdown
+        notifications={notifications}
+        unreadCount={unreadCount}
+        onOpen={openNotification}
+        onMarkAllAsRead={markAllAsRead}
+      />
+
+      <TopbarNotificationToasts
+        toasts={toasts}
+        onDismiss={dismissToast}
+        onOpen={openNotification}
+      />
+    </>
+  );
+}

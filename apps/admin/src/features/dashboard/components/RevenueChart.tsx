@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCurrency, revenueData } from "@/data/mockData";
+import { useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -10,10 +10,26 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useDashboardRevenue } from "../useDashboard";
+import type { RevenuePeriod } from "../apiDashboard";
 
-const money = (value: number) => formatCurrency(value);
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(value);
+
+const periodOptions: { label: string; value: RevenuePeriod }[] = [
+  { label: "Last 7 days", value: 7 },
+  { label: "Last 30 days", value: 30 },
+  { label: "Last 90 days", value: 90 },
+];
 
 export function RevenueChart() {
+  const [period, setPeriod] = useState<RevenuePeriod>(7);
+  const { data, isLoading, isError, refetch } = useDashboardRevenue(period);
+
   return (
     <section
       className="rounded-xl border p-4 shadow-(--shadow) sm:p-5"
@@ -31,7 +47,7 @@ export function RevenueChart() {
             className="mb-0 mt-1 text-[11px]"
             style={{ color: "var(--text-muted)" }}
           >
-            Daily revenue performance for this week
+            Daily revenue for the last {period} days
           </p>
         </div>
 
@@ -42,12 +58,17 @@ export function RevenueChart() {
             borderColor: "var(--border)",
             color: "var(--text-secondary)",
           }}
-          defaultValue="7days"
+          value={period}
+          onChange={(event) =>
+            setPeriod(Number(event.target.value) as RevenuePeriod)
+          }
           aria-label="Revenue period"
         >
-          <option value="7days">Last 7 days</option>
-          <option value="30days">Last 30 days</option>
-          <option value="90days">Last 90 days</option>
+          {periodOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -63,52 +84,85 @@ export function RevenueChart() {
       </div>
 
       <div className="mt-2 h-52.5 sm:h-58.75">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={revenueData}
-            margin={{ top: 12, right: 12, left: -12, bottom: 0 }}
+        {isLoading ? (
+          <div
+            className="flex h-full items-center justify-center text-xs"
+            style={{ color: "var(--text-muted)" }}
           >
-            <CartesianGrid
-              stroke="var(--border-subtle)"
-              strokeDasharray="4 5"
-              vertical={false}
-            />
+            Loading revenue...
+          </div>
+        ) : isError ? (
+          <div className="flex h-full flex-col items-center justify-center gap-2">
+            <p
+              className="m-0 text-xs"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              Unable to load revenue data.
+            </p>
+            <button
+              className="text-xs font-bold"
+              style={{ color: "var(--accent)" }}
+              onClick={() => refetch()}
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={data ?? []}
+              margin={{ top: 12, right: 12, left: -12, bottom: 0 }}
+            >
+              <CartesianGrid
+                stroke="var(--border-subtle)"
+                strokeDasharray="4 5"
+                vertical={false}
+              />
 
-            <XAxis
-              dataKey="day"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-              dy={10}
-            />
+              <XAxis
+                dataKey="day"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+                dy={10}
+                interval={period === 90 ? 6 : period === 30 ? 2 : 0}
+              />
 
-            <YAxis
-              tickFormatter={money}
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-            />
+              <YAxis
+                tickFormatter={formatCurrency}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+              />
 
-            <Tooltip
-              formatter={(value) => [formatCurrency(Number(value)), "Revenue"]}
-              contentStyle={{
-                background: "var(--surface-elevated)",
-                border: "1px solid var(--border)",
-                borderRadius: 10,
-                color: "var(--text-primary)",
-              }}
-            />
+              <Tooltip
+                formatter={(value) => [
+                  formatCurrency(Number(value)),
+                  "Revenue",
+                ]}
+                contentStyle={{
+                  background: "var(--surface-elevated)",
+                  border: "1px solid var(--border)",
+                  borderRadius: 10,
+                  color: "var(--text-primary)",
+                }}
+              />
 
-            <Line
-              type="monotone"
-              dataKey="revenue"
-              stroke="#e8794a"
-              strokeWidth={3}
-              dot={{ r: 4, fill: "#e8794a", strokeWidth: 0 }}
-              activeDot={{ r: 6 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+              <Line
+                type="monotone"
+                dataKey="revenue"
+                stroke="#e8794a"
+                strokeWidth={3}
+                dot={
+                  period === 7
+                    ? { r: 4, fill: "#e8794a", strokeWidth: 0 }
+                    : false
+                }
+                activeDot={{ r: 6 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </section>
   );

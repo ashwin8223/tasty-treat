@@ -1,4 +1,4 @@
-import { createClient } from "../../data/supabase-client";
+import { createClient } from "@/data/supabase-client";
 
 const supabase = createClient();
 

@@ -6,7 +6,7 @@ export default function AuthErrorPage() {
       <h1 className="text-3xl font-bold">Authentication Error</h1>
 
       <p className="mt-3 text-sm text-gray-500">
-        We couldn't verify your Admin permissions.
+        We couldn&apos;t verify your Admin permissions.
       </p>
 
       <p className="mt-1 text-sm text-gray-500">

@@ -1,10 +1,21 @@
 "use client";
 
-import { formatCurrency, topItems } from "@/data/mockData";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { useDashboard } from "../useDashboard";
+
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 export function TopItems() {
+  const { data, isLoading, isError, refetch } = useDashboard();
+
+  const topItems = data?.topItems ?? [];
+
   return (
     <section
       className="rounded-xl border p-4 shadow-(--shadow) sm:p-5"
@@ -36,55 +47,85 @@ export function TopItems() {
         </Link>
       </div>
 
-      <div className="mt-3">
-        {topItems.map((item, index) => (
-          <div
-            className="flex items-center gap-2.5 border-b py-3 last:border-0"
-            style={{ borderColor: "var(--border-subtle)" }}
-            key={item.name}
+      {isLoading ? (
+        <div
+          className="flex h-40 items-center justify-center text-xs"
+          style={{ color: "var(--text-muted)" }}
+        >
+          Loading popular items...
+        </div>
+      ) : isError ? (
+        <div className="flex h-40 flex-col items-center justify-center gap-2">
+          <p className="m-0 text-xs" style={{ color: "var(--text-secondary)" }}>
+            Unable to load popular items.
+          </p>
+
+          <button
+            className="text-xs font-bold"
+            style={{ color: "var(--accent)" }}
+            onClick={() => refetch()}
           >
-            <span
-              className="w-4.75 text-[11px] font-bold"
-              style={{
-                color: "var(--text-muted)",
-                fontFamily: "Manrope, sans-serif",
-              }}
+            Try again
+          </button>
+        </div>
+      ) : topItems.length === 0 ? (
+        <div
+          className="flex h-40 items-center justify-center text-xs"
+          style={{ color: "var(--text-muted)" }}
+        >
+          No menu item sales found this week.
+        </div>
+      ) : (
+        <div className="mt-3">
+          {topItems.map((item, index) => (
+            <div
+              className="flex items-center gap-2.5 border-b py-3 last:border-0"
+              style={{ borderColor: "var(--border-subtle)" }}
+              key={item.name}
             >
-              {String(index + 1).padStart(2, "0")}
-            </span>
-
-            <div className="min-w-0 flex-1">
-              <strong className="block overflow-hidden text-ellipsis whitespace-nowrap text-[11px]">
-                {item.name}
-              </strong>
-
               <span
-                className="mt-1 block text-[9px]"
-                style={{ color: "var(--text-muted)" }}
+                className="w-4.75 text-[11px] font-bold"
+                style={{
+                  color: "var(--text-muted)",
+                  fontFamily: "Manrope, sans-serif",
+                }}
               >
-                {item.category} · {item.sold} sold
+                {String(index + 1).padStart(2, "0")}
               </span>
 
-              <div
-                className="mt-2 h-1 overflow-hidden rounded-full"
-                style={{ background: "var(--surface-soft)" }}
-              >
-                <i
-                  className="block h-full rounded-full"
-                  style={{
-                    width: `${item.share}%`,
-                    background: "var(--accent)",
-                  }}
-                />
-              </div>
-            </div>
+              <div className="min-w-0 flex-1">
+                <strong className="block overflow-hidden text-ellipsis whitespace-nowrap text-[11px]">
+                  {item.name}
+                </strong>
 
-            <strong className="text-[11px]">
-              {formatCurrency(item.revenue)}
-            </strong>
-          </div>
-        ))}
-      </div>
+                <span
+                  className="mt-1 block text-[9px]"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {item.category} · {item.sold} sold
+                </span>
+
+                <div
+                  className="mt-2 h-1 overflow-hidden rounded-full"
+                  style={{ background: "var(--surface-soft)" }}
+                >
+                  <i
+                    className="block h-full rounded-full"
+                    style={{
+                      width: `${item.share}%`,
+                      background: "var(--accent)",
+                    }}
+                  />
+                </div>
+              </div>
+
+              <strong className="text-[11px]">
+                {formatCurrency(item.revenue)}
+              </strong>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

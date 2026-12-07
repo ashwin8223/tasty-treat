@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Loader2,
+  Mail,
   Settings,
   Shapes,
   Table2,
@@ -46,6 +47,7 @@ const groups = [
     label: "PEOPLE & CONFIGURATION",
     items: [
       { to: "/customers", label: "Customers", icon: Users },
+      { to: "/contact-messages", label: "Contact Messages", icon: Mail },
       { to: "/settings", label: "Settings", icon: Settings },
     ],
   },

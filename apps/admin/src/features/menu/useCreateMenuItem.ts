@@ -5,7 +5,11 @@ import { createMenuItem } from "./apiMenu";
 export function useCreateMenuItem() {
   const queryClient = useQueryClient();
 
-  const { mutate: create, isPending } = useMutation({
+  const {
+    mutate: create,
+    mutateAsync: createAsync,
+    isPending,
+  } = useMutation({
     mutationFn: createMenuItem,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["menu"] });
@@ -17,5 +21,5 @@ export function useCreateMenuItem() {
     },
   });
 
-  return { create, isPending };
+  return { create, createAsync, isPending };
 }

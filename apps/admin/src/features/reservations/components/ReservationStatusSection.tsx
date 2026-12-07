@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { useUpdateReservationStatus } from "../useUpdateReservationStatus";
 import type { Reservation, UpdatableReservationStatus } from "../types";
 
@@ -27,12 +28,28 @@ export function ReservationStatusSection({
   const updateStatus = useUpdateReservationStatus();
   const isAdmin = role === "admin";
 
-  function handleStatusChange(status: UpdatableReservationStatus) {
-    if (!isAdmin || status === reservation.status) return;
+  const statusOptions = [
+    ...(reservation.status === "Unknown"
+      ? [{ value: "Unknown", label: "Unknown" }]
+      : []),
+    ...reservationStatuses.map((status) => ({
+      value: status,
+      label: status,
+    })),
+  ];
+
+  function handleStatusChange(status: string) {
+    if (
+      !isAdmin ||
+      status === reservation.status ||
+      !reservationStatuses.includes(status as UpdatableReservationStatus)
+    ) {
+      return;
+    }
 
     updateStatus.mutate({
       reservationId: reservation.databaseId,
-      status,
+      status: status as UpdatableReservationStatus,
     });
   }
 
@@ -48,34 +65,16 @@ export function ReservationStatusSection({
       </p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <select
-          aria-label="Reservation status"
+        <Select
           value={reservation.status}
+          options={statusOptions}
           disabled={
             !isAdmin || isRoleLoading || isRoleError || updateStatus.isPending
           }
-          onChange={(event) =>
-            handleStatusChange(event.target.value as UpdatableReservationStatus)
-          }
-          className="h-10 flex-1 rounded-lg border px-3 text-xs disabled:cursor-not-allowed disabled:opacity-60"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-primary)",
-          }}
-        >
-          {reservation.status === "Unknown" && (
-            <option value="Unknown" disabled>
-              Unknown
-            </option>
-          )}
-
-          {reservationStatuses.map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
+          onChange={handleStatusChange}
+          ariaLabel="Reservation status"
+          className="h-10 w-full flex-1 text-xs"
+        />
 
         {updateStatus.isPending && (
           <span
