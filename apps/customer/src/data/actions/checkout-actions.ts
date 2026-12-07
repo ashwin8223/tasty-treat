@@ -193,6 +193,7 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
       .insert({
         orderNumber,
         customerId: customer.id,
+        orderChannel: "Delivery",
         status: "pending",
         paymentMethod: checkoutDetails.payment,
         paymentStatus: "pending",
