@@ -4,10 +4,10 @@ import { updatePassword } from "@/data/apiAuth";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
-interface UpdatePasswordData {
+type UpdatePasswordData = {
   currentPassword: string;
   newPassword: string;
-}
+};
 
 export function useUpdatePassword() {
   return useMutation({

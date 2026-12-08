@@ -1,11 +1,16 @@
 import { createClient } from "./supabase-client";
+import {
+  ADMIN_APP_ROLES,
+  normalizeAdminAppRole,
+  type AdminAppRole,
+} from "../lib/auth/roles";
+
+export type { AdminAppRole } from "../lib/auth/roles";
 
 type LoginData = {
   email: string;
   password: string;
 };
-
-export type AdminAppRole = "admin" | "demo_admin";
 
 const ADMIN_ACCESS_ERROR =
   "This account is not authorized to access the Admin application.";
@@ -32,9 +37,9 @@ async function ensureAdminAccess(userId: string): Promise<AdminAppRole> {
     throw new Error(ROLE_VERIFICATION_ERROR);
   }
 
-  const role = data?.role?.toLowerCase();
+  const role = normalizeAdminAppRole(data?.role);
 
-  if (role !== "admin" && role !== "demo_admin") {
+  if (!role) {
     await supabase.auth.signOut();
     throw new Error(ADMIN_ACCESS_ERROR);
   }
@@ -138,7 +143,7 @@ export async function updatePassword(
 
   const role = await ensureAdminAccess(user.id);
 
-  if (role === "demo_admin") {
+  if (role === ADMIN_APP_ROLES.DEMO_ADMIN) {
     throw new Error(DEMO_PASSWORD_ERROR);
   }
 
@@ -212,7 +217,7 @@ export async function completePasswordReset(password: string) {
 
   const role = await ensureAdminAccess(user.id);
 
-  if (role === "demo_admin") {
+  if (role === ADMIN_APP_ROLES.DEMO_ADMIN) {
     await supabase.auth.signOut();
 
     throw new Error(DEMO_PASSWORD_ERROR);

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
-import { logout as logoutApi } from "../../data/apiAuth";
+import { logout as logoutApi } from "@/data/apiAuth";
 
 export function useLogout() {
   const router = useRouter();

@@ -15,7 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useForm, type SubmitHandler } from "react-hook-form";
 
-import { useTheme } from "../../components/providers/ThemeContext";
+import { useTheme } from "@/components/providers/ThemeContext";
 import { useLogin } from "./useLogin";
 
 type LoginFormValues = {

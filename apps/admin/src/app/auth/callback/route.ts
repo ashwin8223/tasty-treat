@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "../../../data/supabase-server";
+import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "@/data/supabase-server";
+import { ADMIN_APP_ROLES, normalizeAdminAppRole } from "@/lib/auth/roles";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const requestedNext = request.nextUrl.searchParams.get("next");
 
-  // Validate the redirect destination.
   let nextUrl = new URL("/", request.url);
 
   if (requestedNext) {
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
         nextUrl = requestedUrl;
       }
     } catch {
-      // Use the default destination if the URL is invalid.
+      // Retain the default destination when the requested URL is invalid.
     }
   }
 
@@ -28,7 +28,6 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createClient();
 
-  // Exchange the recovery code for an authenticated session.
   const { error: exchangeError } =
     await supabase.auth.exchangeCodeForSession(code);
 
@@ -40,7 +39,6 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Retrieve the authenticated user.
   const {
     data: { user },
     error: userError,
@@ -54,7 +52,6 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Verify that the authenticated user has the Admin role.
   const { data: roleData, error: roleError } = await supabase
     .from("userRoles")
     .select("role")
@@ -71,7 +68,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (roleData?.role?.toLowerCase() !== "admin") {
+  const role = normalizeAdminAppRole(roleData?.role);
+
+  if (role !== ADMIN_APP_ROLES.ADMIN) {
     await supabase.auth.signOut();
 
     return NextResponse.redirect(
@@ -79,6 +78,5 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Continue only after successful Admin verification.
   return NextResponse.redirect(nextUrl);
 }

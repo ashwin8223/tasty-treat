@@ -2,6 +2,7 @@ import "server-only";
 
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "../../data/supabase-server";
+import { normalizeAdminAppRole, type AdminAppRole } from "./roles";
 
 type AdminAuthResult =
   | {
@@ -19,12 +20,12 @@ type AdminAuthResult =
   | {
       status: "authorized";
       user: User;
+      role: AdminAppRole;
     };
 
 export async function getAdminAuth(): Promise<AdminAuthResult> {
   const supabase = await createClient();
 
-  // 1. Verify the authenticated user.
   const {
     data: { user },
     error: authError,
@@ -37,7 +38,6 @@ export async function getAdminAuth(): Promise<AdminAuthResult> {
     };
   }
 
-  // 2. Retrieve the user's assigned role.
   const { data: roleData, error: roleError } = await supabase
     .from("userRoles")
     .select("role")
@@ -53,8 +53,9 @@ export async function getAdminAuth(): Promise<AdminAuthResult> {
     };
   }
 
-  // 3. Verify Admin authorization.
-  if (roleData?.role !== "admin") {
+  const role = normalizeAdminAppRole(roleData?.role);
+
+  if (!role) {
     return {
       status: "unauthorized",
       user,
@@ -64,5 +65,6 @@ export async function getAdminAuth(): Promise<AdminAuthResult> {
   return {
     status: "authorized",
     user,
+    role,
   };
 }

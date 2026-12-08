@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
-import { requestPasswordReset } from "../../data/apiAuth";
+import { requestPasswordReset } from "@/data/apiAuth";
 
 export function useRequestPasswordReset() {
   return useMutation({

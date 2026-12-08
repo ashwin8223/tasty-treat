@@ -24,6 +24,7 @@ export function ResetPasswordPage() {
     control,
     formState: { errors },
   } = useForm<ResetPasswordValues>({
+    mode: "onBlur",
     defaultValues: {
       password: "",
       confirmPassword: "",
@@ -116,6 +117,7 @@ export function ResetPasswordPage() {
               className="w-full border-0 bg-transparent text-xs outline-none"
               style={{ color: "var(--text-primary)" }}
               aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? "password-error" : undefined}
               disabled={isPending}
               {...register("password", {
                 required: "Please enter your new password.",
@@ -143,7 +145,11 @@ export function ResetPasswordPage() {
           </div>
 
           {errors.password && (
-            <p className="mt-1 text-[11px]" style={{ color: "var(--red)" }}>
+            <p
+              id="password-error"
+              className="mt-1 text-[11px]"
+              style={{ color: "var(--red)" }}
+            >
               {errors.password.message}
             </p>
           )}
@@ -176,6 +182,9 @@ export function ResetPasswordPage() {
               className="w-full border-0 bg-transparent text-xs outline-none"
               style={{ color: "var(--text-primary)" }}
               aria-invalid={!!errors.confirmPassword}
+              aria-describedby={
+                errors.confirmPassword ? "confirm-password-error" : undefined
+              }
               disabled={isPending}
               {...register("confirmPassword", {
                 required: "Please confirm your new password.",
@@ -186,7 +195,11 @@ export function ResetPasswordPage() {
           </div>
 
           {errors.confirmPassword && (
-            <p className="mt-1 text-[11px]" style={{ color: "var(--red)" }}>
+            <p
+              id="confirm-password-error"
+              className="mt-1 text-[11px]"
+              style={{ color: "var(--red)" }}
+            >
               {errors.confirmPassword.message}
             </p>
           )}
