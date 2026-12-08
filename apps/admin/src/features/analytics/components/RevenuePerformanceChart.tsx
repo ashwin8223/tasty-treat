@@ -8,20 +8,15 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { RevenuePerformancePoint } from "../types";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
 import { AnalyticsEmptyState } from "./AnalyticsEmptyState";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { analyticsAxisTick, analyticsTooltipStyle } from "./chartStyles";
-import { formatCurrency } from "@/lib/utils/formatCurrency";
 
-export interface RevenuePerformancePoint {
-  label: string;
-  revenue: number;
-  orders: number;
-}
-
-interface RevenuePerformanceChartProps {
+type RevenuePerformanceChartProps = {
   data: RevenuePerformancePoint[];
-}
+};
 
 export function RevenuePerformanceChart({
   data,
@@ -39,6 +34,7 @@ export function RevenuePerformanceChart({
       >
         <span className="inline-flex items-center gap-2">
           <i
+            aria-hidden="true"
             className="h-2 w-2 rounded-full"
             style={{ background: "var(--accent)" }}
           />
@@ -47,6 +43,7 @@ export function RevenuePerformanceChart({
 
         <span className="inline-flex items-center gap-2">
           <i
+            aria-hidden="true"
             className="h-2 w-2 rounded-full"
             style={{ background: "#6687df" }}
           />

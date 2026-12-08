@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
-interface AnalyticsPanelProps {
+type AnalyticsPanelProps = {
   title: string;
   description: string;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
-}
+};
 
 export function AnalyticsPanel({
   title,

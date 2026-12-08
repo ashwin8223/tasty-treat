@@ -1,14 +1,13 @@
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 
-interface AnalyticsMetricCardProps {
+type AnalyticsMetricCardProps = {
   label: string;
   value: string;
   change: string;
   positive: boolean;
   icon: LucideIcon;
   note: string;
-}
+};
 
 export function AnalyticsMetricCard({
   label,
@@ -41,7 +40,7 @@ export function AnalyticsMetricCard({
             color: "var(--accent)",
           }}
         >
-          <Icon size={19} />
+          <Icon size={19} aria-hidden="true" />
         </span>
       </div>
 
@@ -56,8 +55,13 @@ export function AnalyticsMetricCard({
         <span
           className="inline-flex items-center gap-0.5 text-[11px] font-bold"
           style={{ color: positive ? "var(--green)" : "var(--red)" }}
+          aria-label={`${positive ? "Positive" : "Negative"} change: ${change}`}
         >
-          {positive ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
+          {positive ? (
+            <ArrowUpRight size={15} aria-hidden="true" />
+          ) : (
+            <ArrowDownRight size={15} aria-hidden="true" />
+          )}
           {change}
         </span>
 

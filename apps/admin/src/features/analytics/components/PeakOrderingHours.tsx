@@ -1,15 +1,11 @@
 import { Clock3 } from "lucide-react";
+import type { HourlyOrderData } from "../types";
 import { AnalyticsEmptyState } from "./AnalyticsEmptyState";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 
-export interface HourlyOrderData {
-  hour: string;
-  orders: number;
-}
-
-interface PeakOrderingHoursProps {
+type PeakOrderingHoursProps = {
   data: HourlyOrderData[];
-}
+};
 
 export function PeakOrderingHours({ data }: PeakOrderingHoursProps) {
   const peakOrders = Math.max(0, ...data.map((item) => item.orders));
@@ -54,7 +50,7 @@ export function PeakOrderingHours({ data }: PeakOrderingHoursProps) {
             style={{ color: "var(--text-muted)" }}
           >
             <span className="inline-flex items-center gap-1.5">
-              <Clock3 size={12} />
+              <Clock3 size={12} aria-hidden="true" />
               Orders per hour
             </span>
 

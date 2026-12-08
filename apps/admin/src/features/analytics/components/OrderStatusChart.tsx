@@ -2,28 +2,29 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import type { OrderStatusData } from "../types";
 import { AnalyticsEmptyState } from "./AnalyticsEmptyState";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { analyticsAxisTick, analyticsTooltipStyle } from "./chartStyles";
 
-export interface OrderStatusData {
-  status: string;
-  count: number;
-  color: string;
-}
-
-interface OrderStatusChartProps {
+type OrderStatusChartProps = {
   data: OrderStatusData[];
-}
+};
 
 export function OrderStatusChart({ data }: OrderStatusChartProps) {
-  const hasData = data.some((item) => item.count > 0);
+  const chartData = data
+    .filter((item) => item.count > 0)
+    .map((item) => ({
+      ...item,
+      fill: item.color,
+    }));
+
+  const hasData = chartData.length > 0;
 
   return (
     <AnalyticsPanel
@@ -34,7 +35,7 @@ export function OrderStatusChart({ data }: OrderStatusChartProps) {
         {hasData ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={data.filter((item) => item.count > 0)}
+              data={chartData}
               layout="vertical"
               margin={{ top: 4, right: 12, left: 8, bottom: 4 }}
             >
@@ -64,13 +65,7 @@ export function OrderStatusChart({ data }: OrderStatusChartProps) {
                 ]}
               />
 
-              <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={22}>
-                {data
-                  .filter((item) => item.count > 0)
-                  .map((entry) => (
-                    <Cell key={entry.status} fill={entry.color} />
-                  ))}
-              </Bar>
+              <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={22} />
             </BarChart>
           </ResponsiveContainer>
         ) : (

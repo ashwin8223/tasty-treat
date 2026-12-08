@@ -4,11 +4,14 @@ import { useState } from "react";
 import {
   Activity,
   BarChart3,
-  CalendarDays,
   DollarSign,
   ShoppingBag,
   Users,
 } from "lucide-react";
+
+import { Select } from "@/components/ui/Select";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
+
 import { AnalyticsMetricCard } from "./components/AnalyticsMetricCard";
 import { CategoryRevenueChart } from "./components/CategoryRevenueChart";
 import { OrderChannelsChart } from "./components/OrderChannelsChart";
@@ -18,16 +21,40 @@ import { ReservationActivityChart } from "./components/ReservationActivityChart"
 import { RevenuePerformanceChart } from "./components/RevenuePerformanceChart";
 import { TopSellingItemsChart } from "./components/TopSellingItemsChart";
 import { useAnalytics } from "./useAnalytics";
-import type { AnalyticsPeriod } from "./apiAnalytics";
-import { formatCurrency } from "@/lib/utils/formatCurrency";
+
+import type { AnalyticsPeriod } from "./types";
+
+const ANALYTICS_PERIODS = [
+  "7d",
+  "30d",
+  "90d",
+  "12m",
+] as const satisfies readonly AnalyticsPeriod[];
+
+const analyticsPeriodOptions = [
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "90d", label: "Last 90 days" },
+  { value: "12m", label: "Last 12 months" },
+] satisfies { value: AnalyticsPeriod; label: string }[];
+
+function isAnalyticsPeriod(value: string): value is AnalyticsPeriod {
+  return ANALYTICS_PERIODS.some((period) => period === value);
+}
 
 export function AnalyticsPage() {
   const [period, setPeriod] = useState<AnalyticsPeriod>("30d");
+
   const { data, isPending, isError, error, refetch } = useAnalytics(period);
+
+  function handlePeriodChange(value: string) {
+    if (isAnalyticsPeriod(value)) {
+      setPeriod(value);
+    }
+  }
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Page heading */}
       <div className="mb-2 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <div
@@ -52,36 +79,19 @@ export function AnalyticsPage() {
           </p>
         </div>
 
-        <label
-          className="flex items-center gap-2 self-start rounded-lg border px-3 py-2 sm:self-auto"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-secondary)",
-          }}
-        >
-          <CalendarDays size={15} />
-
-          <span className="sr-only">Analytics date range</span>
-
-          <select
-            value={period}
-            onChange={(event) =>
-              setPeriod(event.target.value as AnalyticsPeriod)
-            }
-            className="min-w-28 border-0 bg-transparent text-xs font-semibold outline-none"
-            aria-label="Analytics date range"
-          >
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-            <option value="12m">Last 12 months</option>
-          </select>
-        </label>
+        <Select
+          value={period}
+          options={analyticsPeriodOptions}
+          onChange={handlePeriodChange}
+          ariaLabel="Filter analytics by date range"
+          className="w-full sm:w-40"
+        />
       </div>
 
       {isPending && (
         <div
+          role="status"
+          aria-live="polite"
           className="rounded-xl border p-6 text-center text-sm"
           style={{
             background: "var(--surface)",
@@ -95,6 +105,7 @@ export function AnalyticsPage() {
 
       {isError && (
         <div
+          role="alert"
           className="rounded-xl border p-5"
           style={{
             background: "var(--surface)",
@@ -133,7 +144,6 @@ export function AnalyticsPage() {
 
       {data && (
         <>
-          {/* Summary cards */}
           <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
             <AnalyticsMetricCard
               label="Gross revenue"
@@ -172,28 +182,23 @@ export function AnalyticsPage() {
             />
           </div>
 
-          {/* Revenue and order channels */}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.9fr)]">
             <RevenuePerformanceChart data={data.revenuePerformance} />
             <OrderChannelsChart data={data.orderChannels} />
           </div>
 
-          {/* Order status and category revenue */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <OrderStatusChart data={data.orderStatuses} />
             <CategoryRevenueChart data={data.categoryRevenue} />
           </div>
 
-          {/* Top products and reservations */}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
             <TopSellingItemsChart data={data.topSellingItems} />
             <ReservationActivityChart data={data.reservationActivity} />
           </div>
 
-          {/* Peak ordering hours */}
           <PeakOrderingHours data={data.peakOrderingHours} />
 
-          {/* Reporting note */}
           <div
             className="flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[11px] leading-5 shadow-(--shadow)"
             style={{
@@ -202,7 +207,11 @@ export function AnalyticsPage() {
               color: "var(--text-muted)",
             }}
           >
-            <Activity size={14} className="mt-0.5 shrink-0" />
+            <Activity
+              size={14}
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
 
             <p className="m-0">
               Cancelled orders are excluded from revenue, order volume, channel

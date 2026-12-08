@@ -7,22 +7,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { CategoryRevenueData } from "../types";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
 import { AnalyticsEmptyState } from "./AnalyticsEmptyState";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { analyticsAxisTick, analyticsTooltipStyle } from "./chartStyles";
-import { formatCurrency } from "@/lib/utils/formatCurrency";
 
-export interface CategoryRevenueData {
-  category: string;
-  revenue: number;
-}
-
-interface CategoryRevenueChartProps {
+type CategoryRevenueChartProps = {
   data: CategoryRevenueData[];
-}
+};
 
 export function CategoryRevenueChart({ data }: CategoryRevenueChartProps) {
-  const hasData = data.some((item) => item.revenue > 0);
+  const chartData = data.filter((item) => item.revenue > 0);
 
   return (
     <AnalyticsPanel
@@ -30,10 +26,10 @@ export function CategoryRevenueChart({ data }: CategoryRevenueChartProps) {
       description="Sales contribution across menu categories"
     >
       <div className="h-65 w-full">
-        {hasData ? (
+        {chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={data.filter((item) => item.revenue > 0)}
+              data={chartData}
               margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
             >
               <CartesianGrid

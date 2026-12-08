@@ -7,22 +7,17 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { TopSellingItemData } from "../types";
 import { AnalyticsEmptyState } from "./AnalyticsEmptyState";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { analyticsAxisTick, analyticsTooltipStyle } from "./chartStyles";
 
-export interface TopSellingItemData {
-  name: string;
-  sold: number;
-  revenue: number;
-}
-
-interface TopSellingItemsChartProps {
+type TopSellingItemsChartProps = {
   data: TopSellingItemData[];
-}
+};
 
 export function TopSellingItemsChart({ data }: TopSellingItemsChartProps) {
-  const hasData = data.some((item) => item.sold > 0);
+  const chartData = data.filter((item) => item.sold > 0);
 
   return (
     <AnalyticsPanel
@@ -35,10 +30,10 @@ export function TopSellingItemsChart({ data }: TopSellingItemsChartProps) {
       }
     >
       <div className="h-65 w-full">
-        {hasData ? (
+        {chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={data.filter((item) => item.sold > 0)}
+              data={chartData}
               layout="vertical"
               margin={{ top: 2, right: 14, left: 10, bottom: 2 }}
             >

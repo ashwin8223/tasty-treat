@@ -1,9 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAnalyticsData, type AnalyticsPeriod } from "./apiAnalytics";
+import { getAnalyticsData } from "./apiAnalytics";
+import type { AnalyticsPeriod } from "./types";
+
+export const analyticsQueryKey = (period: AnalyticsPeriod) =>
+  ["analytics", period] as const;
 
 export function useAnalytics(period: AnalyticsPeriod) {
   return useQuery({
-    queryKey: ["analytics", period],
+    queryKey: analyticsQueryKey(period),
     queryFn: () => getAnalyticsData(period),
   });
 }

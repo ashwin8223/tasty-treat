@@ -8,18 +8,14 @@ import {
   YAxis,
 } from "recharts";
 import { CalendarDays } from "lucide-react";
+import type { ReservationActivityData } from "../types";
 import { AnalyticsEmptyState } from "./AnalyticsEmptyState";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { analyticsAxisTick, analyticsTooltipStyle } from "./chartStyles";
 
-export interface ReservationActivityData {
-  day: string;
-  reservations: number;
-}
-
-interface ReservationActivityChartProps {
+type ReservationActivityChartProps = {
   data: ReservationActivityData[];
-}
+};
 
 export function ReservationActivityChart({
   data,
@@ -38,7 +34,7 @@ export function ReservationActivityChart({
         className="mb-3 flex items-center gap-2 text-xs"
         style={{ color: "var(--text-secondary)" }}
       >
-        <CalendarDays size={14} />
+        <CalendarDays size={14} aria-hidden="true" />
 
         <strong className="text-base" style={{ color: "var(--text-primary)" }}>
           {totalReservations.toLocaleString("en-US")}
