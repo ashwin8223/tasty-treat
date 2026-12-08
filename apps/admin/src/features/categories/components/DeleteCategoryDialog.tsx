@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { AlertTriangle, LoaderCircle, Trash2 } from "lucide-react";
 
 import type { Category } from "@/features/categories/apiCategories";
+import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
@@ -26,17 +27,15 @@ export function DeleteCategoryDialog({
     }
   }, [isDeleting, onClose]);
 
+  const handleBackdropMouseDown = useBackdropClose(handleClose, !isDeleting);
+
   useEscapeKey(handleClose, !isDeleting);
   useLockBodyScroll();
 
   return (
     <div
       className="fixed inset-0 z-60 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          handleClose();
-        }
-      }}
+      onMouseDown={handleBackdropMouseDown}
     >
       <section
         role="alertdialog"

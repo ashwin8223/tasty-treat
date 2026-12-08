@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { LoaderCircle, X } from "lucide-react";
 
+import { Select } from "@/components/ui/Select";
 import type {
   Category,
   CategoryInput,
   CuisineOption,
 } from "@/features/categories/apiCategories";
+import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
@@ -34,6 +36,7 @@ export function CategoryFormDialog({
 }: CategoryFormDialogProps) {
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<CategoryFormValues>({
@@ -49,6 +52,8 @@ export function CategoryFormDialog({
     }
   }, [isSaving, onClose]);
 
+  const handleBackdropMouseDown = useBackdropClose(handleClose, !isSaving);
+
   useEscapeKey(handleClose, !isSaving);
   useLockBodyScroll();
 
@@ -59,14 +64,18 @@ export function CategoryFormDialog({
     });
   }
 
+  const cuisineOptions = [
+    { value: "", label: "No cuisine assigned" },
+    ...cuisines.map((cuisine) => ({
+      value: cuisine.id.toString(),
+      label: cuisine.name || "Unnamed cuisine",
+    })),
+  ];
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          handleClose();
-        }
-      }}
+      onMouseDown={handleBackdropMouseDown}
     >
       <section
         role="dialog"
@@ -151,32 +160,26 @@ export function CategoryFormDialog({
 
           <div>
             <label
-              htmlFor="category-cuisine"
               className="mb-2 block text-[11px] font-semibold"
               style={{ color: "var(--text-secondary)" }}
             >
               Cuisine
             </label>
 
-            <select
-              id="category-cuisine"
-              disabled={isSaving}
-              {...register("cuisineId")}
-              className="h-11 w-full rounded-lg border px-3 text-xs outline-none disabled:opacity-60"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--text-primary)",
-              }}
-            >
-              <option value="">No cuisine assigned</option>
-
-              {cuisines.map((cuisine) => (
-                <option key={cuisine.id} value={cuisine.id}>
-                  {cuisine.name || "Unnamed cuisine"}
-                </option>
-              ))}
-            </select>
+            <Controller
+              name="cuisineId"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  value={field.value}
+                  options={cuisineOptions}
+                  onChange={field.onChange}
+                  ariaLabel="Cuisine"
+                  className="w-full"
+                  disabled={isSaving}
+                />
+              )}
+            />
           </div>
 
           <div

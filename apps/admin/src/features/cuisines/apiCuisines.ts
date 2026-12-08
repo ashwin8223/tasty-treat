@@ -1,27 +1,35 @@
-import { createClient } from "../../data/supabase-client";
+import { createClient } from "@/data/supabase-client";
 
-const supabase = createClient();
-
-interface CuisineRow {
-  id: number;
-  name: string | null;
-}
-
-interface CategoryRow {
-  cuisineId: number | null;
-}
-
-export interface Cuisine {
+export type Cuisine = {
   id: number;
   name: string | null;
   categoryCount: number;
-}
+};
 
-export interface CuisineInput {
+export type CuisineInput = {
   name: string;
+};
+
+function throwCuisineMutationError(error: {
+  code: string;
+  message: string;
+}): never {
+  if (error.code === "23505") {
+    throw new Error("A cuisine with this name already exists.");
+  }
+
+  if (error.code === "23503") {
+    throw new Error(
+      "This cuisine is assigned to one or more categories. Reassign those categories before deleting it.",
+    );
+  }
+
+  throw new Error(error.message);
 }
 
 export async function getCuisines(): Promise<Cuisine[]> {
+  const supabase = createClient();
+
   const [
     { data: cuisines, error: cuisineError },
     { data: categories, error: categoryError },
@@ -33,18 +41,15 @@ export async function getCuisines(): Promise<Cuisine[]> {
   if (cuisineError) throw new Error(cuisineError.message);
   if (categoryError) throw new Error(categoryError.message);
 
-  const categoryCounts = (categories as CategoryRow[]).reduce(
-    (counts, { cuisineId }) => {
-      if (cuisineId !== null) {
-        counts.set(cuisineId, (counts.get(cuisineId) ?? 0) + 1);
-      }
+  const categoryCounts = (categories ?? []).reduce((counts, { cuisineId }) => {
+    if (cuisineId !== null) {
+      counts.set(cuisineId, (counts.get(cuisineId) ?? 0) + 1);
+    }
 
-      return counts;
-    },
-    new Map<number, number>(),
-  );
+    return counts;
+  }, new Map<number, number>());
 
-  return ((cuisines ?? []) as CuisineRow[]).map(({ id, name }) => ({
+  return (cuisines ?? []).map(({ id, name }) => ({
     id,
     name,
     categoryCount: categoryCounts.get(id) ?? 0,
@@ -52,45 +57,31 @@ export async function getCuisines(): Promise<Cuisine[]> {
 }
 
 export async function createCuisine({ name }: CuisineInput): Promise<void> {
+  const supabase = createClient();
+
   const { error } = await supabase.from("cuisines").insert({ name });
 
-  if (error) {
-    if (error.code === "23505") {
-      throw new Error("A cuisine with this name already exists.");
-    }
-
-    throw new Error(error.message);
-  }
+  if (error) throwCuisineMutationError(error);
 }
 
 export async function updateCuisine({
   id,
   name,
 }: CuisineInput & { id: number }): Promise<void> {
+  const supabase = createClient();
+
   const { error } = await supabase
     .from("cuisines")
     .update({ name })
     .eq("id", id);
 
-  if (error) {
-    if (error.code === "23505") {
-      throw new Error("A cuisine with this name already exists.");
-    }
-
-    throw new Error(error.message);
-  }
+  if (error) throwCuisineMutationError(error);
 }
 
 export async function deleteCuisine(id: number): Promise<void> {
+  const supabase = createClient();
+
   const { error } = await supabase.from("cuisines").delete().eq("id", id);
 
-  if (error) {
-    if (error.code === "23503") {
-      throw new Error(
-        "This cuisine is assigned to one or more categories. Reassign those categories before deleting it.",
-      );
-    }
-
-    throw new Error(error.message);
-  }
+  if (error) throwCuisineMutationError(error);
 }

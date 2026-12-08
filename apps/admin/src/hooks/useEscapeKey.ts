@@ -5,7 +5,7 @@ export function useEscapeKey(onEscape: () => void, enabled = true) {
     if (!enabled) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
         onEscape();
       }
     }

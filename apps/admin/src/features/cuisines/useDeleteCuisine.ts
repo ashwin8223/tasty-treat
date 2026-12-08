@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
+
+import { categoriesQueryKey } from "../categories/useCategories";
 import { deleteCuisine } from "./apiCuisines";
+import { cuisinesQueryKey } from "./useCuisines";
 
 export function useDeleteCuisine() {
   const queryClient = useQueryClient();
@@ -9,8 +12,8 @@ export function useDeleteCuisine() {
     mutationFn: deleteCuisine,
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["cuisines"] }),
-        queryClient.invalidateQueries({ queryKey: ["categories"] }),
+        queryClient.invalidateQueries({ queryKey: cuisinesQueryKey }),
+        queryClient.invalidateQueries({ queryKey: categoriesQueryKey }),
       ]);
 
       toast.success("Cuisine deleted successfully.");

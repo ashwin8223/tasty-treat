@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
+
+import { categoriesQueryKey } from "../categories/useCategories";
 import { createCuisine } from "./apiCuisines";
+import { cuisinesQueryKey } from "./useCuisines";
 
 export function useCreateCuisine() {
   const queryClient = useQueryClient();
@@ -9,8 +12,8 @@ export function useCreateCuisine() {
     mutationFn: createCuisine,
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["cuisines"] }),
-        queryClient.invalidateQueries({ queryKey: ["categories"] }),
+        queryClient.invalidateQueries({ queryKey: cuisinesQueryKey }),
+        queryClient.invalidateQueries({ queryKey: categoriesQueryKey }),
       ]);
 
       toast.success("Cuisine created successfully.");
