@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
-import { updateTable } from "./apiTables";
-import type { UpdateTableInput } from "./apiTables";
+import { updateTable, type UpdateTableInput } from "./apiTables";
+import { tablesQueryKey } from "./useTables";
 
 export function useUpdateTable() {
   const queryClient = useQueryClient();
@@ -12,7 +12,7 @@ export function useUpdateTable() {
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["tables"],
+        queryKey: tablesQueryKey,
       });
 
       toast.success("Table updated successfully.");

@@ -1,11 +1,11 @@
 import { Armchair, Users, type LucideIcon } from "lucide-react";
 
-interface TableSummaryProps {
+type TableSummaryProps = {
   totalTables: number;
   availableCount: number;
   unavailableCount: number;
   totalSeats: number;
-}
+};
 
 export function TableSummary({
   totalTables,
@@ -59,7 +59,11 @@ export function TableSummary({
               {label}
             </span>
 
-            <Icon size={18} style={{ color: "var(--accent)" }} />
+            <Icon
+              size={18}
+              style={{ color: "var(--accent)" }}
+              aria-hidden="true"
+            />
           </div>
 
           <p className="mb-0 mt-3 text-2xl font-extrabold">{value}</p>

@@ -1,23 +1,26 @@
 "use client";
 
-import type { FormEventHandler } from "react";
+import type { SubmitEventHandler } from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import type { TableFormValues } from "../types";
+
 import { LoaderCircle, X } from "lucide-react";
 
-interface TableFormValues {
-  tableNumber: string;
-  capacity: string;
-  location: string;
-  isAvailable: boolean;
-}
-
-interface TableFormDialogProps {
+type TableFormDialogProps = {
   isEditing: boolean;
   isSaving: boolean;
   register: UseFormRegister<TableFormValues>;
   errors: FieldErrors<TableFormValues>;
-  onSubmit: FormEventHandler<HTMLFormElement>;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
   onClose: () => void;
+};
+
+// Validates that numeric table fields contain positive whole numbers.
+function validatePositiveInteger(value: string): true | string {
+  return (
+    (Number.isInteger(Number(value)) && Number(value) > 0) ||
+    "Enter a valid positive whole number."
+  );
 }
 
 export function TableFormDialog({
@@ -42,6 +45,7 @@ export function TableFormDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="table-dialog-title"
+        aria-describedby="table-dialog-description"
         className="w-full max-w-md overflow-hidden rounded-xl border shadow-(--shadow)"
         style={{
           background: "var(--surface)",
@@ -58,6 +62,7 @@ export function TableFormDialog({
             </h2>
 
             <p
+              id="table-dialog-description"
               className="mb-0 mt-1 text-[10px]"
               style={{ color: "var(--text-muted)" }}
             >
@@ -96,9 +101,7 @@ export function TableFormDialog({
               disabled={isSaving}
               {...register("tableNumber", {
                 required: "Table number is required.",
-                validate: (value) =>
-                  (Number.isInteger(Number(value)) && Number(value) > 0) ||
-                  "Enter a valid positive whole number.",
+                validate: validatePositiveInteger,
               })}
               className="h-11 w-full rounded-lg border px-3 text-xs outline-none disabled:opacity-60"
               style={{
@@ -138,9 +141,7 @@ export function TableFormDialog({
               disabled={isSaving}
               {...register("capacity", {
                 required: "Seating capacity is required.",
-                validate: (value) =>
-                  (Number.isInteger(Number(value)) && Number(value) > 0) ||
-                  "Enter a valid positive whole number.",
+                validate: validatePositiveInteger,
               })}
               className="h-11 w-full rounded-lg border px-3 text-xs outline-none disabled:opacity-60"
               style={{
@@ -187,10 +188,12 @@ export function TableFormDialog({
           </div>
 
           <label
+            htmlFor="table-availability"
             className="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
             style={{ borderColor: "var(--border)" }}
           >
             <input
+              id="table-availability"
               type="checkbox"
               disabled={isSaving}
               {...register("isAvailable")}

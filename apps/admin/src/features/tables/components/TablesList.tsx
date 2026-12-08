@@ -6,8 +6,8 @@ import { SearchInput } from "../../../components/ui/SearchInput";
 import type { TableRecord } from "../apiTables";
 import { TableCard } from "./TableCard";
 
-interface TablesListProps {
-  tables: TableRecord[];
+type TablesListProps = {
+  tables: readonly TableRecord[];
   totalTables: number;
   search: string;
   onSearchChange: (value: string) => void;
@@ -20,7 +20,7 @@ interface TablesListProps {
   onEdit: (table: TableRecord) => void;
   onDelete: (table: TableRecord) => void;
   onToggleAvailability: (table: TableRecord) => void;
-}
+};
 
 export function TablesList({
   tables,
@@ -51,14 +51,17 @@ export function TablesList({
     >
       {isLoading ? (
         <div
+          role="status"
+          aria-live="polite"
           className="flex items-center justify-center gap-2 p-10 text-xs"
           style={{ color: "var(--text-muted)" }}
         >
-          <LoaderCircle size={16} className="animate-spin" />
+          <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
           Loading tables...
         </div>
       ) : isError ? (
         <p
+          role="alert"
           className="px-5 py-10 text-center text-xs"
           style={{ color: "var(--accent)" }}
         >
@@ -83,12 +86,12 @@ export function TablesList({
             ))}
           </div>
 
-          {!tables.length && (
+          {tables.length === 0 && (
             <p
               className="px-5 py-10 text-center text-xs"
               style={{ color: "var(--text-muted)" }}
             >
-              {totalTables
+              {totalTables > 0
                 ? "No tables match your search."
                 : "No tables found. Add your first table to get started."}
             </p>

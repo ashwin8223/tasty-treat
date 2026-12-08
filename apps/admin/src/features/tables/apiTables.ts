@@ -2,25 +2,25 @@ import { createClient } from "../../data/supabase-client";
 
 const supabase = createClient();
 
-export interface TableRecord {
+export type TableRecord = {
   id: number;
   tableNumber: number | null;
   capacity: number | null;
   location: string | null;
   isAvailable: boolean | null;
-}
+};
 
-export interface TableInput {
+export type TableInput = {
   tableNumber: number;
   capacity: number;
   location: string | null;
   isAvailable: boolean;
-}
+};
 
-export interface UpdateTableInput {
+export type UpdateTableInput = {
   id: number;
   updates: Partial<TableInput>;
-}
+};
 
 const TABLE_COLUMNS = "id, tableNumber, capacity, location, isAvailable";
 

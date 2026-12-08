@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
 import { deleteTable } from "./apiTables";
+import { tablesQueryKey } from "./useTables";
 
 export function useDeleteTable() {
   const queryClient = useQueryClient();
@@ -11,7 +12,7 @@ export function useDeleteTable() {
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["tables"],
+        queryKey: tablesQueryKey,
       });
 
       toast.success("Table deleted successfully.");

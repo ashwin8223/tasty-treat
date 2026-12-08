@@ -1,9 +1,10 @@
 import { Armchair, Pencil, Trash2 } from "lucide-react";
 
-import { SoftBadge } from "../../../components/ui/SoftBadge";
 import type { TableRecord } from "../apiTables";
 
-interface TableCardProps {
+import { SoftBadge } from "../../../components/ui/SoftBadge";
+
+type TableCardProps = {
   table: TableRecord;
   tableLabel: string;
   isDeleting: boolean;
@@ -11,7 +12,7 @@ interface TableCardProps {
   onEdit: (table: TableRecord) => void;
   onDelete: (table: TableRecord) => void;
   onToggleAvailability: (table: TableRecord) => void;
-}
+};
 
 export function TableCard({
   table,
@@ -40,7 +41,7 @@ export function TableCard({
             color: "var(--accent)",
           }}
         >
-          <Armchair size={18} />
+          <Armchair size={18} aria-hidden="true" />
         </span>
 
         <SoftBadge tone={isAvailable ? "green" : "neutral"}>
@@ -75,7 +76,7 @@ export function TableCard({
             style={{ color: "var(--accent)" }}
             aria-label={`Edit ${tableLabel}`}
           >
-            <Pencil size={12} />
+            <Pencil size={12} aria-hidden="true" />
             Edit
           </button>
 
@@ -87,7 +88,7 @@ export function TableCard({
             style={{ color: "var(--accent)" }}
             aria-label={`Delete ${tableLabel}`}
           >
-            <Trash2 size={12} />
+            <Trash2 size={12} aria-hidden="true" />
             Delete
           </button>
         </div>
@@ -97,6 +98,7 @@ export function TableCard({
         type="button"
         onClick={() => onToggleAvailability(table)}
         disabled={isUpdating}
+        aria-pressed={isAvailable}
         className="mt-3 w-full rounded-lg border px-3 py-2 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-50"
         style={{
           borderColor: "var(--border)",

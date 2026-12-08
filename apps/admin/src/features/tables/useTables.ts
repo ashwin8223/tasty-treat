@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { getTables } from "./apiTables";
+
+export const tablesQueryKey = ["tables"] as const;
 
 export function useTables() {
   return useQuery({
-    queryKey: ["tables"],
+    queryKey: tablesQueryKey,
     queryFn: getTables,
   });
 }

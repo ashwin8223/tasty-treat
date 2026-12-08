@@ -4,10 +4,12 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
 
+import type { TableRecord } from "./apiTables";
+import type { TableFormValues } from "./types";
+
 import { PageHeading } from "../../components/ui/PageHeading";
 import { PrimaryButton } from "../../components/ui/PrimaryButton";
 
-import type { TableRecord } from "./apiTables";
 import { useTables } from "./useTables";
 import { useCreateTable } from "./useCreateTable";
 import { useUpdateTable } from "./useUpdateTable";
@@ -17,13 +19,6 @@ import { TableSummary } from "./components/TableSummary";
 import { TablesList } from "./components/TablesList";
 import { TableFormDialog } from "./components/TableFormDialog";
 import { DeleteTableDialog } from "./components/DeleteTableDialog";
-
-interface TableFormValues {
-  tableNumber: string;
-  capacity: string;
-  location: string;
-  isAvailable: boolean;
-}
 
 const EMPTY_TABLES: TableRecord[] = [];
 
@@ -81,16 +76,23 @@ export function TablesPage() {
     });
   }, [tables, search]);
 
-  const availableCount = tables.filter(
-    (table) => table.isAvailable === true,
-  ).length;
+  const { availableCount, totalSeats } = tables.reduce(
+    (summary, table) => {
+      if (table.isAvailable === true) {
+        summary.availableCount += 1;
+      }
+
+      summary.totalSeats += table.capacity ?? 0;
+
+      return summary;
+    },
+    {
+      availableCount: 0,
+      totalSeats: 0,
+    },
+  );
 
   const unavailableCount = tables.length - availableCount;
-
-  const totalSeats = tables.reduce(
-    (sum, table) => sum + (table.capacity ?? 0),
-    0,
-  );
 
   function openCreateDialog() {
     setEditingTable(null);
