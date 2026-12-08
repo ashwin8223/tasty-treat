@@ -1,27 +1,31 @@
-import { createClient } from "../../data/supabase-client";
+import { createClient } from "@/data/supabase-client";
 
-export interface Category {
+export type Category = {
   id: number;
   name: string | null;
   cuisineId: number | null;
   cuisineName: string | null;
   itemCount: number;
-}
+};
 
-export interface CuisineOption {
+export type CuisineOption = {
   id: number;
   name: string | null;
-}
+};
 
-export interface CategoryInput {
+export type CategoryInput = {
   name: string;
   cuisineId: number | null;
-}
+};
 
-export async function getCategories(): Promise<{
+type CategoryRecord = Pick<Category, "id" | "name" | "cuisineId">;
+
+type CategoriesResult = {
   categories: Category[];
   cuisines: CuisineOption[];
-}> {
+};
+
+export async function getCategories(): Promise<CategoriesResult> {
   const supabase = createClient();
 
   const [
@@ -63,7 +67,10 @@ export async function getCategories(): Promise<{
   };
 }
 
-export async function createCategory({ name, cuisineId }: CategoryInput) {
+export async function createCategory({
+  name,
+  cuisineId,
+}: CategoryInput): Promise<CategoryRecord> {
   const supabase = createClient();
 
   const { data, error } = await supabase
@@ -81,7 +88,7 @@ export async function updateCategory({
   id,
   name,
   cuisineId,
-}: CategoryInput & { id: number }) {
+}: CategoryInput & { id: number }): Promise<CategoryRecord> {
   const supabase = createClient();
 
   const { data, error } = await supabase
@@ -96,7 +103,7 @@ export async function updateCategory({
   return data;
 }
 
-export async function deleteCategory(id: number) {
+export async function deleteCategory(id: number): Promise<void> {
   const supabase = createClient();
 
   const { error } = await supabase.from("categories").delete().eq("id", id);

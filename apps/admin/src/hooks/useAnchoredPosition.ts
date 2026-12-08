@@ -1,24 +1,26 @@
 import { useEffect, useState } from "react";
 import type { RefObject } from "react";
 
-interface Position {
+type Position = {
   top: number;
   left: number;
   width: number;
   maxHeight: number;
-}
+};
+
+const DEFAULT_POSITION: Position = {
+  top: 0,
+  left: 0,
+  width: 0,
+  maxHeight: 280,
+};
 
 export function useAnchoredPosition<T extends HTMLElement>(
   isOpen: boolean,
   triggerRef: RefObject<T | null>,
   itemCount: number,
 ) {
-  const [position, setPosition] = useState<Position>({
-    top: 0,
-    left: 0,
-    width: 0,
-    maxHeight: 280,
-  });
+  const [position, setPosition] = useState<Position>(DEFAULT_POSITION);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -30,20 +32,33 @@ export function useAnchoredPosition<T extends HTMLElement>(
       const rect = trigger.getBoundingClientRect();
       const margin = 12;
       const gap = 6;
+      const preferredHeight = 280;
 
-      const width = Math.min(rect.width, window.innerWidth - margin * 2);
-      const left = Math.max(
-        margin,
-        Math.min(rect.left, window.innerWidth - width - margin),
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+
+      const width = Math.max(
+        0,
+        Math.min(rect.width, viewportWidth - margin * 2),
       );
 
-      const spaceAbove = rect.top - margin - gap;
-      const spaceBelow = window.innerHeight - rect.bottom - margin - gap;
-      const opensAbove = spaceBelow < 280 && spaceAbove > spaceBelow;
+      const left = Math.max(
+        margin,
+        Math.min(rect.left, viewportWidth - width - margin),
+      );
+
+      const spaceAbove = Math.max(0, rect.top - margin - gap);
+      const spaceBelow = Math.max(
+        0,
+        viewportHeight - rect.bottom - margin - gap,
+      );
+
+      const opensAbove =
+        spaceBelow < preferredHeight && spaceAbove > spaceBelow;
 
       const availableSpace = opensAbove ? spaceAbove : spaceBelow;
-      const maxHeight = Math.max(80, Math.min(280, availableSpace));
-      const height = Math.min(itemCount * 40 + 8, maxHeight);
+      const maxHeight = Math.min(preferredHeight, availableSpace);
+      const height = Math.min(Math.max(0, itemCount) * 40 + 8, maxHeight);
 
       setPosition({
         top: opensAbove ? rect.top - height - gap : rect.bottom + gap,

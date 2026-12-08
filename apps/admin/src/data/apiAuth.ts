@@ -3,9 +3,9 @@ import {
   ADMIN_APP_ROLES,
   normalizeAdminAppRole,
   type AdminAppRole,
-} from "../lib/auth/roles";
+} from "@/lib/auth/roles";
 
-export type { AdminAppRole } from "../lib/auth/roles";
+export type { AdminAppRole } from "@/lib/auth/roles";
 
 type LoginData = {
   email: string;

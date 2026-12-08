@@ -1,15 +1,26 @@
 import { useEffect } from "react";
 
+let lockCount = 0;
+let previousOverflow = "";
+
 export function useLockBodyScroll(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
 
-    const previousOverflow = document.body.style.overflow;
+    if (lockCount === 0) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
 
-    document.body.style.overflow = "hidden";
+    lockCount += 1;
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      lockCount = Math.max(0, lockCount - 1);
+
+      if (lockCount === 0) {
+        document.body.style.overflow = previousOverflow;
+        previousOverflow = "";
+      }
     };
   }, [enabled]);
 }
