@@ -2,33 +2,38 @@
 
 import { CalendarCheck, DollarSign, ShoppingBag, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { StatCard } from "../../components/ui/StatCard";
-import { RevenueChart } from "./components/RevenueChart";
+
+import { StatCard } from "@/components/ui/StatCard";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
+
 import { OrderMixChart } from "./components/OrderMixChart";
 import { RecentOrders } from "./components/RecentOrders";
+import { RevenueChart } from "./components/RevenueChart";
 import { TopItems } from "./components/TopItems";
 import { useDashboard } from "./useDashboard";
-
-const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
 
 export function DashboardPage() {
   const router = useRouter();
   const { data, isLoading, isError, refetch } = useDashboard();
 
   const stats = data?.stats;
-
   const today = new Date();
+
   const greeting =
     today.getHours() < 12
       ? "Good morning"
       : today.getHours() < 18
         ? "Good afternoon"
         : "Good evening";
+
+  const formattedDate = today
+    .toLocaleDateString("en-US", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    .toUpperCase();
 
   return (
     <div>
@@ -38,14 +43,7 @@ export function DashboardPage() {
             className="mb-2 text-[10px] font-bold tracking-[.11em]"
             style={{ color: "var(--text-muted)" }}
           >
-            {today
-              .toLocaleDateString("en-US", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })
-              .toUpperCase()}
+            {formattedDate}
           </div>
 
           <h2
@@ -64,6 +62,7 @@ export function DashboardPage() {
         </div>
 
         <button
+          type="button"
           className="inline-flex items-center justify-center rounded-lg px-3 py-2.5 text-[11px] font-bold text-white sm:px-3.5 sm:text-xs"
           style={{ background: "var(--accent)" }}
           onClick={() => router.push("/orders")}
@@ -72,8 +71,9 @@ export function DashboardPage() {
         </button>
       </div>
 
-      {isError ? (
+      {isError && (
         <div
+          role="alert"
           className="mb-4 flex flex-col items-start gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
           style={{
             background: "var(--surface)",
@@ -81,10 +81,11 @@ export function DashboardPage() {
           }}
         >
           <p className="m-0 text-xs" style={{ color: "var(--text-secondary)" }}>
-            Unable to load dashboard statistics. Please try again.
+            Unable to load dashboard data. Please try again.
           </p>
 
           <button
+            type="button"
             className="rounded-lg px-3 py-2 text-xs font-bold text-white"
             style={{ background: "var(--accent)" }}
             onClick={() => refetch()}
@@ -92,7 +93,7 @@ export function DashboardPage() {
             Retry
           </button>
         </div>
-      ) : null}
+      )}
 
       <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         <StatCard

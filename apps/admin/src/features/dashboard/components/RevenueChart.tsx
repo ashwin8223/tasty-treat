@@ -10,25 +10,37 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+
+import { formatCurrency } from "@/lib/utils/formatCurrency";
+
 import { useDashboardRevenue } from "../useDashboard";
-import type { RevenuePeriod } from "../apiDashboard";
+import type { RevenuePeriod } from "../types";
 
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value);
-
-const periodOptions: { label: string; value: RevenuePeriod }[] = [
+const periodOptions = [
   { label: "Last 7 days", value: 7 },
   { label: "Last 30 days", value: 30 },
   { label: "Last 90 days", value: 90 },
-];
+] as const satisfies {
+  label: string;
+  value: RevenuePeriod;
+}[];
+
+function isRevenuePeriod(value: number): value is RevenuePeriod {
+  return periodOptions.some((option) => option.value === value);
+}
 
 export function RevenueChart() {
   const [period, setPeriod] = useState<RevenuePeriod>(7);
+
   const { data, isLoading, isError, refetch } = useDashboardRevenue(period);
+
+  function handlePeriodChange(value: string) {
+    const selectedPeriod = Number(value);
+
+    if (isRevenuePeriod(selectedPeriod)) {
+      setPeriod(selectedPeriod);
+    }
+  }
 
   return (
     <section
@@ -43,6 +55,7 @@ export function RevenueChart() {
           >
             Revenue overview
           </h2>
+
           <p
             className="mb-0 mt-1 text-[11px]"
             style={{ color: "var(--text-muted)" }}
@@ -59,9 +72,7 @@ export function RevenueChart() {
             color: "var(--text-secondary)",
           }}
           value={period}
-          onChange={(event) =>
-            setPeriod(Number(event.target.value) as RevenuePeriod)
-          }
+          onChange={(event) => handlePeriodChange(event.target.value)}
           aria-label="Revenue period"
         >
           {periodOptions.map((option) => (
@@ -77,29 +88,37 @@ export function RevenueChart() {
         style={{ color: "var(--text-secondary)" }}
       >
         <i
+          aria-hidden="true"
           className="h-1.75 w-1.75 rounded-full"
           style={{ background: "#e8794a" }}
-        />{" "}
+        />
         Revenue
       </div>
 
       <div className="mt-2 h-52.5 sm:h-58.75">
         {isLoading ? (
           <div
+            role="status"
+            aria-live="polite"
             className="flex h-full items-center justify-center text-xs"
             style={{ color: "var(--text-muted)" }}
           >
             Loading revenue...
           </div>
         ) : isError ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2">
+          <div
+            role="alert"
+            className="flex h-full flex-col items-center justify-center gap-2"
+          >
             <p
               className="m-0 text-xs"
               style={{ color: "var(--text-secondary)" }}
             >
               Unable to load revenue data.
             </p>
+
             <button
+              type="button"
               className="text-xs font-bold"
               style={{ color: "var(--accent)" }}
               onClick={() => refetch()}

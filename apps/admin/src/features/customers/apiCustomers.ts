@@ -7,6 +7,38 @@ import type {
   CustomersResult,
 } from "./types";
 
+const PAGE_SIZE = 1000;
+
+async function getAllPages<T>(
+  fetchPage: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{
+    data: T[] | null;
+    error: { message: string } | null;
+  }>,
+): Promise<T[]> {
+  const results: T[] = [];
+
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await fetchPage(from, from + PAGE_SIZE - 1);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const page = data ?? [];
+
+    results.push(...page);
+
+    if (page.length < PAGE_SIZE) {
+      break;
+    }
+  }
+
+  return results;
+}
+
 export async function getCustomers(): Promise<CustomersResult> {
   const role = await getCurrentUserRole();
 
@@ -24,39 +56,42 @@ export async function getCustomers(): Promise<CustomersResult> {
 
   const supabase = createClient();
 
-  const [customerResult, orderResult, reservationResult] = await Promise.all([
-    supabase
-      .from("customers")
-      .select(
-        "id, created_at, fullName, email, phone, address, city, rating, comment, authUserId",
-      )
-      .order("created_at", { ascending: false })
-      .range(0, 4999),
+  const [customerRows, orderRows, reservationRows] = await Promise.all([
+    getAllPages((from, to) =>
+      supabase
+        .from("customers")
+        .select(
+          "id, created_at, fullName, email, phone, address, city, rating, comment, authUserId",
+        )
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
 
-    supabase
-      .from("orders")
-      .select(
-        "id, customerId, orderNumber, created_at, status, paymentStatus, totalAmount",
-      )
-      .order("created_at", { ascending: false })
-      .range(0, 4999),
+    getAllPages((from, to) =>
+      supabase
+        .from("orders")
+        .select(
+          "id, customerId, orderNumber, created_at, status, paymentStatus, totalAmount",
+        )
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
 
-    supabase
-      .from("reservations")
-      .select(
-        "id, customerId, reservationNumber, reservationDate, startTime, guestCount, status, reservationType",
-      )
-      .order("reservationDate", { ascending: false })
-      .range(0, 4999),
+    getAllPages((from, to) =>
+      supabase
+        .from("reservations")
+        .select(
+          "id, customerId, reservationNumber, reservationDate, startTime, guestCount, status, reservationType",
+        )
+        .order("reservationDate", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
   ]);
 
-  if (customerResult.error) throw new Error(customerResult.error.message);
-  if (orderResult.error) throw new Error(orderResult.error.message);
-  if (reservationResult.error) {
-    throw new Error(reservationResult.error.message);
-  }
-
-  const ordersByCustomer = (orderResult.data ?? []).reduce((groups, row) => {
+  const ordersByCustomer = orderRows.reduce((groups, row) => {
     if (row.customerId === null) return groups;
 
     const order: CustomerOrder = {
@@ -74,29 +109,26 @@ export async function getCustomers(): Promise<CustomersResult> {
     return groups;
   }, new Map<number, CustomerOrder[]>());
 
-  const reservationsByCustomer = (reservationResult.data ?? []).reduce(
-    (groups, row) => {
-      if (row.customerId === null) return groups;
+  const reservationsByCustomer = reservationRows.reduce((groups, row) => {
+    if (row.customerId === null) return groups;
 
-      const reservation: CustomerReservation = {
-        id: row.id,
-        reservationNumber: row.reservationNumber,
-        reservationDate: row.reservationDate,
-        startTime: row.startTime,
-        guestCount: row.guestCount,
-        status: row.status,
-        reservationType: row.reservationType,
-      };
+    const reservation: CustomerReservation = {
+      id: row.id,
+      reservationNumber: row.reservationNumber,
+      reservationDate: row.reservationDate,
+      startTime: row.startTime,
+      guestCount: row.guestCount,
+      status: row.status,
+      reservationType: row.reservationType,
+    };
 
-      const customerReservations = groups.get(row.customerId) ?? [];
-      groups.set(row.customerId, [...customerReservations, reservation]);
+    const customerReservations = groups.get(row.customerId) ?? [];
+    groups.set(row.customerId, [...customerReservations, reservation]);
 
-      return groups;
-    },
-    new Map<number, CustomerReservation[]>(),
-  );
+    return groups;
+  }, new Map<number, CustomerReservation[]>());
 
-  const customers: Customer[] = (customerResult.data ?? []).map((row) => {
+  const customers: Customer[] = customerRows.map((row) => {
     const orders = ordersByCustomer.get(row.id) ?? [];
     const reservations = reservationsByCustomer.get(row.id) ?? [];
 

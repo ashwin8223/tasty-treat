@@ -2,14 +2,10 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useDashboard } from "../useDashboard";
 
-const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
+import { formatCurrency } from "@/lib/utils/formatCurrency";
+
+import { useDashboard } from "../useDashboard";
 
 export function TopItems() {
   const { data, isLoading, isError, refetch } = useDashboard();
@@ -43,24 +39,31 @@ export function TopItems() {
           style={{ color: "var(--accent)" }}
           href="/menu"
         >
-          Manage menu <ArrowUpRight size={15} />
+          Manage menu
+          <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
 
       {isLoading ? (
         <div
+          role="status"
+          aria-live="polite"
           className="flex h-40 items-center justify-center text-xs"
           style={{ color: "var(--text-muted)" }}
         >
           Loading popular items...
         </div>
       ) : isError ? (
-        <div className="flex h-40 flex-col items-center justify-center gap-2">
+        <div
+          role="alert"
+          className="flex h-40 flex-col items-center justify-center gap-2"
+        >
           <p className="m-0 text-xs" style={{ color: "var(--text-secondary)" }}>
             Unable to load popular items.
           </p>
 
           <button
+            type="button"
             className="text-xs font-bold"
             style={{ color: "var(--accent)" }}
             onClick={() => refetch()}
@@ -108,8 +111,14 @@ export function TopItems() {
                 <div
                   className="mt-2 h-1 overflow-hidden rounded-full"
                   style={{ background: "var(--surface-soft)" }}
+                  role="progressbar"
+                  aria-label={`${item.name} sales comparison`}
+                  aria-valuenow={item.share}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
                 >
                   <i
+                    aria-hidden="true"
                     className="block h-full rounded-full"
                     style={{
                       width: `${item.share}%`,

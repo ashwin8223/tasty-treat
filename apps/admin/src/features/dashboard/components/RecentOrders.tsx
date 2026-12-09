@@ -2,15 +2,13 @@
 
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+
+import { formatCurrency } from "@/lib/utils/formatCurrency";
 import { StatusBadge } from "@/features/orders/StatusBadge";
+
 import { useDashboard } from "../useDashboard";
 
-const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
+const tableHeadings = ["Order", "Customer", "Type", "Amount", "Status"];
 
 export function RecentOrders() {
   const { data, isLoading, isError, refetch } = useDashboard();
@@ -30,6 +28,7 @@ export function RecentOrders() {
           >
             Recent orders
           </h2>
+
           <p
             className="mb-0 mt-1 text-[11px]"
             style={{ color: "var(--text-muted)" }}
@@ -43,23 +42,31 @@ export function RecentOrders() {
           style={{ color: "var(--accent)" }}
           href="/orders"
         >
-          View all <ArrowUpRight size={15} />
+          View all
+          <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
 
       {isLoading ? (
         <div
+          role="status"
+          aria-live="polite"
           className="flex h-40 items-center justify-center text-xs"
           style={{ color: "var(--text-muted)" }}
         >
           Loading recent orders...
         </div>
       ) : isError ? (
-        <div className="flex h-40 flex-col items-center justify-center gap-2">
+        <div
+          role="alert"
+          className="flex h-40 flex-col items-center justify-center gap-2"
+        >
           <p className="m-0 text-xs" style={{ color: "var(--text-secondary)" }}>
             Unable to load recent orders.
           </p>
+
           <button
+            type="button"
             className="text-xs font-bold"
             style={{ color: "var(--accent)" }}
             onClick={() => refetch()}
@@ -79,20 +86,19 @@ export function RecentOrders() {
           <table className="w-full border-collapse text-left text-[11px]">
             <thead>
               <tr>
-                {["Order", "Customer", "Type", "Amount", "Status"].map(
-                  (heading) => (
-                    <th
-                      key={heading}
-                      className="border-b px-2 py-2.5 text-[9px] font-bold uppercase tracking-wider"
-                      style={{
-                        color: "var(--text-muted)",
-                        borderColor: "var(--border)",
-                      }}
-                    >
-                      {heading}
-                    </th>
-                  ),
-                )}
+                {tableHeadings.map((heading) => (
+                  <th
+                    key={heading}
+                    scope="col"
+                    className="border-b px-2 py-2.5 text-[9px] font-bold uppercase tracking-wider"
+                    style={{
+                      color: "var(--text-muted)",
+                      borderColor: "var(--border)",
+                    }}
+                  >
+                    {heading}
+                  </th>
+                ))}
               </tr>
             </thead>
 
@@ -119,6 +125,7 @@ export function RecentOrders() {
                     >
                       {order.customer}
                     </strong>
+
                     <span
                       className="mt-1 block text-[9px]"
                       style={{ color: "var(--text-muted)" }}
