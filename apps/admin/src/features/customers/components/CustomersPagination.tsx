@@ -1,12 +1,12 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-interface CustomersPaginationProps {
+type CustomersPaginationProps = {
   currentPage: number;
   totalPages: number;
   totalItems: number;
   pageSize: number;
   onPageChange: (page: number) => void;
-}
+};
 
 export function CustomersPagination({
   currentPage,

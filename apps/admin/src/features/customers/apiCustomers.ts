@@ -1,4 +1,5 @@
-import { createClient } from "../../data/supabase-client";
+import { createClient } from "@/data/supabase-client";
+import { getCurrentUserRole } from "@/data/apiAuth";
 import type {
   Customer,
   CustomerOrder,
@@ -7,35 +8,22 @@ import type {
 } from "./types";
 
 export async function getCustomers(): Promise<CustomersResult> {
-  const supabase = createClient();
+  const role = await getCurrentUserRole();
 
-  // Verify authentication and role.
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  if (!role) {
     throw new Error("Please sign in again.");
   }
 
-  const { data: roleData, error: roleError } = await supabase
-    .from("userRoles")
-    .select("role")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (roleError) throw new Error(roleError.message);
-
-  if (roleData?.role === "demo_admin") {
+  if (role === "demo_admin") {
     return { access: "restricted", customers: [] };
   }
 
-  if (roleData?.role !== "admin") {
+  if (role !== "admin") {
     throw new Error("You do not have permission to access customers.");
   }
 
-  // Fetch all required data simultaneously.
+  const supabase = createClient();
+
   const [customerResult, orderResult, reservationResult] = await Promise.all([
     supabase
       .from("customers")
@@ -68,7 +56,6 @@ export async function getCustomers(): Promise<CustomersResult> {
     throw new Error(reservationResult.error.message);
   }
 
-  // Group orders by customer.
   const ordersByCustomer = (orderResult.data ?? []).reduce((groups, row) => {
     if (row.customerId === null) return groups;
 
@@ -87,7 +74,6 @@ export async function getCustomers(): Promise<CustomersResult> {
     return groups;
   }, new Map<number, CustomerOrder[]>());
 
-  // Group reservations by customer.
   const reservationsByCustomer = (reservationResult.data ?? []).reduce(
     (groups, row) => {
       if (row.customerId === null) return groups;
@@ -110,7 +96,6 @@ export async function getCustomers(): Promise<CustomersResult> {
     new Map<number, CustomerReservation[]>(),
   );
 
-  // Build customer profiles and calculate spending.
   const customers: Customer[] = (customerResult.data ?? []).map((row) => {
     const orders = ordersByCustomer.get(row.id) ?? [];
     const reservations = reservationsByCustomer.get(row.id) ?? [];

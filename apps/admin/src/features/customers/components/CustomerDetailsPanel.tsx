@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   X,
   Mail,
@@ -11,13 +11,15 @@ import {
   Utensils,
   Star,
 } from "lucide-react";
-import type { Customer, CustomerOrder, CustomerReservation } from "../types";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
+import type { Customer, CustomerOrder, CustomerReservation } from "../types";
 
-interface CustomerDetailsPanelProps {
+type CustomerDetailsPanelProps = {
   customer: Customer;
   onClose: () => void;
-}
+};
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -180,21 +182,14 @@ export function CustomerDetailsPanel({
   customer,
   onClose,
 }: CustomerDetailsPanelProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useLockBodyScroll();
+  useEscapeKey(onClose);
+
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [onClose]);
+    closeButtonRef.current?.focus();
+  }, []);
 
   return (
     <div className="fixed inset-0 z-100">
@@ -202,7 +197,7 @@ export function CustomerDetailsPanel({
         type="button"
         aria-label="Close customer details"
         onClick={onClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-black/40"
+        className="absolute inset-0 h-full w-full cursor-default bg-black/50 backdrop-blur-[2px]"
       />
 
       <aside
@@ -238,13 +233,13 @@ export function CustomerDetailsPanel({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-lg p-2"
-            style={{ color: "var(--text-secondary)" }}
+            className="rounded-lg p-2 transition hover:bg-black/5"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
         </header>
 

@@ -1,20 +1,18 @@
 import { Users, UserPlus, ShoppingBag } from "lucide-react";
 import type { Customer } from "../types";
 
-interface CustomersSummaryProps {
+type CustomersSummaryProps = {
   customers: Customer[];
   isLoading: boolean;
-}
+};
 
-function SummaryCard({
-  label,
-  value,
-  icon: Icon,
-}: {
+type SummaryCardProps = {
   label: string;
   value: string;
   icon: typeof Users;
-}) {
+};
+
+function SummaryCard({ label, value, icon: Icon }: SummaryCardProps) {
   return (
     <div
       className="rounded-xl border p-4 shadow-(--shadow)"

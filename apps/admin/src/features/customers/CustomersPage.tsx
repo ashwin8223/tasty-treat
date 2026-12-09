@@ -2,34 +2,46 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { DataTable } from "../../components/ui/DataTable";
-import { EmptyRow } from "../../components/ui/EmptyRow";
-import { PageHeading } from "../../components/ui/PageHeading";
-import { Panel } from "../../components/ui/Panel";
-import { SearchInput } from "../../components/ui/SearchInput";
-import { TableCell } from "../../components/ui/TableCell";
-import { useCustomers } from "./useCustomers";
+
+import { DataTable } from "@/components/ui/DataTable";
+import { EmptyRow } from "@/components/ui/EmptyRow";
+import { PageHeading } from "@/components/ui/PageHeading";
+import { Panel } from "@/components/ui/Panel";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { TableCell } from "@/components/ui/TableCell";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
 import { CustomersSummary } from "./components/CustomersSummary";
 import { CustomersPagination } from "./components/CustomersPagination";
 import { CustomerDetailsPanel } from "./components/CustomerDetailsPanel";
+import { useCustomers } from "./useCustomers";
 import type { Customer } from "./types";
-import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 const PAGE_SIZE = 10;
 const EMPTY_CUSTOMERS: Customer[] = [];
 
-type CustomerSortKey =
-  | "fullName"
-  | "id"
-  | "orderCount"
-  | "totalSpent"
-  | "reservationCount"
-  | "createdAt";
+const CUSTOMER_SORT_KEYS = [
+  "fullName",
+  "id",
+  "orderCount",
+  "totalSpent",
+  "reservationCount",
+  "createdAt",
+] as const;
+
+type CustomerSortKey = (typeof CUSTOMER_SORT_KEYS)[number];
 
 type SortConfig = {
   key: CustomerSortKey;
   direction: "asc" | "desc";
 };
+
+function isCustomerSortKey(key: string): key is CustomerSortKey {
+  return CUSTOMER_SORT_KEYS.some((sortKey) => sortKey === key);
+}
+
+function formatCustomerId(id: number) {
+  return `CUS-${String(id).padStart(4, "0")}`;
+}
 
 function formatDate(value: string) {
   if (!value) return "—";
@@ -74,7 +86,7 @@ export function CustomersPage() {
         customer.email ?? "",
         customer.phone ?? "",
         customer.city ?? "",
-        `CUS-${customer.id}`,
+        formatCustomerId(customer.id),
         String(customer.id),
       ]
         .join(" ")
@@ -130,14 +142,12 @@ export function CustomersPage() {
   }
 
   function handleSort(key: string) {
-    const sortKey = key as CustomerSortKey;
+    if (!isCustomerSortKey(key)) return;
 
     setSortConfig((current) => ({
-      key: sortKey,
+      key,
       direction:
-        current?.key === sortKey && current.direction === "asc"
-          ? "desc"
-          : "asc",
+        current?.key === key && current.direction === "asc" ? "desc" : "asc",
     }));
 
     setPage(1);
@@ -268,9 +278,7 @@ export function CustomersPage() {
                           </div>
                         </TableCell>
 
-                        <TableCell>
-                          CUS-{String(customer.id).padStart(4, "0")}
-                        </TableCell>
+                        <TableCell>{formatCustomerId(customer.id)}</TableCell>
 
                         <TableCell>{customer.orderCount}</TableCell>
 

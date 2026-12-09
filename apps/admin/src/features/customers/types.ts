@@ -1,13 +1,13 @@
-export interface CustomerOrder {
+export type CustomerOrder = {
   id: number;
   orderNumber: string | null;
   createdAt: string;
   status: string | null;
   paymentStatus: string | null;
   totalAmount: number | null;
-}
+};
 
-export interface CustomerReservation {
+export type CustomerReservation = {
   id: number;
   reservationNumber: string | null;
   reservationDate: string | null;
@@ -15,9 +15,9 @@ export interface CustomerReservation {
   guestCount: number | null;
   status: string | null;
   reservationType: string | null;
-}
+};
 
-export interface Customer {
+export type Customer = {
   id: number;
   createdAt: string;
   fullName: string;
@@ -34,7 +34,7 @@ export interface Customer {
   reservationCount: number;
   totalSpent: number;
   lastOrderAt: string | null;
-}
+};
 
 export type CustomersResult =
   | {
