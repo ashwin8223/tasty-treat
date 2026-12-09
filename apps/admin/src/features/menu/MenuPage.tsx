@@ -1,22 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
-import { DataTable } from "../../components/ui/DataTable";
-import { EmptyRow } from "../../components/ui/EmptyRow";
-import { PageHeading } from "../../components/ui/PageHeading";
-import { Panel } from "../../components/ui/Panel";
-import { PrimaryButton } from "../../components/ui/PrimaryButton";
-import { SearchInput } from "../../components/ui/SearchInput";
-import { SoftBadge } from "../../components/ui/SoftBadge";
-import { TableCell } from "../../components/ui/TableCell";
+import { Plus } from "lucide-react";
+
+import { PageHeading } from "@/components/ui/PageHeading";
+import { Panel } from "@/components/ui/Panel";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { SearchInput } from "@/components/ui/SearchInput";
+
 import type { MenuItem } from "./apiMenu";
+import { DeleteMenuItemDialog } from "./components/DeleteMenuItemDialog";
+import { MenuItemFormDialog } from "./components/MenuItemFormDialog";
+import { MenuItemsTable } from "./components/MenuItemsTable";
+import { MenuStats } from "./components/MenuStats";
+import { useDeleteMenuItem } from "./useDeleteMenuItem";
 import { useMenuItems } from "./useMenuItems";
 import { useUpdateMenuItem } from "./useUpdateMenuItem";
-import { useDeleteMenuItem } from "./useDeleteMenuItem";
-import { MenuItemFormDialog } from "./components/MenuItemFormDialog";
-import { DeleteMenuItemDialog } from "./components/DeleteMenuItemDialog";
-import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 const EMPTY_MENU_ITEMS: MenuItem[] = [];
 
@@ -33,21 +32,20 @@ export function MenuPage() {
   const items = data?.items ?? EMPTY_MENU_ITEMS;
   const categories = data?.categories ?? [];
 
-  const filteredItems = useMemo(() => {
+  const { filteredItems, availableCount } = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    if (!query) return items;
-
-    return items.filter((item) =>
-      `${item.name ?? ""} ${item.cuisineName ?? ""} ${item.categoryName ?? ""} ${item.id}`
-        .toLowerCase()
-        .includes(query),
-    );
+    return {
+      filteredItems: query
+        ? items.filter((item) =>
+            `${item.name ?? ""} ${item.cuisineName ?? ""} ${item.categoryName ?? ""} ${item.id}`
+              .toLowerCase()
+              .includes(query),
+          )
+        : items,
+      availableCount: items.filter((item) => item.isAvailable === true).length,
+    };
   }, [items, search]);
-
-  const availableCount = items.filter(
-    (item) => item.isAvailable === true,
-  ).length;
 
   function openCreateDialog() {
     setEditingItem(null);
@@ -91,30 +89,7 @@ export function MenuPage() {
         }
       />
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[
-          { label: "Total items", value: items.length },
-          { label: "Available", value: availableCount },
-          { label: "Unavailable", value: items.length - availableCount },
-        ].map(({ label, value }) => (
-          <div
-            key={label}
-            className="rounded-xl border p-4 shadow-(--shadow)"
-            style={{
-              background: "var(--surface)",
-              borderColor: "var(--border)",
-            }}
-          >
-            <p
-              className="m-0 text-[11px] font-semibold"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              {label}
-            </p>
-            <p className="mb-0 mt-2 text-2xl font-extrabold">{value}</p>
-          </div>
-        ))}
-      </div>
+      <MenuStats totalCount={items.length} availableCount={availableCount} />
 
       <Panel
         title="All menu items"
@@ -129,6 +104,7 @@ export function MenuPage() {
       >
         {isLoading ? (
           <p
+            role="status"
             className="p-10 text-center text-xs"
             style={{ color: "var(--text-muted)" }}
           >
@@ -136,6 +112,7 @@ export function MenuPage() {
           </p>
         ) : isError ? (
           <p
+            role="alert"
             className="px-5 py-10 text-center text-xs"
             style={{ color: "var(--accent)" }}
           >
@@ -144,105 +121,15 @@ export function MenuPage() {
               : "Unable to load menu items. Please try again."}
           </p>
         ) : (
-          <DataTable
-            headings={[
-              "Item",
-              "Cuisine",
-              "Category",
-              "Price",
-              "Availability",
-              "Featured",
-              "Actions",
-            ]}
-          >
-            {filteredItems.length ? (
-              filteredItems.map((item) => (
-                <tr key={item.id}>
-                  <TableCell>
-                    <div className="font-bold">
-                      {item.name || "Untitled item"}
-                    </div>
-                    <div
-                      className="mt-1 text-[9px]"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      ID: {item.id}
-                    </div>
-                  </TableCell>
-
-                  <TableCell>{item.cuisineName || "—"}</TableCell>
-                  <TableCell>{item.categoryName || "Uncategorized"}</TableCell>
-                  <TableCell strong>
-                    {formatCurrency(item.price ?? 0)}
-                  </TableCell>
-
-                  <TableCell>
-                    <SoftBadge
-                      tone={item.isAvailable === true ? "green" : "orange"}
-                    >
-                      {item.isAvailable === true ? "Available" : "Unavailable"}
-                    </SoftBadge>
-                  </TableCell>
-
-                  <TableCell>
-                    {item.isFeatured === true ? (
-                      <SoftBadge tone="green">Featured</SoftBadge>
-                    ) : (
-                      <span
-                        className="text-[10px]"
-                        style={{ color: "var(--text-muted)" }}
-                      >
-                        —
-                      </span>
-                    )}
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleAvailability(item)}
-                        disabled={isUpdating}
-                        className="text-[10px] font-bold disabled:opacity-50"
-                        style={{ color: "var(--accent)" }}
-                      >
-                        Mark{" "}
-                        {item.isAvailable === true
-                          ? "unavailable"
-                          : "available"}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => openEditDialog(item)}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold"
-                        style={{ color: "var(--accent)" }}
-                        aria-label={`Edit ${item.name ?? "menu item"}`}
-                      >
-                        <Pencil size={12} /> Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setItemToDelete(item)}
-                        disabled={isDeleting}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40"
-                        style={{ color: "var(--accent)" }}
-                        aria-label={`Delete ${item.name ?? "menu item"}`}
-                      >
-                        <Trash2 size={12} /> Delete
-                      </button>
-                    </div>
-                  </TableCell>
-                </tr>
-              ))
-            ) : (
-              <EmptyRow
-                colSpan={7}
-                message="No menu items match your search."
-              />
-            )}
-          </DataTable>
+          <MenuItemsTable
+            items={filteredItems}
+            search={search}
+            isUpdating={isUpdating}
+            isDeleting={isDeleting}
+            onToggleAvailability={toggleAvailability}
+            onEdit={openEditDialog}
+            onDelete={setItemToDelete}
+          />
         )}
       </Panel>
 

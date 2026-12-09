@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-interface MenuFormFieldProps {
+type MenuFormFieldProps = {
   id: string;
   label: string;
   error?: string;
   children: ReactNode;
-}
+};
 
 export function MenuFormField({
   id,
@@ -22,7 +22,9 @@ export function MenuFormField({
       >
         {label}
       </label>
+
       {children}
+
       {error && (
         <p className="mt-1 text-[10px]" style={{ color: "var(--accent)" }}>
           {error}

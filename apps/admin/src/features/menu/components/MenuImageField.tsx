@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import { ImagePlus, Upload, X } from "lucide-react";
 
-interface MenuImageFieldProps {
+type MenuImageFieldProps = {
   image: string | null;
   file: File | null;
   disabled: boolean;
   onChange: (file: File | null) => void;
-}
+};
 
 export function MenuImageField({
   image,
@@ -18,34 +18,26 @@ export function MenuImageField({
   onChange,
 }: MenuImageFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const objectUrlRef = useRef<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  const previewUrl = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file],
+  );
 
   useEffect(() => {
     return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
       }
     };
-  }, []);
-
-  function selectFile(selectedFile: File | null) {
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = null;
-    }
-
-    if (selectedFile) {
-      objectUrlRef.current = URL.createObjectURL(selectedFile);
-    }
-
-    setPreviewUrl(objectUrlRef.current);
-    onChange(selectedFile);
-  }
+  }, [previewUrl]);
 
   function removeFile() {
-    if (inputRef.current) inputRef.current.value = "";
-    selectFile(null);
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+
+    onChange(null);
   }
 
   const preview = previewUrl ?? image;
@@ -62,7 +54,7 @@ export function MenuImageField({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           disabled={disabled}
-          onChange={(event) => selectFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => onChange(event.target.files?.[0] ?? null)}
           className="peer sr-only"
         />
 

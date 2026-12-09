@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { getMenuItems } from "./apiMenu";
 
+export const menuQueryKey = ["menu"] as const;
+
 export function useMenuItems() {
   return useQuery({
-    queryKey: ["menu"],
+    queryKey: menuQueryKey,
     queryFn: getMenuItems,
   });
 }

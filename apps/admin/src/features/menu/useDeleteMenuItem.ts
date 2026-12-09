@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { deleteMenuItem } from "./apiMenu";
+import { menuQueryKey } from "./useMenuItems";
 
 export function useDeleteMenuItem() {
   const queryClient = useQueryClient();
@@ -8,8 +9,9 @@ export function useDeleteMenuItem() {
   const { mutate: remove, isPending } = useMutation({
     mutationFn: deleteMenuItem,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["menu"] });
+      void queryClient.invalidateQueries({ queryKey: menuQueryKey });
       void queryClient.invalidateQueries({ queryKey: ["categories"] });
+
       toast.success("Menu item deleted successfully.");
     },
     onError: (error: Error) => {

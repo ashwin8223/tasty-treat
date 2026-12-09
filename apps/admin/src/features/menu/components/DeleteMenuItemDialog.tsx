@@ -1,12 +1,20 @@
+"use client";
+
+import { useCallback } from "react";
 import { AlertTriangle, LoaderCircle, Trash2 } from "lucide-react";
+
+import { useBackdropClose } from "@/hooks/useBackdropClose";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
+
 import type { MenuItem } from "../apiMenu";
 
-interface DeleteMenuItemDialogProps {
+type DeleteMenuItemDialogProps = {
   item: MenuItem;
   isPending: boolean;
   onClose: () => void;
   onConfirm: () => void;
-}
+};
 
 export function DeleteMenuItemDialog({
   item,
@@ -14,13 +22,21 @@ export function DeleteMenuItemDialog({
   onClose,
   onConfirm,
 }: DeleteMenuItemDialogProps) {
+  const handleClose = useCallback(() => {
+    if (!isPending) {
+      onClose();
+    }
+  }, [isPending, onClose]);
+
+  const handleBackdropMouseDown = useBackdropClose(handleClose, !isPending);
+
+  useEscapeKey(handleClose, !isPending);
+  useLockBodyScroll();
+
   return (
     <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-4"
-      style={{ background: "rgba(0, 0, 0, 0.45)" }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+      onMouseDown={handleBackdropMouseDown}
     >
       <section
         role="alertdialog"
@@ -64,7 +80,7 @@ export function DeleteMenuItemDialog({
         >
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={isPending}
             className="h-10 rounded-lg border px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             style={{

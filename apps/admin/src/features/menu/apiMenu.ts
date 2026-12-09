@@ -1,42 +1,41 @@
-import { createClient } from "../../data/supabase-client";
+import { createClient } from "@/data/supabase-client";
+import type { Database } from "@/types/database.types";
 
-const supabase = createClient();
+type MenuItemRow = Pick<
+  Database["public"]["Tables"]["menu"]["Row"],
+  | "id"
+  | "name"
+  | "description"
+  | "categoryId"
+  | "price"
+  | "ingredients"
+  | "dietaryType"
+  | "isAvailable"
+  | "isFeatured"
+  | "image"
+>;
 
-interface MenuItemRow {
+type CategoryRow = Pick<
+  Database["public"]["Tables"]["categories"]["Row"],
+  "id" | "name" | "cuisineId"
+>;
+
+type CuisineRow = Pick<
+  Database["public"]["Tables"]["cuisines"]["Row"],
+  "id" | "name"
+>;
+
+export type MenuCategoryOption = {
   id: number;
   name: string | null;
-  description: string | null;
-  categoryId: number | null;
-  price: number | null;
-  ingredients: string | null;
-  dietaryType: string | null;
-  isAvailable: boolean | null;
-  isFeatured: boolean | null;
-  image: string | null;
-}
+};
 
-interface CategoryRow {
-  id: number;
-  name: string | null;
-  cuisineId: number | null;
-}
-
-interface CuisineRow {
-  id: number;
-  name: string | null;
-}
-
-export interface MenuCategoryOption {
-  id: number;
-  name: string | null;
-}
-
-export interface MenuItem extends MenuItemRow {
+export type MenuItem = MenuItemRow & {
   categoryName: string | null;
   cuisineName: string | null;
-}
+};
 
-export interface MenuItemInput {
+export type MenuItemInput = {
   name: string;
   description: string | null;
   categoryId: number | null;
@@ -46,19 +45,21 @@ export interface MenuItemInput {
   isAvailable: boolean;
   isFeatured: boolean;
   image: string | null;
-}
+};
 
-export interface UpdateMenuItemInput {
+export type UpdateMenuItemInput = {
   id: number;
   updates: Partial<MenuItemInput>;
-}
+};
 
-export interface MenuData {
+export type MenuData = {
   items: MenuItem[];
   categories: MenuCategoryOption[];
-}
+};
 
 export async function getMenuItems(): Promise<MenuData> {
+  const supabase = createClient();
+
   const [menuResult, categoriesResult, cuisinesResult] = await Promise.all([
     supabase
       .from("menu")
@@ -84,9 +85,9 @@ export async function getMenuItems(): Promise<MenuData> {
     throw new Error(cuisinesResult.error.message);
   }
 
-  const menuRows = (menuResult.data ?? []) as MenuItemRow[];
-  const categoryRows = (categoriesResult.data ?? []) as CategoryRow[];
-  const cuisineRows = (cuisinesResult.data ?? []) as CuisineRow[];
+  const menuRows: MenuItemRow[] = menuResult.data ?? [];
+  const categoryRows: CategoryRow[] = categoriesResult.data ?? [];
+  const cuisineRows: CuisineRow[] = cuisinesResult.data ?? [];
 
   const categoryMap = new Map(
     categoryRows.map((category) => [category.id, category]),
@@ -97,16 +98,16 @@ export async function getMenuItems(): Promise<MenuData> {
   );
 
   const items: MenuItem[] = menuRows.map((item) => {
-    const category = item.categoryId
-      ? categoryMap.get(item.categoryId)
-      : undefined;
+    const category =
+      item.categoryId !== null ? categoryMap.get(item.categoryId) : undefined;
 
     return {
       ...item,
       categoryName: category?.name ?? null,
-      cuisineName: category?.cuisineId
-        ? (cuisineMap.get(category.cuisineId) ?? null)
-        : null,
+      cuisineName:
+        category?.cuisineId !== null && category?.cuisineId !== undefined
+          ? (cuisineMap.get(category.cuisineId) ?? null)
+          : null,
     };
   });
 
@@ -119,6 +120,8 @@ export async function getMenuItems(): Promise<MenuData> {
 export async function createMenuItem(
   input: MenuItemInput,
 ): Promise<MenuItemRow> {
+  const supabase = createClient();
+
   const { data, error } = await supabase
     .from("menu")
     .insert(input)
@@ -131,13 +134,15 @@ export async function createMenuItem(
     throw new Error(error.message);
   }
 
-  return data as MenuItemRow;
+  return data;
 }
 
 export async function updateMenuItem({
   id,
   updates,
 }: UpdateMenuItemInput): Promise<MenuItemRow> {
+  const supabase = createClient();
+
   const { data, error } = await supabase
     .from("menu")
     .update(updates)
@@ -151,10 +156,12 @@ export async function updateMenuItem({
     throw new Error(error.message);
   }
 
-  return data as MenuItemRow;
+  return data;
 }
 
 export async function deleteMenuItem(id: number): Promise<void> {
+  const supabase = createClient();
+
   const { error } = await supabase.from("menu").delete().eq("id", id);
 
   if (error) {

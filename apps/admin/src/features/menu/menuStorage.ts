@@ -1,22 +1,26 @@
-import { createClient } from "../../data/supabase-client";
+import { createClient } from "@/data/supabase-client";
 
-const supabase = createClient();
 const BUCKET_NAME = "menu";
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export async function uploadMenuImage(file: File): Promise<string> {
   const extension = file.name.split(".").pop()?.toLowerCase();
 
-  if (!extension || !["jpg", "jpeg", "png", "webp"].includes(extension)) {
+  if (!extension || !ALLOWED_EXTENSIONS.includes(extension)) {
     throw new Error("Choose a JPG, PNG, or WebP image.");
   }
 
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+  if (!ALLOWED_MIME_TYPES.includes(file.type)) {
     throw new Error("Choose a valid JPG, PNG, or WebP image.");
   }
 
-  if (file.size > 5 * 1024 * 1024) {
+  if (file.size > MAX_FILE_SIZE) {
     throw new Error("Image size must not exceed 5 MB.");
   }
+
+  const supabase = createClient();
 
   // Store the image directly in the bucket root.
   const filePath = `${crypto.randomUUID()}.${extension}`;
@@ -45,19 +49,29 @@ export async function deleteMenuImage(imageUrl: string | null): Promise<void> {
 
   try {
     const url = new URL(imageUrl);
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+    if (!supabaseUrl || url.origin !== new URL(supabaseUrl).origin) {
+      return;
+    }
+
     const marker = `/storage/v1/object/public/${BUCKET_NAME}/`;
-    const markerIndex = url.pathname.indexOf(marker);
 
-    if (markerIndex === -1) return;
+    if (!url.pathname.startsWith(marker)) {
+      return;
+    }
 
-    filePath = decodeURIComponent(
-      url.pathname.slice(markerIndex + marker.length),
-    );
+    filePath = decodeURIComponent(url.pathname.slice(marker.length));
   } catch {
     return;
   }
 
-  if (!filePath) return;
+  // Uploaded menu images are stored directly in the bucket root.
+  if (!filePath || filePath.includes("/") || filePath.includes("\\")) {
+    return;
+  }
+
+  const supabase = createClient();
 
   const { error } = await supabase.storage.from(BUCKET_NAME).remove([filePath]);
 

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { updateMenuItem } from "./apiMenu";
+import { menuQueryKey } from "./useMenuItems";
 
 export function useUpdateMenuItem() {
   const queryClient = useQueryClient();
@@ -12,8 +13,9 @@ export function useUpdateMenuItem() {
   } = useMutation({
     mutationFn: updateMenuItem,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["menu"] });
+      void queryClient.invalidateQueries({ queryKey: menuQueryKey });
       void queryClient.invalidateQueries({ queryKey: ["categories"] });
+
       toast.success("Menu item updated successfully.");
     },
     onError: (error: Error) => {
