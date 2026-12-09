@@ -7,15 +7,16 @@ import {
   type UseFormGetValues,
 } from "react-hook-form";
 
-import { Field } from "../../../components/ui/Field";
-import { Panel } from "../../../components/ui/Panel";
+import { Field } from "@/components/ui/Field";
+import { Panel } from "@/components/ui/Panel";
+
 import type { SettingsFormValues } from "../types";
 
-interface OperatingHoursPanelProps {
+type OperatingHoursPanelProps = {
   control: Control<SettingsFormValues>;
   getValues: UseFormGetValues<SettingsFormValues>;
   errors: FieldErrors<SettingsFormValues>;
-}
+};
 
 export function OperatingHoursPanel({
   control,
@@ -31,6 +32,9 @@ export function OperatingHoursPanel({
         <Controller
           name="openingTime"
           control={control}
+          rules={{
+            deps: ["closingTime"],
+          }}
           render={({ field }) => (
             <Field
               label="Opening time"

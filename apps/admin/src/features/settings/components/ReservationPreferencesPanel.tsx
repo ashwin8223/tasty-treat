@@ -2,14 +2,15 @@
 
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
 
-import { Field } from "../../../components/ui/Field";
-import { Panel } from "../../../components/ui/Panel";
+import { Field } from "@/components/ui/Field";
+import { Panel } from "@/components/ui/Panel";
+
 import type { SettingsFormValues } from "../types";
 
-interface ReservationPreferencesPanelProps {
+type ReservationPreferencesPanelProps = {
   control: Control<SettingsFormValues>;
   errors: FieldErrors<SettingsFormValues>;
-}
+};
 
 export function ReservationPreferencesPanel({
   control,

@@ -4,15 +4,16 @@ import { useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { ShieldCheck } from "lucide-react";
 
-import { Panel } from "../../../components/ui/Panel";
-import { useUpdatePassword } from "../../auth/useUpdatePassword";
+import { Panel } from "@/components/ui/Panel";
+import { useUpdatePassword } from "@/features/auth/useUpdatePassword";
+
 import { PasswordField } from "./PasswordField";
 
-interface PasswordFormValues {
+type PasswordFormValues = {
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
-}
+};
 
 const EMPTY_PASSWORD_VALUES: PasswordFormValues = {
   currentPassword: "",
@@ -98,6 +99,7 @@ export function SecuritySettingsSection() {
               placeholder="Enter your current password"
               registration={register("currentPassword", {
                 required: "Current password is required.",
+                deps: "newPassword",
               })}
               visible={showPasswords}
               onToggleVisibility={togglePasswordVisibility}
@@ -115,6 +117,10 @@ export function SecuritySettingsSection() {
                 minLength: {
                   value: 8,
                   message: "Password must contain at least 8 characters.",
+                },
+                maxLength: {
+                  value: 72,
+                  message: "Password cannot exceed 72 characters.",
                 },
                 validate: (value) =>
                   value !== getValues("currentPassword") ||

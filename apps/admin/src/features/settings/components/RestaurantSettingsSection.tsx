@@ -4,8 +4,7 @@ import { useEffect } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { Save } from "lucide-react";
 
-import { PageHeading } from "../../../components/ui/PageHeading";
-import { PrimaryButton } from "../../../components/ui/PrimaryButton";
+import { PageHeading } from "@/components/ui/PageHeading";
 
 import { useSettings } from "../useSettings";
 import { useSaveSettings } from "../useSaveSettings";
@@ -16,10 +15,10 @@ import {
 } from "../settingsFormUtils";
 import type { SettingsFormValues } from "../types";
 
-import { OperatingHoursPanel } from "./OperatingHoursPanel";
 import { DeliveryPreferencesPanel } from "./DeliveryPreferencesPanel";
-import { TaxPreferencesPanel } from "./TaxPreferencesPanel";
+import { OperatingHoursPanel } from "./OperatingHoursPanel";
 import { ReservationPreferencesPanel } from "./ReservationPreferencesPanel";
+import { TaxPreferencesPanel } from "./TaxPreferencesPanel";
 
 export function RestaurantSettingsSection() {
   const {
@@ -60,12 +59,6 @@ export function RestaurantSettingsSection() {
       <PageHeading
         title="Restaurant settings"
         description="Configure operating hours, delivery preferences and reservation defaults."
-        action={
-          <PrimaryButton onClick={() => void handleSubmit(saveSettings)()}>
-            <Save size={15} />
-            {isSavingSettings ? "Saving..." : "Save changes"}
-          </PrimaryButton>
-        }
       />
 
       {isLoadingSettings && (
@@ -120,10 +113,15 @@ export function RestaurantSettingsSection() {
                 : "No settings record exists yet. Saving will create the first record."}
             </p>
 
-            <PrimaryButton>
+            <button
+              type="submit"
+              disabled={isSavingSettings}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              style={{ background: "var(--accent)" }}
+            >
               <Save size={15} />
               {isSavingSettings ? "Saving..." : "Save changes"}
-            </PrimaryButton>
+            </button>
           </div>
         </form>
       )}

@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { getSettings } from "./apiSettings";
+
+export const settingsQueryKey = ["settings"] as const;
 
 export function useSettings() {
   return useQuery({
-    queryKey: ["settings"],
+    queryKey: settingsQueryKey,
     queryFn: getSettings,
   });
 }

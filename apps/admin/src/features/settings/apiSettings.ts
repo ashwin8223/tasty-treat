@@ -1,46 +1,39 @@
+import type { QueryData } from "@supabase/supabase-js";
+
 import { createClient } from "@/data/supabase-client";
-
-const supabase = createClient();
-
-export interface SettingsRecord {
-  id: number;
-  openingTime: string | null;
-  closingTime: string | null;
-  deliveryFee: number | null;
-  minimumOrderAmount: number | null;
-  taxRate: number | null;
-  reservationDuration: number | null;
-}
-
-export interface SettingsInput {
-  openingTime: string | null;
-  closingTime: string | null;
-  deliveryFee: number | null;
-  minimumOrderAmount: number | null;
-  taxRate: number | null;
-  reservationDuration: number | null;
-}
-
-export interface SaveSettingsInput {
-  id: number | null;
-  values: SettingsInput;
-}
 
 const SETTINGS_COLUMNS =
   "id, openingTime, closingTime, deliveryFee, minimumOrderAmount, taxRate, reservationDuration";
 
-export async function getSettings(): Promise<SettingsRecord | null> {
-  const { data, error } = await supabase
+function getSettingsQuery() {
+  const supabase = createClient();
+
+  return supabase
     .from("settings")
     .select(SETTINGS_COLUMNS)
     .order("id", { ascending: true })
     .limit(2);
+}
+
+export type SettingsRecord = QueryData<
+  ReturnType<typeof getSettingsQuery>
+>[number];
+
+export type SettingsInput = Omit<SettingsRecord, "id">;
+
+export type SaveSettingsInput = {
+  id: number | null;
+  values: SettingsInput;
+};
+
+export async function getSettings(): Promise<SettingsRecord | null> {
+  const { data, error } = await getSettingsQuery();
 
   if (error) {
     throw new Error(error.message);
   }
 
-  const records = (data ?? []) as SettingsRecord[];
+  const records = data ?? [];
 
   if (records.length > 1) {
     throw new Error(
@@ -55,6 +48,8 @@ export async function saveSettings({
   id,
   values,
 }: SaveSettingsInput): Promise<SettingsRecord> {
+  const supabase = createClient();
+
   if (id !== null) {
     const { data, error } = await supabase
       .from("settings")
@@ -67,7 +62,7 @@ export async function saveSettings({
       throw new Error(error.message);
     }
 
-    return data as SettingsRecord;
+    return data;
   }
 
   const { data, error } = await supabase
@@ -80,5 +75,5 @@ export async function saveSettings({
     throw new Error(error.message);
   }
 
-  return data as SettingsRecord;
+  return data;
 }

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
 import { saveSettings, type SaveSettingsInput } from "./apiSettings";
+import { settingsQueryKey } from "./useSettings";
 
 export function useSaveSettings() {
   const queryClient = useQueryClient();
@@ -11,7 +12,7 @@ export function useSaveSettings() {
 
     onSuccess: async (_data, variables) => {
       await queryClient.invalidateQueries({
-        queryKey: ["settings"],
+        queryKey: settingsQueryKey,
       });
 
       toast.success(
@@ -21,7 +22,7 @@ export function useSaveSettings() {
       );
     },
 
-    onError: (error) => {
+    onError: (error: Error) => {
       toast.error(error.message || "Failed to save restaurant settings.");
     },
   });

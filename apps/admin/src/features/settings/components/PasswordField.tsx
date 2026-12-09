@@ -3,7 +3,7 @@
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
-interface PasswordFieldProps {
+type PasswordFieldProps = {
   id: string;
   label: string;
   placeholder: string;
@@ -13,7 +13,7 @@ interface PasswordFieldProps {
   error?: string;
   autoComplete: string;
   disabled: boolean;
-}
+};
 
 export function PasswordField({
   id,
@@ -26,6 +26,8 @@ export function PasswordField({
   autoComplete,
   disabled,
 }: PasswordFieldProps) {
+  const errorId = `${id}-error`;
+
   return (
     <div>
       <label
@@ -53,6 +55,7 @@ export function PasswordField({
           autoComplete={autoComplete}
           disabled={disabled}
           aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
           className="w-full border-0 bg-transparent text-xs outline-none"
           style={{ color: "var(--text-primary)" }}
         />
@@ -61,16 +64,21 @@ export function PasswordField({
           type="button"
           onClick={onToggleVisibility}
           disabled={disabled}
+          aria-label={visible ? "Hide password" : "Show password"}
+          aria-pressed={visible}
           className="border-0 bg-transparent p-1"
           style={{ color: "var(--text-muted)" }}
-          aria-label={visible ? "Hide password" : "Show password"}
         >
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </div>
 
       {error && (
-        <p className="mt-1 text-[10px]" style={{ color: "var(--accent)" }}>
+        <p
+          id={errorId}
+          className="mt-1 text-[10px]"
+          style={{ color: "var(--accent)" }}
+        >
           {error}
         </p>
       )}

@@ -1,5 +1,3 @@
-"use client";
-
 import { RestaurantSettingsSection } from "./components/RestaurantSettingsSection";
 import { SecuritySettingsSection } from "./components/SecuritySettingsSection";
 
