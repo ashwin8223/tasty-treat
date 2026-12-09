@@ -1,18 +1,18 @@
-import { createClient } from "../../data/supabase-client";
+import { createClient } from "@/data/supabase-client";
 
-const supabase = createClient();
-
-interface UpdateReservationTablesInput {
+type UpdateReservationTablesInput = {
   reservationId: number;
   currentTableIds: number[];
   selectedTableIds: number[];
-}
+};
 
 export async function updateReservationTables({
   reservationId,
   currentTableIds,
   selectedTableIds,
 }: UpdateReservationTablesInput): Promise<void> {
+  const supabase = createClient();
+
   const {
     data: { user },
     error: authError,

@@ -1,23 +1,33 @@
 "use client";
 
 import { Select } from "@/components/ui/Select";
+
 import { useUpdateReservationStatus } from "../useUpdateReservationStatus";
+
 import type { Reservation, UpdatableReservationStatus } from "../types";
 
-interface ReservationStatusSectionProps {
+type ReservationStatusSectionProps = {
   reservation: Reservation;
   role: string | null;
   isRoleLoading: boolean;
   isRoleError: boolean;
-}
+};
 
-const reservationStatuses: UpdatableReservationStatus[] = [
+const reservationStatuses = [
   "Pending",
   "Confirmed",
   "Rejected",
   "Cancelled",
   "Completed",
-];
+] as const satisfies readonly UpdatableReservationStatus[];
+
+function isUpdatableReservationStatus(
+  status: string,
+): status is UpdatableReservationStatus {
+  return reservationStatuses.some(
+    (reservationStatus) => reservationStatus === status,
+  );
+}
 
 export function ReservationStatusSection({
   reservation,
@@ -41,15 +51,18 @@ export function ReservationStatusSection({
   function handleStatusChange(status: string) {
     if (
       !isAdmin ||
+      isRoleLoading ||
+      isRoleError ||
+      updateStatus.isPending ||
       status === reservation.status ||
-      !reservationStatuses.includes(status as UpdatableReservationStatus)
+      !isUpdatableReservationStatus(status)
     ) {
       return;
     }
 
     updateStatus.mutate({
       reservationId: reservation.databaseId,
-      status: status as UpdatableReservationStatus,
+      status,
     });
   }
 
@@ -98,7 +111,7 @@ export function ReservationStatusSection({
         </p>
       )}
 
-      {!isAdmin && role !== "demo_admin" && !isRoleLoading && (
+      {!isAdmin && role !== "demo_admin" && !isRoleLoading && !isRoleError && (
         <p className="mt-3 text-xs text-red-500">
           You do not have permission to change reservation status.
         </p>

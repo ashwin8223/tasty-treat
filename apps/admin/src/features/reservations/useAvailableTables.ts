@@ -1,13 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { getAvailableTables } from "./apiAvailableTables";
 
-interface UseAvailableTablesOptions {
+type UseAvailableTablesOptions = {
   date: string;
   startTime: string;
   endTime: string;
   guestCount: number;
   excludeReservationId?: number;
-}
+};
+
+export const availableTablesQueryKey = ["available-tables"] as const;
 
 export function useAvailableTables({
   date,
@@ -18,7 +21,7 @@ export function useAvailableTables({
 }: UseAvailableTablesOptions) {
   return useQuery({
     queryKey: [
-      "available-tables",
+      ...availableTablesQueryKey,
       date,
       startTime,
       endTime,

@@ -2,27 +2,46 @@
 
 import { useMemo, useState } from "react";
 import { Save } from "lucide-react";
+
 import { useTables } from "../../tables/useTables";
 import { useAvailableTables } from "../useAvailableTables";
 import { useUpdateReservationTables } from "../useUpdateReservationTables";
+
 import type { Reservation } from "../types";
 
-interface ReservationTableAssignmentProps {
+type ReservationTableAssignmentProps = {
   reservation: Reservation;
   isReadOnly: boolean;
   role: string | null;
+};
+
+export function ReservationTableAssignment(
+  props: ReservationTableAssignmentProps,
+) {
+  const assignmentKey = `${props.reservation.databaseId}:${[
+    ...props.reservation.tableIds,
+  ]
+    .sort((a, b) => a - b)
+    .join(",")}`;
+
+  return <ReservationTableAssignmentContent key={assignmentKey} {...props} />;
 }
 
-export function ReservationTableAssignment({
+function ReservationTableAssignmentContent({
   reservation,
   isReadOnly,
   role,
 }: ReservationTableAssignmentProps) {
-  const [selectedTableIds, setSelectedTableIds] = useState<number[]>(
-    reservation.tableIds,
-  );
+  const [selectedTableIds, setSelectedTableIds] = useState<number[]>([
+    ...reservation.tableIds,
+  ]);
 
-  const { data: allTables = [], isLoading: isTablesLoading } = useTables();
+  const {
+    data: allTables = [],
+    isLoading: isTablesLoading,
+    isError: isTablesError,
+    error: tablesError,
+  } = useTables();
 
   const {
     data: availableTables = [],
@@ -63,13 +82,21 @@ export function ReservationTableAssignment({
   );
 
   const guestCount = reservation.party ?? 0;
+  const hasValidGuestCount = Number.isInteger(guestCount) && guestCount > 0;
+
+  const hasChanges =
+    selectedTableIds.length !== reservation.tableIds.length ||
+    selectedTableIds.some((id) => !reservation.tableIds.includes(id));
 
   const canSave =
     !isReadOnly &&
     !isTablesLoading &&
+    !isTablesError &&
     !isAvailabilityLoading &&
     !isAvailabilityError &&
     !updateTables.isPending &&
+    hasValidGuestCount &&
+    hasChanges &&
     selectedTableIds.length > 0 &&
     selectedCapacity >= guestCount;
 
@@ -82,6 +109,8 @@ export function ReservationTableAssignment({
   }
 
   function handleSave() {
+    if (!canSave) return;
+
     updateTables.mutate({
       reservationId: reservation.databaseId,
       currentTableIds: reservation.tableIds,
@@ -94,6 +123,7 @@ export function ReservationTableAssignment({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold">Table assignments</h3>
+
           <p
             className="mt-1 text-[10px]"
             style={{ color: "var(--text-secondary)" }}
@@ -120,9 +150,17 @@ export function ReservationTableAssignment({
         >
           Checking table availability...
         </p>
+      ) : isTablesError ? (
+        <p className="py-5 text-center text-xs text-red-500">
+          {tablesError?.message ?? "Unable to load tables."}
+        </p>
       ) : isAvailabilityError ? (
         <p className="py-5 text-center text-xs text-red-500">
           {availabilityError?.message ?? "Unable to check table availability."}
+        </p>
+      ) : !hasValidGuestCount ? (
+        <p className="py-5 text-center text-xs text-amber-600">
+          A valid guest count is required to manage table assignments.
         </p>
       ) : selectableTables.length === 0 ? (
         <p
@@ -161,6 +199,7 @@ export function ReservationTableAssignment({
                   <span className="block text-xs font-semibold">
                     Table {table.tableNumber ?? table.id}
                   </span>
+
                   <span
                     className="mt-1 block text-[10px]"
                     style={{ color: "var(--text-secondary)" }}
@@ -206,14 +245,16 @@ export function ReservationTableAssignment({
         </p>
       )}
 
-      {!isReadOnly && !isAvailabilityError && (
+      {!isReadOnly && !isTablesError && !isAvailabilityError && (
         <div className="mt-5">
-          {selectedTableIds.length > 0 && selectedCapacity < guestCount && (
-            <p className="mb-3 text-xs text-amber-600">
-              Selected tables need a combined capacity of at least {guestCount}{" "}
-              guests.
-            </p>
-          )}
+          {hasValidGuestCount &&
+            selectedTableIds.length > 0 &&
+            selectedCapacity < guestCount && (
+              <p className="mb-3 text-xs text-amber-600">
+                Selected tables need a combined capacity of at least{" "}
+                {guestCount} guests.
+              </p>
+            )}
 
           <p
             className="mb-3 text-[10px]"

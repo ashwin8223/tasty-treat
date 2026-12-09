@@ -1,4 +1,6 @@
-import { createClient } from "../../data/supabase-client";
+import type { QueryData } from "@supabase/supabase-js";
+import { createClient } from "@/data/supabase-client";
+
 import type {
   Reservation,
   ReservationStatus,
@@ -21,35 +23,10 @@ const databaseStatusMap: Record<UpdatableReservationStatus, string> = {
   Completed: "completed",
 };
 
-interface ReservationRow {
-  id: number;
-  reservationNumber: string | null;
-  customerId: number | null;
-  reservationDate: string | null;
-  startTime: string | null;
-  endTime: string | null;
-  guestCount: number | null;
-  location: string | null;
-  status: string | null;
-  occassion: string | null;
-  reservationType: string | null;
-  customers: {
-    fullName: string | null;
-  } | null;
-  reservationTables:
-    | {
-        tables: {
-          id: number;
-          tableNumber: number | null;
-        } | null;
-      }[]
-    | null;
-}
-
-export async function getReservations(): Promise<Reservation[]> {
+function getReservationsQuery() {
   const supabase = createClient();
 
-  const { data, error } = await supabase
+  return supabase
     .from("reservations")
     .select(
       `
@@ -77,21 +54,26 @@ export async function getReservations(): Promise<Reservation[]> {
     )
     .order("reservationDate", { ascending: false })
     .order("startTime", { ascending: true });
+}
+
+type ReservationRow = QueryData<
+  ReturnType<typeof getReservationsQuery>
+>[number];
+
+export async function getReservations(): Promise<Reservation[]> {
+  const { data, error } = await getReservationsQuery();
 
   if (error) {
     console.error("Failed to fetch reservations:", error);
     throw new Error(error.message);
   }
 
-  return ((data ?? []) as unknown as ReservationRow[]).map((row) => {
+  return (data ?? []).map((row: ReservationRow) => {
     const assignments = row.reservationTables ?? [];
 
     const assignedTables = assignments
       .map((assignment) => assignment.tables)
-      .filter(
-        (table): table is { id: number; tableNumber: number | null } =>
-          table !== null,
-      );
+      .filter((table) => table !== null);
 
     const tableNumbers = assignedTables
       .map((table) => table.tableNumber)

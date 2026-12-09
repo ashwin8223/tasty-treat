@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
-import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
 import { ReservationDetails } from "./ReservationDetails";
 import { ReservationStatusSection } from "./ReservationStatusSection";
@@ -14,10 +14,10 @@ import { useReservationRole } from "../useReservationRole";
 
 import type { Reservation } from "../types";
 
-interface ReservationManagementPanelProps {
+type ReservationManagementPanelProps = {
   reservation: Reservation;
   onClose: () => void;
-}
+};
 
 export function ReservationManagementPanel({
   reservation,

@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
+
 import { updateReservationTables } from "./apiReservationTables";
+import { availableTablesQueryKey } from "./useAvailableTables";
+import { reservationsQueryKey } from "./useReservations";
 
 export function useUpdateReservationTables() {
   const queryClient = useQueryClient();
@@ -11,10 +14,10 @@ export function useUpdateReservationTables() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["reservations"],
+          queryKey: reservationsQueryKey,
         }),
         queryClient.invalidateQueries({
-          queryKey: ["available-tables"],
+          queryKey: availableTablesQueryKey,
         }),
       ]);
 

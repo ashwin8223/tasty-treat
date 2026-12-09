@@ -1,15 +1,17 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+
 import { Select } from "@/components/ui/Select";
+
 import { pageSizeOptions } from "../reservationUtils";
 
-interface ReservationsPaginationProps {
+type ReservationsPaginationProps = {
   page: number;
   pageSize: number;
   totalReservations: number;
   totalPages: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
-}
+};
 
 const pageSizeSelectOptions = pageSizeOptions.map((size) => ({
   value: String(size),
@@ -25,8 +27,15 @@ export function ReservationsPagination({
   onPageSizeChange,
 }: ReservationsPaginationProps) {
   const startItem = totalReservations === 0 ? 0 : (page - 1) * pageSize + 1;
-
   const endItem = Math.min(page * pageSize, totalReservations);
+
+  function handlePageSizeChange(value: string) {
+    const size = Number(value);
+
+    if (pageSizeOptions.includes(size)) {
+      onPageSizeChange(size);
+    }
+  }
 
   return (
     <div
@@ -41,7 +50,7 @@ export function ReservationsPagination({
         <Select
           value={String(pageSize)}
           options={pageSizeSelectOptions}
-          onChange={(value) => onPageSizeChange(Number(value))}
+          onChange={handlePageSizeChange}
           ariaLabel="Reservations per page"
           className="h-8 w-16 text-[10px]"
         />
@@ -52,7 +61,11 @@ export function ReservationsPagination({
       </div>
 
       <div className="flex items-center justify-between gap-3 sm:justify-end">
-        <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+        <span
+          className="text-[10px]"
+          style={{ color: "var(--text-muted)" }}
+          aria-live="polite"
+        >
           Page {page} of {totalPages}
         </span>
 

@@ -1,5 +1,9 @@
 import type { ReservationStatus } from "../types";
 
+type ReservationStatusBadgeProps = {
+  status: ReservationStatus;
+};
+
 const styles: Record<ReservationStatus, string> = {
   Completed:
     "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
@@ -13,9 +17,7 @@ const styles: Record<ReservationStatus, string> = {
 
 export function ReservationStatusBadge({
   status,
-}: {
-  status: ReservationStatus;
-}) {
+}: ReservationStatusBadgeProps) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-bold ${styles[status]}`}

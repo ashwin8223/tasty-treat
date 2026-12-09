@@ -8,7 +8,7 @@ export type ReservationStatus =
 
 export type UpdatableReservationStatus = Exclude<ReservationStatus, "Unknown">;
 
-export interface Reservation {
+export type Reservation = {
   id: string;
   databaseId: number;
   customerId: number | null;
@@ -23,4 +23,4 @@ export interface Reservation {
   occasion: string;
   reservationType: string;
   status: ReservationStatus;
-}
+};
