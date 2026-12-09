@@ -1,35 +1,15 @@
-import { createClient } from "../../data/supabase-client";
+import type { QueryData } from "@supabase/supabase-js";
+
+import { createClient } from "@/data/supabase-client";
+
 import type { Order, OrderItem, OrderStatus } from "./types";
 
-const supabase = createClient();
-
-interface OrderItemRow {
-  id: number;
-  menuItemId: number | null;
-  quantity: number | null;
-  unitPrice: number | null;
-  totalPrice: number | null;
-  menu: {
-    name: string | null;
-  } | null;
-}
-
-interface OrderRow {
-  id: number;
-  created_at: string;
-  orderNumber: string | null;
-  customerId: number | null;
-  status: string | null;
-  paymentMethod: string | null;
-  paymentStatus: string | null;
-  totalAmount: number | null;
-  customers: {
-    fullName: string;
-  } | null;
-  orderItems: OrderItemRow[] | null;
-}
-
 export type UpdatableOrderStatus = Exclude<OrderStatus, "Unknown">;
+
+type UpdateOrderStatusInput = {
+  orderId: number;
+  status: UpdatableOrderStatus;
+};
 
 const ORDER_COLUMNS = `
   id,
@@ -54,6 +34,16 @@ const ORDER_COLUMNS = `
     )
   )
 `;
+
+function getOrdersQuery() {
+  return createClient()
+    .from("orders")
+    .select(ORDER_COLUMNS)
+    .order("created_at", { ascending: false });
+}
+
+type OrderRow = QueryData<ReturnType<typeof getOrdersQuery>>[number];
+type OrderItemRow = NonNullable<OrderRow["orderItems"]>[number];
 
 function mapOrderStatus(status: string | null): OrderStatus {
   switch (status?.toLowerCase()) {
@@ -115,16 +105,13 @@ function mapOrder(row: OrderRow): Order {
 }
 
 export async function getOrders(): Promise<Order[]> {
-  const { data, error } = await supabase
-    .from("orders")
-    .select(ORDER_COLUMNS)
-    .order("created_at", { ascending: false });
+  const { data, error } = await getOrdersQuery();
 
   if (error) {
     throw new Error(error.message);
   }
 
-  return ((data ?? []) as unknown as OrderRow[]).map(mapOrder);
+  return (data ?? []).map(mapOrder);
 }
 
 const databaseStatusMap: Record<UpdatableOrderStatus, string> = {
@@ -139,10 +126,9 @@ const databaseStatusMap: Record<UpdatableOrderStatus, string> = {
 export async function updateOrderStatus({
   orderId,
   status,
-}: {
-  orderId: number;
-  status: UpdatableOrderStatus;
-}): Promise<void> {
+}: UpdateOrderStatusInput): Promise<void> {
+  const supabase = createClient();
+
   const { error } = await supabase
     .from("orders")
     .update({

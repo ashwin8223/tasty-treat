@@ -1,13 +1,15 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { StatusBadge } from "../StatusBadge";
-import type { Order } from "../types";
+
 import type { UpdatableOrderStatus } from "../apiOrders";
 import { formatCurrency } from "../orderUtils";
+import { StatusBadge } from "../StatusBadge";
+import type { Order } from "../types";
+
 import { OrderStatusSelect } from "./OrderStatusSelect";
 
 type SortKey = "id" | "customer" | "method" | "amount" | "status";
 
-interface OrdersTableProps {
+type OrdersTableProps = {
   orders: Order[];
   canEdit: boolean;
   isPending: boolean;
@@ -15,7 +17,22 @@ interface OrdersTableProps {
   sortKey?: SortKey;
   sortDirection?: "asc" | "desc";
   onSort: (key: SortKey) => void;
-}
+};
+
+const headings: { label: string; key?: SortKey }[] = [
+  { label: "Order", key: "id" },
+  { label: "Customer", key: "customer" },
+  { label: "Payment method", key: "method" },
+  { label: "Amount", key: "amount" },
+  { label: "Status", key: "status" },
+  { label: "Update status" },
+];
+
+const cellClass = "border-b px-4 py-4 lg:px-5";
+
+const cellBorderStyle = {
+  borderColor: "var(--border-subtle)",
+};
 
 export function OrdersTable({
   orders,
@@ -26,15 +43,6 @@ export function OrdersTable({
   sortDirection,
   onSort,
 }: OrdersTableProps) {
-  const headings: { label: string; key?: SortKey }[] = [
-    { label: "Order", key: "id" },
-    { label: "Customer", key: "customer" },
-    { label: "Order type", key: "method" },
-    { label: "Amount", key: "amount" },
-    { label: "Status", key: "status" },
-    { label: "Update status" },
-  ];
-
   return (
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-190 border-collapse text-left text-[11px]">
@@ -64,6 +72,7 @@ export function OrdersTable({
                     aria-label={`Sort by ${label}`}
                   >
                     {label}
+
                     {sortKey === key ? (
                       sortDirection === "asc" ? (
                         <ArrowUp size={12} />
@@ -86,24 +95,20 @@ export function OrdersTable({
           {orders.map((order) => (
             <tr key={order.databaseId}>
               <td
-                className="border-b px-4 py-4 font-bold lg:px-5"
-                style={{
-                  color: "var(--accent)",
-                  borderColor: "var(--border-subtle)",
-                }}
+                className={`${cellClass} font-bold`}
+                style={{ ...cellBorderStyle, color: "var(--accent)" }}
               >
                 {order.id}
               </td>
-              <td
-                className="border-b px-4 py-4 lg:px-5"
-                style={{ borderColor: "var(--border-subtle)" }}
-              >
+
+              <td className={cellClass} style={cellBorderStyle}>
                 <strong
                   className="block text-[11px]"
                   style={{ color: "var(--text-primary)" }}
                 >
                   {order.customer}
                 </strong>
+
                 <span
                   className="mt-1 block text-[9px]"
                   style={{ color: "var(--text-muted)" }}
@@ -111,34 +116,32 @@ export function OrdersTable({
                   {order.date}
                 </span>
               </td>
+
               <td
-                className="border-b px-4 py-4 lg:px-5"
+                className={cellClass}
                 style={{
+                  ...cellBorderStyle,
                   color: "var(--text-secondary)",
-                  borderColor: "var(--border-subtle)",
                 }}
               >
                 {order.method}
               </td>
+
               <td
-                className="border-b px-4 py-4 font-bold lg:px-5"
+                className={`${cellClass} font-bold`}
                 style={{
+                  ...cellBorderStyle,
                   color: "var(--text-primary)",
-                  borderColor: "var(--border-subtle)",
                 }}
               >
                 {formatCurrency(order.amount)}
               </td>
-              <td
-                className="border-b px-4 py-4 lg:px-5"
-                style={{ borderColor: "var(--border-subtle)" }}
-              >
+
+              <td className={cellClass} style={cellBorderStyle}>
                 <StatusBadge status={order.status} />
               </td>
-              <td
-                className="border-b px-4 py-4 lg:px-5"
-                style={{ borderColor: "var(--border-subtle)" }}
-              >
+
+              <td className={cellClass} style={cellBorderStyle}>
                 <OrderStatusSelect
                   order={order}
                   canEdit={canEdit}

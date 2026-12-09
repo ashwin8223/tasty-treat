@@ -1,4 +1,4 @@
-import { OrderStatus } from "./types";
+import type { OrderStatus } from "./types";
 
 const styles: Record<OrderStatus, string> = {
   Completed:

@@ -1,14 +1,21 @@
 import { Search } from "lucide-react";
+
 import { Select } from "@/components/ui/Select";
+
 import { statusOptions, type StatusFilter } from "../orderUtils";
 
-interface OrdersFiltersProps {
+type OrdersFiltersProps = {
   search: string;
   statusFilter: StatusFilter;
   totalOrders: number;
   onSearchChange: (value: string) => void;
   onStatusFilterChange: (value: StatusFilter) => void;
-}
+};
+
+const filterOptions = statusOptions.map((status) => ({
+  value: status,
+  label: status === "All" ? "All statuses" : status,
+}));
 
 export function OrdersFilters({
   search,
@@ -17,11 +24,6 @@ export function OrdersFilters({
   onSearchChange,
   onStatusFilterChange,
 }: OrdersFiltersProps) {
-  const filterOptions = statusOptions.map((status) => ({
-    value: status,
-    label: status === "All" ? "All statuses" : status,
-  }));
-
   return (
     <div
       className="flex flex-col justify-between gap-3 border-b p-4 sm:flex-row sm:items-center sm:p-5"

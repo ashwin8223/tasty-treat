@@ -7,16 +7,16 @@ export type OrderStatus =
   | "Cancelled"
   | "Unknown";
 
-export interface OrderItem {
+export type OrderItem = {
   id: number;
   menuItemId: number | null;
   name: string;
   quantity: number | null;
   unitPrice: number | null;
   totalPrice: number | null;
-}
+};
 
-export interface Order {
+export type Order = {
   id: string;
   databaseId: number;
   customerId: number | null;
@@ -27,4 +27,4 @@ export interface Order {
   method: string;
   paymentStatus: string;
   items: OrderItem[];
-}
+};

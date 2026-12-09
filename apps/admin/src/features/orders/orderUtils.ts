@@ -20,11 +20,11 @@ export const editableStatusOptions = [
   "Cancelled",
 ] as const;
 
-export const pageSizeOptions = [10, 25, 50];
+export const pageSizeOptions = [10, 25, 50] as const;
 
 export type StatusFilter = (typeof statusOptions)[number];
 
-export function formatCurrency(amount: number) {
+export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -36,6 +36,6 @@ export function formatCurrency(amount: number) {
 export function matchesOrderStatus(
   orderStatus: OrderStatus,
   filter: StatusFilter,
-) {
+): boolean {
   return filter === "All" || orderStatus === filter;
 }

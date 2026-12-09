@@ -1,27 +1,34 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { XCircle, Lock } from "lucide-react";
-import { getCurrentUserRole } from "../../data/apiAuth";
-import { useOrders } from "./useOrders";
-import { useUpdateOrderStatus } from "./useUpdateOrderStatus";
+import { Lock, XCircle } from "lucide-react";
+
+import { getCurrentUserRole } from "@/data/apiAuth";
+
 import type { UpdatableOrderStatus } from "./apiOrders";
-import { matchesOrderStatus, type StatusFilter } from "./orderUtils";
+import { OrderCard } from "./components/OrderCard";
 import { OrdersFilters } from "./components/OrdersFilters";
 import { OrdersPagination } from "./components/OrdersPagination";
-import { OrdersTable } from "./components/OrdersTable";
-import { OrderCard } from "./components/OrderCard";
 import { OrdersSummary } from "./components/OrdersSummary";
+import { OrdersTable } from "./components/OrdersTable";
+import { matchesOrderStatus, type StatusFilter } from "./orderUtils";
+import { useOrders } from "./useOrders";
+import { useUpdateOrderStatus } from "./useUpdateOrderStatus";
+import type { Order, OrderStatus } from "./types";
 
 type SortKey = "id" | "customer" | "method" | "amount" | "status";
 type SortConfig = { key: SortKey; direction: "asc" | "desc" };
 
-const statusPriority: Record<string, number> = {
+const EMPTY_ORDERS: Order[] = [];
+
+const statusPriority: Record<OrderStatus, number> = {
   Pending: 1,
-  Preparing: 2,
-  "Out for delivery": 3,
-  Delivered: 4,
-  Cancelled: 5,
+  Confirmed: 2,
+  Preparing: 3,
+  "On the way": 4,
+  Completed: 5,
+  Cancelled: 6,
+  Unknown: 7,
 };
 
 export function OrdersPage() {
@@ -33,7 +40,9 @@ export function OrdersPage() {
   const [isReadOnly, setIsReadOnly] = useState(true);
   const [roleVerified, setRoleVerified] = useState(false);
 
-  const { data: orders = [], isLoading, isError, error } = useOrders();
+  const { data, isLoading, isError, error } = useOrders();
+  const orders = data ?? EMPTY_ORDERS;
+
   const updateOrderStatus = useUpdateOrderStatus();
 
   useEffect(() => {
@@ -42,16 +51,20 @@ export function OrdersPage() {
     async function verifyRole() {
       try {
         const role = await getCurrentUserRole();
+
         if (isMounted) {
           setIsReadOnly(role !== "admin");
           setRoleVerified(true);
         }
       } catch {
-        if (isMounted) setRoleVerified(true);
+        if (isMounted) {
+          setRoleVerified(true);
+        }
       }
     }
 
     verifyRole();
+
     return () => {
       isMounted = false;
     };
@@ -84,12 +97,13 @@ export function OrdersPage() {
             { numeric: true, sensitivity: "base" },
           );
           break;
+
         case "amount":
           result = a.amount - b.amount;
           break;
+
         case "status":
-          result =
-            (statusPriority[a.status] ?? 99) - (statusPriority[b.status] ?? 99);
+          result = statusPriority[a.status] - statusPriority[b.status];
           break;
       }
 
@@ -106,21 +120,19 @@ export function OrdersPage() {
     [sortedOrders, currentPage, pageSize],
   );
 
-  function handleSort(key: string) {
-    const sortKey = key as SortKey;
-
+  function handleSort(key: SortKey) {
     setSort((current) => ({
-      key: sortKey,
+      key,
       direction:
-        current?.key === sortKey && current.direction === "asc"
-          ? "desc"
-          : "asc",
+        current?.key === key && current.direction === "asc" ? "desc" : "asc",
     }));
+
     setPage(1);
   }
 
   function handleStatusChange(orderId: number, status: UpdatableOrderStatus) {
     if (!roleVerified || isReadOnly) return;
+
     updateOrderStatus.mutate({ orderId, status });
   }
 
@@ -135,6 +147,7 @@ export function OrdersPage() {
         >
           Order management
         </h2>
+
         <p
           className="mb-0 mt-1.5 text-[11px] sm:text-[13px]"
           style={{ color: "var(--text-secondary)" }}
@@ -191,9 +204,11 @@ export function OrdersPage() {
               className="mx-auto"
               style={{ color: "var(--danger, #dc2626)" }}
             />
+
             <p className="mb-0 mt-3 text-xs font-semibold">
               Unable to load orders
             </p>
+
             <p
               className="mb-0 mt-1 text-[10px]"
               style={{ color: "var(--text-muted)" }}
@@ -234,9 +249,11 @@ export function OrdersPage() {
                   className="mx-auto"
                   style={{ color: "var(--text-muted)" }}
                 />
+
                 <p className="mb-0 mt-3 text-xs font-semibold">
                   No orders found
                 </p>
+
                 <p
                   className="mb-0 mt-1 text-[10px]"
                   style={{ color: "var(--text-muted)" }}

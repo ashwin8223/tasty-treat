@@ -1,14 +1,15 @@
-import { Select } from "@/components/ui/Select";
-import type { Order } from "../types";
+import { Select, type SelectOption } from "@/components/ui/Select";
+
 import type { UpdatableOrderStatus } from "../apiOrders";
 import { editableStatusOptions } from "../orderUtils";
+import type { Order, OrderStatus } from "../types";
 
-interface OrderStatusSelectProps {
+type OrderStatusSelectProps = {
   order: Order;
   canEdit: boolean;
   isPending: boolean;
   onStatusChange: (orderId: number, status: UpdatableOrderStatus) => void;
-}
+};
 
 export function OrderStatusSelect({
   order,
@@ -16,15 +17,19 @@ export function OrderStatusSelect({
   isPending,
   onStatusChange,
 }: OrderStatusSelectProps) {
-  const options = [
-    ...(order.status === "Unknown"
-      ? [{ value: "Unknown", label: "Unknown" }]
-      : []),
-    ...editableStatusOptions.map((status) => ({
+  const options: SelectOption<OrderStatus>[] = editableStatusOptions.map(
+    (status) => ({
       value: status,
       label: status,
-    })),
-  ];
+    }),
+  );
+
+  if (order.status === "Unknown") {
+    options.unshift({
+      value: "Unknown",
+      label: "Unknown",
+    });
+  }
 
   return (
     <Select
@@ -32,8 +37,8 @@ export function OrderStatusSelect({
       options={options}
       disabled={!canEdit || order.status === "Unknown" || isPending}
       onChange={(status) => {
-        if (editableStatusOptions.includes(status as UpdatableOrderStatus)) {
-          onStatusChange(order.databaseId, status as UpdatableOrderStatus);
+        if (status !== "Unknown") {
+          onStatusChange(order.databaseId, status);
         }
       }}
       ariaLabel={`Update status for ${order.id}`}

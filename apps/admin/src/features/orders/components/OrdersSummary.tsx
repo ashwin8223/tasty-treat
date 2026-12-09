@@ -4,21 +4,30 @@ import {
   CheckCircle2,
   type LucideIcon,
 } from "lucide-react";
+
 import type { Order } from "../types";
 
-interface OrdersSummaryProps {
+type OrdersSummaryProps = {
   orders: Order[];
   isLoading: boolean;
-}
+};
 
-interface SummaryCard {
+type SummaryCard = {
   label: string;
   value: number;
   icon: LucideIcon;
   description: string;
-}
+};
 
 export function OrdersSummary({ orders, isLoading }: OrdersSummaryProps) {
+  const orderCounts = orders.reduce(
+    (counts, order) => {
+      counts[order.status] = (counts[order.status] ?? 0) + 1;
+      return counts;
+    },
+    {} as Record<string, number>,
+  );
+
   const summaryCards: SummaryCard[] = [
     {
       label: "Total orders",
@@ -28,19 +37,19 @@ export function OrdersSummary({ orders, isLoading }: OrdersSummaryProps) {
     },
     {
       label: "Pending orders",
-      value: orders.filter((order) => order.status === "Pending").length,
+      value: orderCounts.Pending ?? 0,
       icon: Clock3,
       description: "Awaiting preparation",
     },
     {
       label: "Preparing",
-      value: orders.filter((order) => order.status === "Preparing").length,
+      value: orderCounts.Preparing ?? 0,
       icon: ShoppingBag,
       description: "Currently being prepared",
     },
     {
       label: "Completed",
-      value: orders.filter((order) => order.status === "Completed").length,
+      value: orderCounts.Completed ?? 0,
       icon: CheckCircle2,
       description: "Successfully delivered",
     },

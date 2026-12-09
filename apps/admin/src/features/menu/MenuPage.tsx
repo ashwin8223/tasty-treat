@@ -12,15 +12,19 @@ import type { MenuItem } from "./apiMenu";
 import { DeleteMenuItemDialog } from "./components/DeleteMenuItemDialog";
 import { MenuItemFormDialog } from "./components/MenuItemFormDialog";
 import { MenuItemsTable } from "./components/MenuItemsTable";
+import { MenuPagination } from "./components/MenuPagination";
 import { MenuStats } from "./components/MenuStats";
 import { useDeleteMenuItem } from "./useDeleteMenuItem";
 import { useMenuItems } from "./useMenuItems";
 import { useUpdateMenuItem } from "./useUpdateMenuItem";
 
 const EMPTY_MENU_ITEMS: MenuItem[] = [];
+const DEFAULT_PAGE_SIZE = 10;
 
 export function MenuPage() {
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [itemToDelete, setItemToDelete] = useState<MenuItem | null>(null);
@@ -46,6 +50,15 @@ export function MenuPage() {
       availableCount: items.filter((item) => item.isAvailable === true).length,
     };
   }, [items, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+
+  const paginatedItems = useMemo(
+    () =>
+      filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredItems, currentPage, pageSize],
+  );
 
   function openCreateDialog() {
     setEditingItem(null);
@@ -77,6 +90,16 @@ export function MenuPage() {
     });
   }
 
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handlePageSizeChange(size: number) {
+    setPageSize(size);
+    setPage(1);
+  }
+
   return (
     <div>
       <PageHeading
@@ -97,7 +120,7 @@ export function MenuPage() {
         toolbar={
           <SearchInput
             value={search}
-            onChange={setSearch}
+            onChange={handleSearchChange}
             placeholder="Search menu items..."
           />
         }
@@ -121,15 +144,28 @@ export function MenuPage() {
               : "Unable to load menu items. Please try again."}
           </p>
         ) : (
-          <MenuItemsTable
-            items={filteredItems}
-            search={search}
-            isUpdating={isUpdating}
-            isDeleting={isDeleting}
-            onToggleAvailability={toggleAvailability}
-            onEdit={openEditDialog}
-            onDelete={setItemToDelete}
-          />
+          <>
+            <MenuItemsTable
+              items={paginatedItems}
+              search={search}
+              isUpdating={isUpdating}
+              isDeleting={isDeleting}
+              onToggleAvailability={toggleAvailability}
+              onEdit={openEditDialog}
+              onDelete={setItemToDelete}
+            />
+
+            {filteredItems.length > 0 && (
+              <MenuPagination
+                page={currentPage}
+                pageSize={pageSize}
+                totalItems={filteredItems.length}
+                totalPages={totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={handlePageSizeChange}
+              />
+            )}
+          </>
         )}
       </Panel>
 

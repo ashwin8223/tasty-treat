@@ -1,14 +1,15 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+
 import { pageSizeOptions } from "../orderUtils";
 
-interface OrdersPaginationProps {
+type OrdersPaginationProps = {
   page: number;
   pageSize: number;
   totalOrders: number;
   totalPages: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
-}
+};
 
 export function OrdersPagination({
   page,
@@ -19,7 +20,6 @@ export function OrdersPagination({
   onPageSizeChange,
 }: OrdersPaginationProps) {
   const startItem = totalOrders === 0 ? 0 : (page - 1) * pageSize + 1;
-
   const endItem = Math.min(page * pageSize, totalOrders);
 
   return (

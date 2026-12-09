@@ -1,15 +1,16 @@
+import type { UpdatableOrderStatus } from "../apiOrders";
+import { formatCurrency } from "../orderUtils";
 import { StatusBadge } from "../StatusBadge";
 import type { Order } from "../types";
-import { formatCurrency } from "../orderUtils";
-import type { UpdatableOrderStatus } from "../apiOrders";
+
 import { OrderStatusSelect } from "./OrderStatusSelect";
 
-interface OrderCardProps {
+type OrderCardProps = {
   order: Order;
   canEdit: boolean;
   isPending: boolean;
   onStatusChange: (orderId: number, status: UpdatableOrderStatus) => void;
-}
+};
 
 export function OrderCard({
   order,
@@ -55,7 +56,7 @@ export function OrderCard({
       >
         <div>
           <p className="mb-1 text-[9px]" style={{ color: "var(--text-muted)" }}>
-            Order type
+            Payment method
           </p>
 
           <p
