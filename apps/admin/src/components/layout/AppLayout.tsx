@@ -1,11 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
-const pageMeta: Record<string, { title: string; subtitle: string }> = {
+type AppLayoutProps = {
+  children: ReactNode;
+};
+
+type PageMeta = {
+  title: string;
+  subtitle: string;
+};
+
+const pageMeta: Record<string, PageMeta> = {
   "/": {
     title: "Dashboard",
     subtitle: "Here's what's happening at your restaurant today.",
@@ -52,22 +63,34 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
   },
 };
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
+export function AppLayout({ children }: AppLayoutProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+
   const meta = pageMeta[pathname];
 
-  // Authentication and unknown routes don't use the Admin workspace shell.
+  const toggleSidebar = useCallback(() => {
+    setCollapsed((current) => !current);
+  }, []);
+
+  const closeMobileSidebar = useCallback(() => {
+    setMobileOpen(false);
+  }, []);
+
+  const openMobileSidebar = useCallback(() => {
+    setMobileOpen(true);
+  }, []);
+
   if (!meta) return children;
 
   return (
     <div className="min-h-screen">
       <Sidebar
         collapsed={collapsed}
-        onToggle={() => setCollapsed((value) => !value)}
+        onToggle={toggleSidebar}
         mobileOpen={mobileOpen}
-        onNavigate={() => setMobileOpen(false)}
+        onNavigate={closeMobileSidebar}
       />
 
       <main
@@ -78,7 +101,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <Topbar
           title={meta.title}
           subtitle={meta.subtitle}
-          onMenuClick={() => setMobileOpen(true)}
+          onMenuClick={openMobileSidebar}
         />
 
         <div className="mx-auto max-w-[1600px] px-3.5 pb-8 pt-5 sm:px-5 lg:px-8.5 lg:pt-7">

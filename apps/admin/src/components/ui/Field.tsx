@@ -1,23 +1,26 @@
-export function Field({
-  label,
-  value,
-  onChange,
-  type = "text",
-}: {
+import { useId } from "react";
+
+type FieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  type?: string;
-}) {
+  type?: React.HTMLInputTypeAttribute;
+};
+
+export function Field({ label, value, onChange, type = "text" }: FieldProps) {
+  const id = useId();
+
   return (
-    <label className="block">
+    <label htmlFor={id} className="block">
       <span
         className="mb-1.5 block text-[11px] font-semibold"
         style={{ color: "var(--text-secondary)" }}
       >
         {label}
       </span>
+
       <input
+        id={id}
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}

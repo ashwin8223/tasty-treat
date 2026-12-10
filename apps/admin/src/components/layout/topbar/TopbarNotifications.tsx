@@ -1,9 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+
 import { TopbarNotificationDropdown } from "./TopbarNotificationDropdown";
 import { TopbarNotificationToasts } from "./TopbarNotificationToasts";
-import { useTopbarNotifications } from "./useTopbarNotifications";
+import {
+  useTopbarNotifications,
+  type Notification,
+} from "./useTopbarNotifications";
 
 export function TopbarNotifications() {
   const router = useRouter();
@@ -17,7 +21,7 @@ export function TopbarNotifications() {
     markAllAsRead,
   } = useTopbarNotifications();
 
-  function openNotification(notification: { id: string; path: string }) {
+  function openNotification(notification: Notification) {
     markAsRead(notification.id);
     dismissToast(notification.id);
     router.push(notification.path);

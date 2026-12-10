@@ -2,10 +2,15 @@
 
 import type { ReactNode } from "react";
 import { Toaster } from "react-hot-toast";
-import { ThemeProvider } from "./ThemeContext";
-import { QueryProvider } from "./QueryProvider";
 
-export function Providers({ children }: { children: ReactNode }) {
+import { QueryProvider } from "./QueryProvider";
+import { ThemeProvider } from "./ThemeContext";
+
+type ProvidersProps = {
+  children: ReactNode;
+};
+
+export function Providers({ children }: ProvidersProps) {
   return (
     <ThemeProvider>
       <QueryProvider>{children}</QueryProvider>

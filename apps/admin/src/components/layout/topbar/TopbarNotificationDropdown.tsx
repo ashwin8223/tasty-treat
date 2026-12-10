@@ -1,54 +1,69 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarCheck, ShoppingBag } from "lucide-react";
-import type { Notification } from "./useTopbarNotifications";
+import { useEffect, useId, useRef, useState } from "react";
+import { Bell } from "lucide-react";
 
-interface Props {
+import type { Notification } from "./useTopbarNotifications";
+import { NotificationList } from "./NotificationList";
+
+type TopbarNotificationDropdownProps = {
   notifications: Notification[];
   unreadCount: number;
   onOpen: (notification: Notification) => void;
   onMarkAllAsRead: () => void;
-}
+};
 
 export function TopbarNotificationDropdown({
   notifications,
   unreadCount,
   onOpen,
   onMarkAllAsRead,
-}: Props) {
+}: TopbarNotificationDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const headingId = useId();
 
   useEffect(() => {
+    if (!isOpen) return;
+
     function handleOutsideClick(event: PointerEvent) {
       if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        event.target instanceof Node &&
+        !containerRef.current?.contains(event.target)
       ) {
         setIsOpen(false);
       }
     }
 
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+
+      event.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    }
+
     document.addEventListener("pointerdown", handleOutsideClick);
-    return () =>
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
       document.removeEventListener("pointerdown", handleOutsideClick);
-  }, []);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
-  function formatTime(date: string) {
-    const timestamp = new Date(date);
-
-    return Number.isNaN(timestamp.getTime())
-      ? ""
-      : timestamp.toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-        });
+  function handleNotificationClick(notification: Notification) {
+    onOpen(notification);
+    setIsOpen(false);
   }
 
   return (
     <div className="relative block" ref={containerRef}>
       <button
+        ref={triggerRef}
+        type="button"
         className="relative grid h-9 w-9 place-items-center rounded-lg border"
         style={{
           background: "var(--surface)",
@@ -62,12 +77,15 @@ export function TopbarNotificationDropdown({
             : "Notifications"
         }
         aria-expanded={isOpen}
-        type="button"
+        aria-controls={panelId}
       >
-        <Bell size={18} />
+        <Bell size={18} aria-hidden="true" />
 
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+          <span
+            className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white"
+            aria-hidden="true"
+          >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -75,6 +93,9 @@ export function TopbarNotificationDropdown({
 
       {isOpen && (
         <div
+          id={panelId}
+          role="region"
+          aria-labelledby={headingId}
           className="absolute right-0 top-12 z-40 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border shadow-(--shadow)"
           style={{
             background: "var(--surface)",
@@ -86,7 +107,10 @@ export function TopbarNotificationDropdown({
             style={{ borderColor: "var(--border)" }}
           >
             <div>
-              <h3 className="m-0 text-sm font-bold">Notifications</h3>
+              <h3 id={headingId} className="m-0 text-sm font-bold">
+                Notifications
+              </h3>
+
               <p
                 className="mb-0 mt-1 text-[10px]"
                 style={{ color: "var(--text-muted)" }}
@@ -99,101 +123,20 @@ export function TopbarNotificationDropdown({
 
             {unreadCount > 0 && (
               <button
+                type="button"
                 className="text-[10px] font-semibold"
                 style={{ color: "var(--accent)" }}
                 onClick={onMarkAllAsRead}
-                type="button"
               >
                 Mark all as read
               </button>
             )}
           </div>
 
-          <div className="max-h-96 overflow-y-auto">
-            {notifications.length > 0 ? (
-              notifications.map((notification) => {
-                const Icon =
-                  notification.type === "order" ? ShoppingBag : CalendarCheck;
-
-                return (
-                  <button
-                    key={notification.id}
-                    className="flex w-full items-start gap-3 border-b px-4 py-3 text-left transition-colors hover:bg-(--accent-soft)"
-                    style={{
-                      borderColor: "var(--border)",
-                      background: notification.isRead
-                        ? "transparent"
-                        : "var(--accent-soft)",
-                    }}
-                    onClick={() => {
-                      onOpen(notification);
-                      setIsOpen(false);
-                    }}
-                    type="button"
-                  >
-                    <span
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-lg"
-                      style={{
-                        background: "var(--surface)",
-                        color: "var(--accent)",
-                      }}
-                    >
-                      <Icon size={17} />
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2">
-                        <strong className="text-xs font-semibold">
-                          {notification.title}
-                        </strong>
-
-                        {!notification.isRead && (
-                          <span className="h-2 w-2 shrink-0 rounded-full bg-(--accent)" />
-                        )}
-                      </span>
-
-                      <span
-                        className="mt-1 block text-[11px]"
-                        style={{ color: "var(--text-secondary)" }}
-                      >
-                        {notification.description}
-                      </span>
-
-                      <span
-                        className="mt-1 block text-[10px]"
-                        style={{ color: "var(--text-muted)" }}
-                      >
-                        {formatTime(notification.createdAt)}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })
-            ) : (
-              <div className="flex flex-col items-center px-5 py-9 text-center">
-                <span
-                  className="mb-3 grid h-12 w-12 place-items-center rounded-full"
-                  style={{
-                    background: "var(--accent-soft)",
-                    color: "var(--accent)",
-                  }}
-                >
-                  <Bell size={21} />
-                </span>
-
-                <p className="m-0 text-sm font-semibold">
-                  You&apos;re all caught up
-                </p>
-
-                <p
-                  className="mb-0 mt-1 max-w-55 text-xs leading-5"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  New orders and reservations will appear here in real time.
-                </p>
-              </div>
-            )}
-          </div>
+          <NotificationList
+            notifications={notifications}
+            onOpen={handleNotificationClick}
+          />
         </div>
       )}
     </div>

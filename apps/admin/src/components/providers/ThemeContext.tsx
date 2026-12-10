@@ -2,20 +2,25 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
-  useEffect,
-  type ReactNode,
 } from "react";
+import type { ReactNode } from "react";
 
 import type { ThemePreference } from "./types";
 
-interface ThemeContextValue {
+type ThemeContextValue = {
   preference: ThemePreference;
   setPreference: (theme: ThemePreference) => void;
   resolvedTheme: "light" | "dark";
-}
+};
+
+type ThemeProviderProps = {
+  children: ReactNode;
+};
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -23,8 +28,6 @@ const STORAGE_KEY = "tasty-treat-admin-theme";
 const THEME_CHANGE_EVENT = "tasty-treat-admin-theme-change";
 
 function getStoredPreference(): ThemePreference {
-  if (typeof window === "undefined") return "system";
-
   const stored = window.localStorage.getItem(STORAGE_KEY);
 
   return stored === "light" || stored === "dark" || stored === "system"
@@ -47,8 +50,6 @@ function subscribeToPreference(callback: () => void) {
 }
 
 function getSystemTheme(): boolean {
-  if (typeof window === "undefined") return false;
-
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
@@ -62,7 +63,7 @@ function subscribeToSystemTheme(callback: () => void) {
   };
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children }: ThemeProviderProps) {
   const preference = useSyncExternalStore(
     subscribeToPreference,
     getStoredPreference,
@@ -78,10 +79,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolvedTheme =
     preference === "system" ? (systemDark ? "dark" : "light") : preference;
 
-  function setPreference(theme: ThemePreference) {
+  const setPreference = useCallback((theme: ThemePreference) => {
     window.localStorage.setItem(STORAGE_KEY, theme);
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
-  }
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
@@ -94,13 +95,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       );
   }, [resolvedTheme]);
 
-  const value = useMemo(
+  const value = useMemo<ThemeContextValue>(
     () => ({
       preference,
       setPreference,
       resolvedTheme,
     }),
-    [preference, resolvedTheme],
+    [preference, setPreference, resolvedTheme],
   );
 
   return (
@@ -108,7 +109,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useTheme() {
+export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
 
   if (!context) {

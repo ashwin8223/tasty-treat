@@ -1,3 +1,9 @@
+export type NavigationItem = {
+  label: string;
+  description: string;
+  path: string;
+};
+
 export const navigationItems = [
   {
     label: "Dashboard",
@@ -44,4 +50,4 @@ export const navigationItems = [
     description: "Restaurant configuration",
     path: "/settings",
   },
-] as const;
+] as const satisfies readonly NavigationItem[];

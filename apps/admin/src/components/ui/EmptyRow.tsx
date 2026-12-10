@@ -1,10 +1,9 @@
-export function EmptyRow({
-  colSpan,
-  message,
-}: {
+type EmptyRowProps = {
   colSpan: number;
   message: string;
-}) {
+};
+
+export function EmptyRow({ colSpan, message }: EmptyRowProps) {
   return (
     <tr>
       <td

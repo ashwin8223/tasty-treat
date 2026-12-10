@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createClient } from "../../../data/supabase-client";
+
+import { createClient } from "@/data/supabase-client";
 
 export type NotificationType = "order" | "reservation";
 
-export interface Notification {
+export type Notification = {
   id: string;
   type: NotificationType;
   title: string;
@@ -13,25 +14,53 @@ export interface Notification {
   createdAt: string;
   path: string;
   isRead: boolean;
-}
+};
 
-interface OrderRow {
+type OrderRow = {
   id: number;
-  orderNumber?: string | null;
-  totalAmount?: number | null;
-  created_at?: string;
-}
+  orderNumber: string | null;
+  totalAmount: number | null;
+  created_at: string;
+};
 
-interface ReservationRow {
+type ReservationRow = {
   id: number;
-  reservationNumber?: string | null;
-  guestCount?: number | null;
-  created_at?: string;
-}
+  reservationNumber: string | null;
+  guestCount: number | null;
+  created_at: string;
+};
 
 const MAX_NOTIFICATIONS = 20;
 const MAX_TOASTS = 3;
+const MAX_TRACKED_IDS = 1000;
 const TOAST_DURATION = 5000;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isOrderRow(value: unknown): value is OrderRow {
+  if (!isRecord(value)) return false;
+
+  return (
+    typeof value.id === "number" &&
+    (typeof value.orderNumber === "string" || value.orderNumber === null) &&
+    (typeof value.totalAmount === "number" || value.totalAmount === null) &&
+    typeof value.created_at === "string"
+  );
+}
+
+function isReservationRow(value: unknown): value is ReservationRow {
+  if (!isRecord(value)) return false;
+
+  return (
+    typeof value.id === "number" &&
+    (typeof value.reservationNumber === "string" ||
+      value.reservationNumber === null) &&
+    (typeof value.guestCount === "number" || value.guestCount === null) &&
+    typeof value.created_at === "string"
+  );
+}
 
 export function useTopbarNotifications() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -47,9 +76,11 @@ export function useTopbarNotifications() {
   const dismissToast = useCallback((id: string) => {
     const timer = toastTimers.current.get(id);
 
-    if (timer) clearTimeout(timer);
+    if (timer) {
+      clearTimeout(timer);
+      toastTimers.current.delete(id);
+    }
 
-    toastTimers.current.delete(id);
     setToasts((current) =>
       current.filter((notification) => notification.id !== id),
     );
@@ -67,22 +98,32 @@ export function useTopbarNotifications() {
 
   const markAllAsRead = useCallback(() => {
     setNotifications((current) =>
-      current.map((notification) => ({ ...notification, isRead: true })),
+      current.map((notification) => ({
+        ...notification,
+        isRead: true,
+      })),
     );
   }, []);
 
   useEffect(() => {
     const supabase = createClient();
     const timers = toastTimers.current;
+    const trackedIds = notificationIds.current;
 
     const channel = supabase.channel(
       `admin-topbar-notifications-${crypto.randomUUID()}`,
     );
 
     function addNotification(notification: Notification) {
-      if (notificationIds.current.has(notification.id)) return;
+      if (trackedIds.has(notification.id)) return;
 
-      notificationIds.current.add(notification.id);
+      trackedIds.add(notification.id);
+
+      if (trackedIds.size > MAX_TRACKED_IDS) {
+        const oldestId = trackedIds.values().next().value;
+
+        if (oldestId) trackedIds.delete(oldestId);
+      }
 
       setNotifications((current) =>
         [notification, ...current].slice(0, MAX_NOTIFICATIONS),
@@ -90,25 +131,32 @@ export function useTopbarNotifications() {
 
       setToasts((current) => [notification, ...current].slice(0, MAX_TOASTS));
 
-      timers.set(
-        notification.id,
-        setTimeout(() => dismissToast(notification.id), TOAST_DURATION),
-      );
+      const timer = setTimeout(() => {
+        dismissToast(notification.id);
+      }, TOAST_DURATION);
+
+      timers.set(notification.id, timer);
     }
 
     channel
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "orders" },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "orders",
+        },
         (payload) => {
-          const order = payload.new as OrderRow;
+          if (!isOrderRow(payload.new)) return;
+
+          const order = payload.new;
 
           addNotification({
             id: `order-${order.id}`,
             type: "order",
             title: "New order received",
-            description: `${order.orderNumber || `#${order.id}`}${order.totalAmount != null ? ` · $${order.totalAmount.toFixed(2)}` : ""}`,
-            createdAt: order.created_at || new Date().toISOString(),
+            description: `${order.orderNumber || `#${order.id}`}${order.totalAmount !== null ? ` · $${order.totalAmount.toFixed(2)}` : ""}`,
+            createdAt: order.created_at,
             path: "/orders",
             isRead: false,
           });
@@ -116,16 +164,22 @@ export function useTopbarNotifications() {
       )
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "reservations" },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "reservations",
+        },
         (payload) => {
-          const reservation = payload.new as ReservationRow;
+          if (!isReservationRow(payload.new)) return;
+
+          const reservation = payload.new;
 
           addNotification({
             id: `reservation-${reservation.id}`,
             type: "reservation",
             title: "New reservation received",
-            description: `${reservation.reservationNumber || `#${reservation.id}`} · ${reservation.guestCount != null ? `${reservation.guestCount} guests` : "New reservation"}`,
-            createdAt: reservation.created_at || new Date().toISOString(),
+            description: `${reservation.reservationNumber || `#${reservation.id}`} · ${reservation.guestCount !== null ? `${reservation.guestCount} guests` : "New reservation"}`,
+            createdAt: reservation.created_at,
             path: "/reservations",
             isRead: false,
           });
@@ -136,8 +190,9 @@ export function useTopbarNotifications() {
     return () => {
       void supabase.removeChannel(channel);
 
-      timers.forEach(clearTimeout);
+      timers.forEach((timer) => clearTimeout(timer));
       timers.clear();
+      trackedIds.clear();
     };
   }, [dismissToast]);
 

@@ -1,16 +1,17 @@
 "use client";
 
 import { Menu } from "lucide-react";
+
 import { TopbarNotifications } from "./topbar/TopbarNotifications";
 import { TopbarProfile } from "./topbar/TopbarProfile";
 import { TopbarSearch } from "./topbar/TopbarSearch";
 import { TopbarThemeToggle } from "./topbar/TopbarThemeToggle";
 
-interface TopbarProps {
+type TopbarProps = {
   onMenuClick: () => void;
   title: string;
   subtitle: string;
-}
+};
 
 export function Topbar({ onMenuClick, title, subtitle }: TopbarProps) {
   return (
@@ -23,6 +24,7 @@ export function Topbar({ onMenuClick, title, subtitle }: TopbarProps) {
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <button
+          type="button"
           className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border lg:hidden"
           style={{
             background: "var(--surface)",
@@ -31,9 +33,8 @@ export function Topbar({ onMenuClick, title, subtitle }: TopbarProps) {
           }}
           onClick={onMenuClick}
           aria-label="Open navigation"
-          type="button"
         >
-          <Menu size={20} />
+          <Menu size={20} aria-hidden="true" />
         </button>
 
         <div className="min-w-0">

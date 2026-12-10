@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 
-export function PageHeading({
-  title,
-  description,
-  action,
-}: {
+type PageHeadingProps = {
   title: string;
   description: string;
   action?: ReactNode;
-}) {
+};
+
+export function PageHeading({ title, description, action }: PageHeadingProps) {
   return (
     <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
       <div>
@@ -18,6 +16,7 @@ export function PageHeading({
         >
           {title}
         </h2>
+
         <p
           className="mb-0 mt-1.5 text-[11px] sm:text-[13px]"
           style={{ color: "var(--text-secondary)" }}
@@ -25,6 +24,7 @@ export function PageHeading({
           {description}
         </p>
       </div>
+
       {action}
     </div>
   );

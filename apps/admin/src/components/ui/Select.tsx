@@ -14,7 +14,6 @@ import { Check, ChevronDown } from "lucide-react";
 
 import { useAnchoredPosition } from "@/hooks/useAnchoredPosition";
 import { useClickOutside } from "@/hooks/useClickOutside";
-import { useEscapeKey } from "@/hooks/useEscapeKey";
 
 export type SelectOption<T extends string = string> = {
   value: T;
@@ -47,27 +46,40 @@ export function Select<T extends string>({
 
   const selectedOption = options.find((option) => option.value === value);
 
+  const effectiveActiveIndex =
+    options.length === 0 ? -1 : Math.min(activeIndex, options.length - 1);
+
   const position = useAnchoredPosition(isOpen, triggerRef, options.length);
 
   const refs = useMemo(() => [triggerRef, popupRef], []);
 
-  const closeSelect = useCallback(() => {
+  const closeSelect = useCallback((restoreFocus = true) => {
     setIsOpen(false);
-    triggerRef.current?.focus();
+
+    if (restoreFocus) {
+      triggerRef.current?.focus();
+    }
   }, []);
 
   const handleClickOutside = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+    closeSelect(false);
+  }, [closeSelect]);
 
   useClickOutside(refs, handleClickOutside, isOpen);
-  useEscapeKey(closeSelect, isOpen);
 
   useEffect(() => {
     if (isOpen) {
       popupRef.current?.focus();
     }
-  }, [isOpen, position]);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || effectiveActiveIndex < 0) return;
+
+    document
+      .getElementById(`${id}-option-${effectiveActiveIndex}`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [effectiveActiveIndex, id, isOpen]);
 
   function openSelect() {
     if (disabled || options.length === 0) return;
@@ -118,7 +130,7 @@ export function Select<T extends string>({
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
 
-      const option = options[activeIndex];
+      const option = options[effectiveActiveIndex];
 
       if (option) {
         selectOption(option);
@@ -126,7 +138,7 @@ export function Select<T extends string>({
     }
 
     if (event.key === "Tab") {
-      setIsOpen(false);
+      closeSelect(false);
     }
   }
 
@@ -168,7 +180,11 @@ export function Select<T extends string>({
             id={`${id}-listbox`}
             role="listbox"
             aria-label={ariaLabel}
-            aria-activedescendant={`${id}-option-${activeIndex}`}
+            aria-activedescendant={
+              effectiveActiveIndex >= 0
+                ? `${id}-option-${effectiveActiveIndex}`
+                : undefined
+            }
             tabIndex={0}
             onKeyDown={handleKeyDown}
             className="fixed z-100 overflow-y-auto rounded-lg border p-1 shadow-xl outline-none"
@@ -184,7 +200,7 @@ export function Select<T extends string>({
           >
             {options.map((option, index) => {
               const isSelected = option.value === value;
-              const isActive = index === activeIndex;
+              const isActive = index === effectiveActiveIndex;
 
               return (
                 <div

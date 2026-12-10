@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useTheme } from "../../providers/ThemeContext";
+import { useTheme } from "@/components/providers/ThemeContext";
 
 export function TopbarThemeToggle() {
   const { resolvedTheme, setPreference } = useTheme();
