@@ -1,14 +1,19 @@
-import { createClient } from "../../data/supabase-client";
+import type { QueryData } from "@supabase/supabase-js";
 
-const supabase = createClient();
+import { createClient } from "@/data/supabase-client";
 
-export type TableRecord = {
-  id: number;
-  tableNumber: number | null;
-  capacity: number | null;
-  location: string | null;
-  isAvailable: boolean | null;
-};
+const TABLE_COLUMNS = "id, tableNumber, capacity, location, isAvailable";
+
+function getTablesQuery() {
+  const supabase = createClient();
+
+  return supabase
+    .from("tables")
+    .select(TABLE_COLUMNS)
+    .order("tableNumber", { ascending: true });
+}
+
+export type TableRecord = QueryData<ReturnType<typeof getTablesQuery>>[number];
 
 export type TableInput = {
   tableNumber: number;
@@ -22,22 +27,19 @@ export type UpdateTableInput = {
   updates: Partial<TableInput>;
 };
 
-const TABLE_COLUMNS = "id, tableNumber, capacity, location, isAvailable";
-
 export async function getTables(): Promise<TableRecord[]> {
-  const { data, error } = await supabase
-    .from("tables")
-    .select(TABLE_COLUMNS)
-    .order("tableNumber", { ascending: true });
+  const { data, error } = await getTablesQuery();
 
   if (error) {
     throw new Error(error.message);
   }
 
-  return (data ?? []) as TableRecord[];
+  return data ?? [];
 }
 
 export async function createTable(input: TableInput): Promise<TableRecord> {
+  const supabase = createClient();
+
   const { data, error } = await supabase
     .from("tables")
     .insert(input)
@@ -54,19 +56,21 @@ export async function createTable(input: TableInput): Promise<TableRecord> {
     throw new Error(error.message);
   }
 
-  return data as TableRecord;
+  return data;
 }
 
 export async function updateTable({
   id,
   updates,
 }: UpdateTableInput): Promise<TableRecord> {
+  const supabase = createClient();
+
   const { data, error } = await supabase
     .from("tables")
     .update(updates)
     .eq("id", id)
     .select(TABLE_COLUMNS)
-    .single();
+    .maybeSingle();
 
   if (error) {
     if (error.code === "23505") {
@@ -78,10 +82,16 @@ export async function updateTable({
     throw new Error(error.message);
   }
 
-  return data as TableRecord;
+  if (!data) {
+    throw new Error("Table not found. It may have already been deleted.");
+  }
+
+  return data;
 }
 
 export async function deleteTable(id: number): Promise<void> {
+  const supabase = createClient();
+
   const { error } = await supabase.from("tables").delete().eq("id", id);
 
   if (error) {

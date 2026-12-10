@@ -1,8 +1,8 @@
 import { Armchair, Pencil, Trash2 } from "lucide-react";
 
-import type { TableRecord } from "../apiTables";
+import { SoftBadge } from "@/components/ui/SoftBadge";
 
-import { SoftBadge } from "../../../components/ui/SoftBadge";
+import type { TableRecord } from "../apiTables";
 
 type TableCardProps = {
   table: TableRecord;
@@ -72,7 +72,8 @@ export function TableCard({
           <button
             type="button"
             onClick={() => onEdit(table)}
-            className="inline-flex items-center gap-1 text-[10px] font-bold"
+            disabled={isUpdating}
+            className="inline-flex items-center gap-1 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40"
             style={{ color: "var(--accent)" }}
             aria-label={`Edit ${tableLabel}`}
           >
@@ -83,7 +84,7 @@ export function TableCard({
           <button
             type="button"
             onClick={() => onDelete(table)}
-            disabled={isDeleting}
+            disabled={isDeleting || isUpdating}
             className="inline-flex items-center gap-1 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40"
             style={{ color: "var(--accent)" }}
             aria-label={`Delete ${tableLabel}`}

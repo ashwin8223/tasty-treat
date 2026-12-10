@@ -1,7 +1,7 @@
 import { LoaderCircle } from "lucide-react";
 
-import { Panel } from "../../../components/ui/Panel";
-import { SearchInput } from "../../../components/ui/SearchInput";
+import { Panel } from "@/components/ui/Panel";
+import { SearchInput } from "@/components/ui/SearchInput";
 
 import type { TableRecord } from "../apiTables";
 import { TableCard } from "./TableCard";

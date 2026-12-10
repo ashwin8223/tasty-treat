@@ -1,4 +1,10 @@
-import { Armchair, Users, type LucideIcon } from "lucide-react";
+import {
+  Armchair,
+  CheckCircle2,
+  CircleX,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 type TableSummaryProps = {
   totalTables: number;
@@ -7,17 +13,19 @@ type TableSummaryProps = {
   totalSeats: number;
 };
 
+type TableSummaryItem = {
+  label: string;
+  value: number;
+  icon: LucideIcon;
+};
+
 export function TableSummary({
   totalTables,
   availableCount,
   unavailableCount,
   totalSeats,
 }: TableSummaryProps) {
-  const summaries: {
-    label: string;
-    value: number;
-    icon: LucideIcon;
-  }[] = [
+  const summaries: TableSummaryItem[] = [
     {
       label: "Total tables",
       value: totalTables,
@@ -26,12 +34,12 @@ export function TableSummary({
     {
       label: "Available",
       value: availableCount,
-      icon: Armchair,
+      icon: CheckCircle2,
     },
     {
       label: "Unavailable",
       value: unavailableCount,
-      icon: Armchair,
+      icon: CircleX,
     },
     {
       label: "Total seats",
@@ -66,7 +74,9 @@ export function TableSummary({
             />
           </div>
 
-          <p className="mb-0 mt-3 text-2xl font-extrabold">{value}</p>
+          <p className="mb-0 mt-3 text-2xl font-extrabold tabular-nums">
+            {value}
+          </p>
         </div>
       ))}
     </div>

@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
 
+import { PageHeading } from "@/components/ui/PageHeading";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+
 import type { TableRecord } from "./apiTables";
 import type { TableFormValues } from "./types";
-
-import { PageHeading } from "../../components/ui/PageHeading";
-import { PrimaryButton } from "../../components/ui/PrimaryButton";
 
 import { useTables } from "./useTables";
 import { useCreateTable } from "./useCreateTable";
@@ -25,7 +25,7 @@ const EMPTY_TABLES: TableRecord[] = [];
 const EMPTY_FORM: TableFormValues = {
   tableNumber: "",
   capacity: "",
-  location: "",
+  location: "Regular Dining",
   isAvailable: true,
 };
 
@@ -53,6 +53,8 @@ export function TablesPage() {
 
   const {
     register,
+    control,
+    setValue,
     handleSubmit,
     reset,
     formState: { errors },
@@ -95,18 +97,22 @@ export function TablesPage() {
   const unavailableCount = tables.length - availableCount;
 
   function openCreateDialog() {
+    if (isSaving) return;
+
     setEditingTable(null);
     reset(EMPTY_FORM);
     setIsDialogOpen(true);
   }
 
   function openEditDialog(table: TableRecord) {
+    if (isSaving) return;
+
     setEditingTable(table);
 
     reset({
       tableNumber: table.tableNumber?.toString() ?? "",
       capacity: table.capacity?.toString() ?? "",
-      location: table.location ?? "",
+      location: table.location ?? "Regular Dining",
       isAvailable: table.isAvailable === true,
     });
 
@@ -125,7 +131,7 @@ export function TablesPage() {
     const payload = {
       tableNumber: Number(values.tableNumber),
       capacity: Number(values.capacity),
-      location: values.location.trim() || null,
+      location: values.location.trim() || "Regular Dining",
       isAvailable: values.isAvailable,
     };
 
@@ -231,6 +237,8 @@ export function TablesPage() {
           isEditing={!!editingTable}
           isSaving={isSaving}
           register={register}
+          control={control}
+          setValue={setValue}
           errors={errors}
           onSubmit={handleSubmit(onSubmit)}
           onClose={closeDialog}

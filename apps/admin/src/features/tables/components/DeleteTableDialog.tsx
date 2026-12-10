@@ -1,6 +1,11 @@
 "use client";
 
+import { useCallback } from "react";
 import { AlertTriangle, LoaderCircle, Trash2 } from "lucide-react";
+
+import { useBackdropClose } from "@/hooks/useBackdropClose";
+import { useEscapeKey } from "@/hooks/useEscapeKey";
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
 type DeleteTableDialogProps = {
   tableLabel: string;
@@ -15,15 +20,22 @@ export function DeleteTableDialog({
   onClose,
   onConfirm,
 }: DeleteTableDialogProps) {
+  const handleClose = useCallback(() => {
+    if (!isDeleting) {
+      onClose();
+    }
+  }, [isDeleting, onClose]);
+
+  const handleBackdropMouseDown = useBackdropClose(handleClose, !isDeleting);
+
+  useEscapeKey(handleClose, !isDeleting);
+  useLockBodyScroll();
+
   return (
     <div
       className="fixed inset-0 z-60 flex items-center justify-center p-4"
       style={{ background: "rgba(0, 0, 0, 0.45)" }}
-      onMouseDown={(event) => {
-        if (!isDeleting && event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
+      onMouseDown={handleBackdropMouseDown}
     >
       <section
         role="alertdialog"
@@ -74,7 +86,7 @@ export function DeleteTableDialog({
         >
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={isDeleting}
             className="h-10 rounded-lg border px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             style={{
