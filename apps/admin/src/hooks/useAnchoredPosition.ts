@@ -19,6 +19,7 @@ export function useAnchoredPosition<T extends HTMLElement>(
   isOpen: boolean,
   triggerRef: RefObject<T | null>,
   itemCount: number,
+  minWidth = 160,
 ) {
   const [position, setPosition] = useState<Position>(DEFAULT_POSITION);
 
@@ -36,11 +37,9 @@ export function useAnchoredPosition<T extends HTMLElement>(
 
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
+      const availableWidth = Math.max(0, viewportWidth - margin * 2);
 
-      const width = Math.max(
-        0,
-        Math.min(rect.width, viewportWidth - margin * 2),
-      );
+      const width = Math.min(Math.max(rect.width, minWidth), availableWidth);
 
       const left = Math.max(
         margin,
@@ -77,7 +76,7 @@ export function useAnchoredPosition<T extends HTMLElement>(
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [isOpen, triggerRef, itemCount]);
+  }, [isOpen, triggerRef, itemCount, minWidth]);
 
   return position;
 }

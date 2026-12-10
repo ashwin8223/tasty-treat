@@ -1,28 +1,64 @@
 "use client";
 
 import { Mail, MailOpen } from "lucide-react";
-import { DataTable } from "../../../components/ui/DataTable";
-import { EmptyRow } from "../../../components/ui/EmptyRow";
-import { SoftBadge } from "../../../components/ui/SoftBadge";
-import { TableCell } from "../../../components/ui/TableCell";
+
+import { DataTable } from "@/components/ui/DataTable";
+import { EmptyRow } from "@/components/ui/EmptyRow";
+import { SoftBadge } from "@/components/ui/SoftBadge";
+import { TableCell } from "@/components/ui/TableCell";
+
 import type { ContactMessage } from "../types";
 
-interface Props {
+export type ContactMessageSortKey =
+  | "sender"
+  | "subject"
+  | "received"
+  | "status";
+
+type ContactMessagesTableProps = {
   messages: ContactMessage[];
   selectedId: number | null;
+  sortKey: ContactMessageSortKey;
+  sortDirection: "asc" | "desc";
+  onSort: (key: ContactMessageSortKey) => void;
   onSelect: (message: ContactMessage) => void;
-}
+};
+
+const headings = [
+  { label: "Sender", sortKey: "sender" },
+  { label: "Subject", sortKey: "subject" },
+  { label: "Received", sortKey: "received" },
+  { label: "Status", sortKey: "status" },
+];
 
 export function ContactMessagesTable({
   messages,
   selectedId,
+  sortKey,
+  sortDirection,
+  onSort,
   onSelect,
-}: Props) {
+}: ContactMessagesTableProps) {
   return (
-    <DataTable headings={["Sender", "Subject", "Received", "Status"]}>
+    <DataTable
+      headings={headings}
+      sortKey={sortKey}
+      sortDirection={sortDirection}
+      onSort={(key) => {
+        if (
+          key === "sender" ||
+          key === "subject" ||
+          key === "received" ||
+          key === "status"
+        ) {
+          onSort(key);
+        }
+      }}
+    >
       {messages.length > 0 ? (
         messages.map((message) => {
           const isSelected = message.id === selectedId;
+          const isUnread = message.status === "unread";
 
           return (
             <tr
@@ -40,11 +76,12 @@ export function ContactMessagesTable({
               }}
               tabIndex={0}
               role="button"
+              aria-pressed={isSelected}
               aria-label={`Open message from ${message.name}: ${message.subject}`}
             >
               <TableCell>
                 <div className="flex items-start gap-2">
-                  {message.status === "unread" ? (
+                  {isUnread ? (
                     <Mail
                       size={15}
                       className="mt-0.5 shrink-0"
@@ -60,7 +97,7 @@ export function ContactMessagesTable({
 
                   <div className="min-w-0">
                     <div
-                      className={`truncate ${message.status === "unread" ? "font-bold" : "font-semibold"}`}
+                      className={`truncate ${isUnread ? "font-bold" : "font-semibold"}`}
                     >
                       {message.name}
                     </div>
@@ -76,7 +113,7 @@ export function ContactMessagesTable({
 
               <TableCell>
                 <div
-                  className={`max-w-45 truncate ${message.status === "unread" ? "font-bold" : ""}`}
+                  className={`max-w-45 truncate ${isUnread ? "font-bold" : ""}`}
                 >
                   {message.subject}
                 </div>
@@ -99,10 +136,8 @@ export function ContactMessagesTable({
               </TableCell>
 
               <TableCell>
-                <SoftBadge
-                  tone={message.status === "unread" ? "orange" : "green"}
-                >
-                  {message.status === "unread" ? "Unread" : "Read"}
+                <SoftBadge tone={isUnread ? "orange" : "green"}>
+                  {isUnread ? "Unread" : "Read"}
                 </SoftBadge>
               </TableCell>
             </tr>

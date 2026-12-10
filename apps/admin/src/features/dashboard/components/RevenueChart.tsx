@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { Select, type SelectOption } from "@/components/ui/Select";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 import { useDashboardRevenue } from "../useDashboard";
@@ -24,6 +25,13 @@ const periodOptions = [
   label: string;
   value: RevenuePeriod;
 }[];
+
+const periodSelectOptions: SelectOption<string>[] = periodOptions.map(
+  ({ label, value }) => ({
+    label,
+    value: String(value),
+  }),
+);
 
 function isRevenuePeriod(value: number): value is RevenuePeriod {
   return periodOptions.some((option) => option.value === value);
@@ -64,23 +72,13 @@ export function RevenueChart() {
           </p>
         </div>
 
-        <select
-          className="rounded-md border px-2 py-1.5 text-[11px] outline-none"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-secondary)",
-          }}
-          value={period}
-          onChange={(event) => handlePeriodChange(event.target.value)}
-          aria-label="Revenue period"
-        >
-          {periodOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={String(period)}
+          options={periodSelectOptions}
+          onChange={handlePeriodChange}
+          ariaLabel="Revenue period"
+          className="w-36"
+        />
       </div>
 
       <div

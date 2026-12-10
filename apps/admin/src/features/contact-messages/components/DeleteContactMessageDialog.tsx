@@ -1,26 +1,32 @@
 "use client";
 
 import { AlertTriangle, Loader2, X } from "lucide-react";
+
 import type { ContactMessage } from "../types";
 
-interface Props {
+type DeleteContactMessageDialogProps = {
   message: ContactMessage | null;
   isPending: boolean;
   onClose: () => void;
   onConfirm: () => void;
-}
+};
 
 export function DeleteContactMessageDialog({
   message,
   isPending,
   onClose,
   onConfirm,
-}: Props) {
+}: DeleteContactMessageDialogProps) {
   if (!message) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-      <div
+      <section
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-contact-message-title"
+        aria-describedby="delete-contact-message-description"
+        aria-busy={isPending}
         className="w-full max-w-sm rounded-xl border p-5 shadow-xl"
         style={{
           background: "var(--surface)",
@@ -39,7 +45,7 @@ export function DeleteContactMessageDialog({
           </span>
 
           <button
-            className="rounded-md p-1"
+            className="rounded-md p-1 disabled:opacity-50"
             style={{ color: "var(--text-muted)" }}
             onClick={onClose}
             disabled={isPending}
@@ -50,11 +56,15 @@ export function DeleteContactMessageDialog({
           </button>
         </div>
 
-        <h3 className="mb-0 mt-4 text-base font-bold">
+        <h3
+          id="delete-contact-message-title"
+          className="mb-0 mt-4 text-base font-bold"
+        >
           Delete contact message?
         </h3>
 
         <p
+          id="delete-contact-message-description"
           className="mb-0 mt-2 text-xs leading-5"
           style={{ color: "var(--text-secondary)" }}
         >
@@ -77,17 +87,17 @@ export function DeleteContactMessageDialog({
           </button>
 
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-xs font-bold text-white disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
             style={{ background: "var(--red)" }}
             onClick={onConfirm}
             disabled={isPending}
             type="button"
           >
             {isPending && <Loader2 size={14} className="animate-spin" />}
-            Delete message
+            {isPending ? "Deleting..." : "Delete message"}
           </button>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

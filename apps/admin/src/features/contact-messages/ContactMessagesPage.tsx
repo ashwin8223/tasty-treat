@@ -1,29 +1,39 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Inbox, Mail, MailOpen, MessageSquare } from "lucide-react";
-import { PageHeading } from "../../components/ui/PageHeading";
-import { SearchInput } from "../../components/ui/SearchInput";
-import { ContactMessageDetails } from "./components/ContactMessageDetails";
-import { ContactMessagesTable } from "./components/ContactMessagesTable";
+
+import { PageHeading } from "@/components/ui/PageHeading";
+
+import { ContactMessagesInbox } from "./components/ContactMessagesInbox";
+import type { ContactMessageStatusFilter } from "./components/ContactMessagesInbox";
+import { ContactMessagesPageState } from "./components/ContactMessagesPageState";
+import { ContactMessagesSummary } from "./components/ContactMessagesSummary";
+import type { ContactMessageSortKey } from "./components/ContactMessagesTable";
 import { DeleteContactMessageDialog } from "./components/DeleteContactMessageDialog";
 import { useContactMessages } from "./useContactMessages";
 import { useDeleteContactMessage } from "./useDeleteContactMessage";
 import { useUpdateContactMessageStatus } from "./useUpdateContactMessageStatus";
+
 import type { ContactMessage } from "./types";
 
-const statusOptions = ["All", "Unread", "Read"] as const;
-type StatusFilter = (typeof statusOptions)[number];
+type SortDirection = "asc" | "desc";
 
 const EMPTY_MESSAGES: ContactMessage[] = [];
+const DEFAULT_PAGE_SIZE = 10;
 
 export function ContactMessagesPage() {
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
+  const [statusFilter, setStatusFilter] =
+    useState<ContactMessageStatusFilter>("all");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [messageToDelete, setMessageToDelete] = useState<ContactMessage | null>(
     null,
   );
+
+  const [sortKey, setSortKey] = useState<ContactMessageSortKey>("received");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
   const messagesQuery = useContactMessages();
   const statusMutation = useUpdateContactMessageStatus();
@@ -53,11 +63,78 @@ export function ContactMessagesPage() {
           .includes(query);
 
       const matchesStatus =
-        statusFilter === "All" || message.status === statusFilter.toLowerCase();
+        statusFilter === "all" || message.status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
   }, [messages, search, statusFilter]);
+
+  const sortedMessages = useMemo(() => {
+    return [...filteredMessages].sort((first, second) => {
+      let comparison = 0;
+
+      switch (sortKey) {
+        case "sender":
+          comparison = first.name.localeCompare(second.name);
+          break;
+
+        case "subject":
+          comparison = first.subject.localeCompare(second.subject);
+          break;
+
+        case "received":
+          comparison =
+            new Date(first.createdAt).getTime() -
+            new Date(second.createdAt).getTime();
+          break;
+
+        case "status":
+          comparison = first.status.localeCompare(second.status);
+          break;
+      }
+
+      if (comparison === 0) {
+        comparison = first.id - second.id;
+      }
+
+      return sortDirection === "asc" ? comparison : -comparison;
+    });
+  }, [filteredMessages, sortKey, sortDirection]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedMessages.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+
+  const paginatedMessages = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+
+    return sortedMessages.slice(startIndex, startIndex + pageSize);
+  }, [sortedMessages, currentPage, pageSize]);
+
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handleStatusFilterChange(value: ContactMessageStatusFilter) {
+    setStatusFilter(value);
+    setPage(1);
+  }
+
+  function handleSort(key: ContactMessageSortKey) {
+    if (sortKey === key) {
+      setSortDirection((direction) => (direction === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDirection("asc");
+    }
+
+    setPage(1);
+  }
+
+  function handlePageSizeChange(size: number) {
+    setPageSize(size);
+    setPage(1);
+  }
 
   function selectMessage(message: ContactMessage) {
     setSelectedId(message.id);
@@ -85,98 +162,22 @@ export function ContactMessagesPage() {
   }
 
   if (messagesQuery.isLoading) {
-    return (
-      <div>
-        <PageHeading
-          title="Contact messages"
-          description="Review and manage messages received from your customers."
-        />
-        <div
-          className="rounded-xl border p-8 text-center text-xs"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-muted)",
-          }}
-        >
-          Loading contact messages...
-        </div>
-      </div>
-    );
+    return <ContactMessagesPageState status="loading" />;
   }
 
   if (messagesQuery.isError) {
     return (
-      <div>
-        <PageHeading
-          title="Contact messages"
-          description="Review and manage messages received from your customers."
-        />
-        <div
-          className="rounded-xl border p-6 text-center"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-          }}
-        >
-          <p className="mb-3 text-sm font-semibold">
-            Unable to load contact messages
-          </p>
-          <p
-            className="mb-4 text-xs"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            {messagesQuery.error.message}
-          </p>
-          <button
-            className="rounded-lg px-4 py-2 text-xs font-bold text-white"
-            style={{ background: "var(--accent)" }}
-            onClick={() => messagesQuery.refetch()}
-            type="button"
-          >
-            Try again
-          </button>
-        </div>
-      </div>
+      <ContactMessagesPageState
+        status="error"
+        errorMessage={messagesQuery.error.message}
+        onRetry={() => void messagesQuery.refetch()}
+      />
     );
   }
 
   if (messagesQuery.data?.access === "restricted") {
-    return (
-      <div>
-        <PageHeading
-          title="Contact messages"
-          description="Review and manage messages received from your customers."
-        />
-        <div
-          className="rounded-xl border p-8 text-center"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-          }}
-        >
-          <Inbox
-            size={28}
-            className="mx-auto"
-            style={{ color: "var(--text-muted)" }}
-          />
-          <p className="mb-0 mt-3 text-sm font-semibold">Access restricted</p>
-          <p
-            className="mb-0 mt-1 text-xs"
-            style={{ color: "var(--text-muted)" }}
-          >
-            Contact messages are available to administrators only.
-          </p>
-        </div>
-      </div>
-    );
+    return <ContactMessagesPageState status="restricted" />;
   }
-
-  const summaryCards = [
-    { label: "Total messages", value: messages.length, icon: MessageSquare },
-    { label: "Unread messages", value: unreadCount, icon: Mail },
-    { label: "Read messages", value: readCount, icon: MailOpen },
-  ];
 
   return (
     <div>
@@ -185,104 +186,34 @@ export function ContactMessagesPage() {
         description="Review customer enquiries and reply directly through email."
       />
 
-      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {summaryCards.map(({ label, value, icon: Icon }) => (
-          <div
-            key={label}
-            className="rounded-xl border p-4 shadow-(--shadow)"
-            style={{
-              background: "var(--surface)",
-              borderColor: "var(--border)",
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span
-                className="text-[11px] font-semibold"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                {label}
-              </span>
-              <Icon size={18} style={{ color: "var(--accent)" }} />
-            </div>
-            <p className="mb-0 mt-3 text-2xl font-extrabold">{value}</p>
-          </div>
-        ))}
-      </div>
+      <ContactMessagesSummary
+        totalCount={messages.length}
+        unreadCount={unreadCount}
+        readCount={readCount}
+      />
 
-      <section
-        className="overflow-hidden rounded-xl border shadow-(--shadow)"
-        style={{
-          background: "var(--surface)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div
-          className="flex flex-col justify-between gap-3 border-b p-4 sm:flex-row sm:items-center sm:p-5"
-          style={{ borderColor: "var(--border)" }}
-        >
-          <div>
-            <h3 className="m-0 text-sm font-bold">Inbox</h3>
-            <p
-              className="mb-0 mt-1 text-[10px]"
-              style={{ color: "var(--text-muted)" }}
-            >
-              {filteredMessages.length} of {messages.length} messages
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Search sender, email or subject..."
-            />
-
-            <select
-              aria-label="Filter contact messages"
-              className="h-10 rounded-lg border px-3 text-xs outline-none"
-              style={{
-                background: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--text-primary)",
-              }}
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value as StatusFilter)
-              }
-            >
-              {statusOptions.map((status) => (
-                <option key={status} value={status}>
-                  {status === "All" ? "All messages" : status}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid min-w-0 grid-cols-1 xl:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)]">
-          <div
-            className="min-w-0 overflow-x-auto xl:border-r"
-            style={{ borderColor: "var(--border)" }}
-          >
-            <ContactMessagesTable
-              messages={filteredMessages}
-              selectedId={selectedId}
-              onSelect={selectMessage}
-            />
-          </div>
-
-          <div className="min-w-0 p-3 sm:p-4">
-            <ContactMessageDetails
-              message={selectedMessage}
-              onMarkUnread={(id) =>
-                statusMutation.mutate({ id, status: "unread" })
-              }
-              onDelete={setMessageToDelete}
-              isUpdating={statusMutation.isPending}
-            />
-          </div>
-        </div>
-      </section>
+      <ContactMessagesInbox
+        messages={paginatedMessages}
+        totalCount={sortedMessages.length}
+        search={search}
+        onSearchChange={handleSearchChange}
+        statusFilter={statusFilter}
+        onStatusFilterChange={handleStatusFilterChange}
+        selectedMessage={selectedMessage}
+        onSelectMessage={selectMessage}
+        onMarkUnread={(id) => statusMutation.mutate({ id, status: "unread" })}
+        onDelete={setMessageToDelete}
+        isUpdating={statusMutation.isPending}
+        isDeleting={deleteMutation.isPending}
+        sortKey={sortKey}
+        sortDirection={sortDirection}
+        onSort={handleSort}
+        page={currentPage}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onPageSizeChange={handlePageSizeChange}
+      />
 
       <p className="mt-3 text-[10px]" style={{ color: "var(--text-muted)" }}>
         Messages are submitted through the public contact form. Replies are

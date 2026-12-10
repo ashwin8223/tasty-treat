@@ -1,9 +1,12 @@
 "use client";
 
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
+import { Controller } from "react-hook-form";
+
+import { Select, type SelectOption } from "@/components/ui/Select";
 
 import type { MenuCategoryOption, MenuItem } from "../apiMenu";
-import type { MenuFormValues } from "../menuFormTypes";
+import type { DietaryType, MenuFormValues } from "../menuFormTypes";
 import { MenuFormField } from "./MenuFormField";
 import { MenuImageField } from "./MenuImageField";
 
@@ -12,6 +15,7 @@ type MenuItemFormFieldsProps = {
   item: MenuItem | null;
   selectedImage: File | null;
   disabled: boolean;
+  control: Control<MenuFormValues>;
   errors: FieldErrors<MenuFormValues>;
   register: UseFormRegister<MenuFormValues>;
   onImageChange: (file: File | null) => void;
@@ -38,15 +42,30 @@ const booleanFields = [
   { name: "isFeatured", label: "Featured item" },
 ] as const;
 
+const dietaryTypeOptions: SelectOption<DietaryType>[] = [
+  { value: "", label: "Select dietary type" },
+  { value: "Veg", label: "Veg" },
+  { value: "Non-Veg", label: "Non-Veg" },
+];
+
 export function MenuItemFormFields({
   categories,
   item,
   selectedImage,
   disabled,
+  control,
   errors,
   register,
   onImageChange,
 }: MenuItemFormFieldsProps) {
+  const categoryOptions: SelectOption<string>[] = [
+    { value: "", label: "No category assigned" },
+    ...categories.map(({ id, name }) => ({
+      value: id.toString(),
+      label: name || "Unnamed category",
+    })),
+  ];
+
   return (
     <>
       <MenuFormField
@@ -81,20 +100,20 @@ export function MenuItemFormFields({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <MenuFormField id="menu-category" label="Category">
-          <select
-            id="menu-category"
-            disabled={disabled}
-            {...register("categoryId")}
-            className={inputClass}
-            style={inputStyle}
-          >
-            <option value="">No category assigned</option>
-            {categories.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name || "Unnamed category"}
-              </option>
-            ))}
-          </select>
+          <Controller
+            name="categoryId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                value={field.value}
+                options={categoryOptions}
+                onChange={field.onChange}
+                ariaLabel="Category"
+                className="w-full"
+                disabled={disabled}
+              />
+            )}
+          />
         </MenuFormField>
 
         <MenuFormField
@@ -141,19 +160,23 @@ export function MenuItemFormFields({
           label="Dietary type"
           error={errors.dietaryType?.message}
         >
-          <select
-            id="menu-dietary-type"
-            disabled={disabled}
-            {...register("dietaryType", {
+          <Controller
+            name="dietaryType"
+            control={control}
+            rules={{
               required: "Select a dietary type.",
-            })}
-            className={inputClass}
-            style={fieldStyle(!!errors.dietaryType)}
-          >
-            <option value="">Select dietary type</option>
-            <option value="Veg">Veg</option>
-            <option value="Non-Veg">Non-Veg</option>
-          </select>
+            }}
+            render={({ field }) => (
+              <Select
+                value={field.value}
+                options={dietaryTypeOptions}
+                onChange={field.onChange}
+                ariaLabel="Dietary type"
+                className="w-full"
+                disabled={disabled}
+              />
+            )}
+          />
         </MenuFormField>
 
         <MenuFormField id="menu-image" label="Menu image">

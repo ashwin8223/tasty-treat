@@ -1,5 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Select } from "@/components/ui/Select";
+
+import type { SelectOption } from "@/components/ui/Select";
+
 import { pageSizeOptions } from "../orderUtils";
 
 type OrdersPaginationProps = {
@@ -10,6 +14,13 @@ type OrdersPaginationProps = {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 };
+
+const PAGE_SIZE_SELECT_OPTIONS: SelectOption[] = pageSizeOptions.map(
+  (size) => ({
+    value: String(size),
+    label: String(size),
+  }),
+);
 
 export function OrdersPagination({
   page,
@@ -22,41 +33,42 @@ export function OrdersPagination({
   const startItem = totalOrders === 0 ? 0 : (page - 1) * pageSize + 1;
   const endItem = Math.min(page * pageSize, totalOrders);
 
+  function handlePageSizeChange(value: string) {
+    const size = Number(value);
+
+    if (pageSizeOptions.some((option) => option === size)) {
+      onPageSizeChange(size);
+    }
+  }
+
   return (
     <div
-      className="flex flex-col gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+      className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
       style={{ borderColor: "var(--border)" }}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+        <span className="text-xs" style={{ color: "var(--text-muted)" }}>
           Rows per page
         </span>
 
-        <select
-          className="h-8 rounded-lg border px-2 text-[10px] outline-none"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-primary)",
-          }}
-          value={pageSize}
-          onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          aria-label="Orders per page"
-        >
-          {pageSizeOptions.map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={String(pageSize)}
+          onChange={handlePageSizeChange}
+          options={PAGE_SIZE_SELECT_OPTIONS}
+          ariaLabel="Orders per page"
+          className="w-16"
+        />
 
-        <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+        <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
           Showing {startItem}–{endItem} of {totalOrders}
         </span>
       </div>
 
       <div className="flex items-center justify-between gap-3 sm:justify-end">
-        <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+        <span
+          className="text-xs tabular-nums"
+          style={{ color: "var(--text-secondary)" }}
+        >
           Page {page} of {totalPages}
         </span>
 

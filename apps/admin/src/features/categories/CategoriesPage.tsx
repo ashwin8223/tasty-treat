@@ -1,34 +1,27 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { LoaderCircle, Plus } from "lucide-react";
 
 import { PageHeading } from "@/components/ui/PageHeading";
 import { Panel } from "@/components/ui/Panel";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SearchInput } from "@/components/ui/SearchInput";
-
 import { canManageAdminData } from "@/lib/auth/roles";
-import type { Category, CategoryInput } from "./apiCategories";
+import { useCurrentUserRole } from "@/features/auth/useCurrentUserRole";
+
+import type { Category } from "./apiCategories";
+
 import { CategoryCard } from "./components/CategoryCard";
 import { CategoryFormDialog } from "./components/CategoryFormDialog";
+import { CategoriesPagination } from "./components/CategoriesPagination";
 import { DeleteCategoryDialog } from "./components/DeleteCategoryDialog";
-import { useCurrentUserRole } from "@/features/auth/useCurrentUserRole";
 import { useCategories } from "./useCategories";
-import { useCreateCategory } from "./useCreateCategory";
-import { useUpdateCategory } from "./useUpdateCategory";
-import { useDeleteCategory } from "./useDeleteCategory";
+import { useCategoriesManagement } from "./useCategoriesManagement";
+import { useCategoriesTable } from "./useCategoriesTable";
 
 const EMPTY_CATEGORIES: Category[] = [];
 
 export function CategoriesPage() {
-  const [search, setSearch] = useState("");
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(
-    null,
-  );
-
   const { data, isLoading, isError, error } = useCategories();
   const { data: role } = useCurrentUserRole();
 
@@ -38,89 +31,32 @@ export function CategoriesPage() {
   const canManage =
     role !== null && role !== undefined ? canManageAdminData(role) : false;
 
-  const { create, isPending: isCreating } = useCreateCategory();
-  const { update, isPending: isUpdating } = useUpdateCategory();
-  const { remove, isPending: isDeleting } = useDeleteCategory();
+  const {
+    search,
+    pageSize,
+    currentPage,
+    totalPages,
+    filteredCategories,
+    paginatedCategories,
+    handleSearchChange,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useCategoriesTable({ categories });
 
-  const isSaving = isCreating || isUpdating;
-
-  const filteredCategories = useMemo(() => {
-    const searchValue = search.trim().toLowerCase();
-
-    if (!searchValue) return categories;
-
-    return categories.filter((category) =>
-      `${category.name ?? ""} ${category.cuisineName ?? ""}`
-        .toLowerCase()
-        .includes(searchValue),
-    );
-  }, [categories, search]);
-
-  function openCreateDialog() {
-    setEditingCategory(null);
-    setIsFormOpen(true);
-  }
-
-  function openEditDialog(category: Category) {
-    setEditingCategory(category);
-    setIsFormOpen(true);
-  }
-
-  function closeFormDialog() {
-    if (isSaving) return;
-
-    setIsFormOpen(false);
-    setEditingCategory(null);
-  }
-
-  function handleFormSubmit(payload: CategoryInput) {
-    if (!canManage || isSaving) return;
-
-    if (editingCategory) {
-      update(
-        {
-          id: editingCategory.id,
-          ...payload,
-        },
-        {
-          onSuccess: () => {
-            setIsFormOpen(false);
-            setEditingCategory(null);
-          },
-        },
-      );
-
-      return;
-    }
-
-    create(payload, {
-      onSuccess: () => {
-        setIsFormOpen(false);
-      },
-    });
-  }
-
-  function openDeleteDialog(category: Category) {
-    if (!canManage || category.itemCount > 0 || isDeleting) return;
-
-    setCategoryToDelete(category);
-  }
-
-  function closeDeleteDialog() {
-    if (isDeleting) return;
-
-    setCategoryToDelete(null);
-  }
-
-  function confirmDelete() {
-    if (!canManage || !categoryToDelete || isDeleting) return;
-
-    remove(categoryToDelete.id, {
-      onSuccess: () => {
-        setCategoryToDelete(null);
-      },
-    });
-  }
+  const {
+    isFormOpen,
+    editingCategory,
+    categoryToDelete,
+    isSaving,
+    isDeleting,
+    openCreateDialog,
+    openEditDialog,
+    closeFormDialog,
+    handleFormSubmit,
+    openDeleteDialog,
+    closeDeleteDialog,
+    confirmDelete,
+  } = useCategoriesManagement({ canManage });
 
   return (
     <div>
@@ -143,7 +79,7 @@ export function CategoriesPage() {
         toolbar={
           <SearchInput
             value={search}
-            onChange={setSearch}
+            onChange={handleSearchChange}
             placeholder="Search categories..."
           />
         }
@@ -168,7 +104,7 @@ export function CategoriesPage() {
         ) : (
           <>
             <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredCategories.map((category) => (
+              {paginatedCategories.map((category) => (
                 <CategoryCard
                   key={category.id}
                   category={category}
@@ -190,6 +126,15 @@ export function CategoriesPage() {
                   : "No categories found. Add your first category to get started."}
               </p>
             )}
+
+            <CategoriesPagination
+              page={currentPage}
+              pageSize={pageSize}
+              totalItems={filteredCategories.length}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              onPageSizeChange={handlePageSizeChange}
+            />
           </>
         )}
       </Panel>

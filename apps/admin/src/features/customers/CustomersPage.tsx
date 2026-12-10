@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { RefreshCw } from "lucide-react";
 
 import { DataTable } from "@/components/ui/DataTable";
@@ -10,40 +10,22 @@ import { Panel } from "@/components/ui/Panel";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { TableCell } from "@/components/ui/TableCell";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
-import { CustomersSummary } from "./components/CustomersSummary";
-import { CustomersPagination } from "./components/CustomersPagination";
-import { CustomerDetailsPanel } from "./components/CustomerDetailsPanel";
-import { useCustomers } from "./useCustomers";
-import type { Customer } from "./types";
 
-const PAGE_SIZE = 10;
+import { CustomerDetailsPanel } from "./components/CustomerDetailsPanel";
+import { CustomersPagination } from "./components/CustomersPagination";
+import { CustomersSummary } from "./components/CustomersSummary";
+import { useCustomers } from "./useCustomers";
+
+import type { Customer } from "./types";
+import { useCustomersTable } from "./useCustomersTable";
+
 const EMPTY_CUSTOMERS: Customer[] = [];
 
-const CUSTOMER_SORT_KEYS = [
-  "fullName",
-  "id",
-  "orderCount",
-  "totalSpent",
-  "reservationCount",
-  "createdAt",
-] as const;
-
-type CustomerSortKey = (typeof CUSTOMER_SORT_KEYS)[number];
-
-type SortConfig = {
-  key: CustomerSortKey;
-  direction: "asc" | "desc";
-};
-
-function isCustomerSortKey(key: string): key is CustomerSortKey {
-  return CUSTOMER_SORT_KEYS.some((sortKey) => sortKey === key);
-}
-
-function formatCustomerId(id: number) {
+function formatCustomerId(id: number): string {
   return `CUS-${String(id).padStart(4, "0")}`;
 }
 
-function formatDate(value: string) {
+function formatDate(value: string): string {
   if (!value) return "—";
 
   const date = new Date(value);
@@ -58,9 +40,6 @@ function formatDate(value: string) {
 }
 
 export function CustomersPage() {
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(
     null,
   );
@@ -71,87 +50,28 @@ export function CustomersPage() {
   const customers = data?.customers ?? EMPTY_CUSTOMERS;
   const isRestricted = data?.access === "restricted";
 
+  const {
+    search,
+    sortConfig,
+    currentPage,
+    totalPages,
+    pageSize,
+    filteredCustomers,
+    sortedCustomers,
+    paginatedCustomers,
+    handleSearchChange,
+    handleSort,
+    handlePageChange,
+    handlePageSizeChange,
+  } = useCustomersTable({ customers });
+
   const selectedCustomer = customers.find(
     (customer) => customer.id === selectedCustomerId,
   );
 
-  const filteredCustomers = useMemo(() => {
-    const searchTerm = search.trim().toLowerCase();
-
-    if (!searchTerm) return customers;
-
-    return customers.filter((customer) =>
-      [
-        customer.fullName,
-        customer.email ?? "",
-        customer.phone ?? "",
-        customer.city ?? "",
-        formatCustomerId(customer.id),
-        String(customer.id),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchTerm),
-    );
-  }, [customers, search]);
-
-  const sortedCustomers = useMemo(() => {
-    if (!sortConfig) return filteredCustomers;
-
-    return [...filteredCustomers].sort((a, b) => {
-      let comparison = 0;
-
-      switch (sortConfig.key) {
-        case "fullName":
-          comparison = a.fullName.localeCompare(b.fullName);
-          break;
-
-        case "id":
-        case "orderCount":
-        case "totalSpent":
-        case "reservationCount":
-          comparison = a[sortConfig.key] - b[sortConfig.key];
-          break;
-
-        case "createdAt":
-          comparison =
-            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-          break;
-      }
-
-      return sortConfig.direction === "asc" ? comparison : -comparison;
-    });
-  }, [filteredCustomers, sortConfig]);
-
-  const totalPages = Math.max(1, Math.ceil(sortedCustomers.length / PAGE_SIZE));
-
-  const currentPage = Math.min(page, totalPages);
-
-  const paginatedCustomers = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return sortedCustomers.slice(start, start + PAGE_SIZE);
-  }, [sortedCustomers, currentPage]);
-
   const handleCloseCustomer = useCallback(() => {
     setSelectedCustomerId(null);
   }, []);
-
-  function handleSearchChange(value: string) {
-    setSearch(value);
-    setPage(1);
-  }
-
-  function handleSort(key: string) {
-    if (!isCustomerSortKey(key)) return;
-
-    setSortConfig((current) => ({
-      key,
-      direction:
-        current?.key === key && current.direction === "asc" ? "desc" : "asc",
-    }));
-
-    setPage(1);
-  }
 
   return (
     <div>
@@ -263,7 +183,7 @@ export function CustomersPage() {
                       colSpan={7}
                       message="Loading customer records..."
                     />
-                  ) : paginatedCustomers.length ? (
+                  ) : paginatedCustomers.length > 0 ? (
                     paginatedCustomers.map((customer) => (
                       <tr key={customer.id}>
                         <TableCell>
@@ -322,8 +242,9 @@ export function CustomersPage() {
                     currentPage={currentPage}
                     totalPages={totalPages}
                     totalItems={sortedCustomers.length}
-                    pageSize={PAGE_SIZE}
-                    onPageChange={setPage}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                   />
                 )}
               </>

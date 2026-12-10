@@ -1,13 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
+
 import { updateContactMessageStatus } from "./apiContactMessages";
 import type { ContactMessageStatus } from "./types";
 import { contactMessagesQueryKey } from "./useContactMessages";
 
-interface UpdateContactMessageStatusInput {
+type UpdateContactMessageStatusInput = {
   id: number;
   status: ContactMessageStatus;
-}
+};
 
 export function useUpdateContactMessageStatus() {
   const queryClient = useQueryClient();

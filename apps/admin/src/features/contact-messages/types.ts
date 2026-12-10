@@ -1,6 +1,6 @@
 export type ContactMessageStatus = "read" | "unread";
 
-export interface ContactMessage {
+export type ContactMessage = {
   id: number;
   createdAt: string;
   name: string;
@@ -8,7 +8,7 @@ export interface ContactMessage {
   subject: string;
   message: string;
   status: ContactMessageStatus;
-}
+};
 
 export type ContactMessagesResult =
   | {

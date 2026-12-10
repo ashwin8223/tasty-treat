@@ -34,6 +34,7 @@ export function MenuItemFormDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<MenuFormValues>({
@@ -145,6 +146,7 @@ export function MenuItemFormDialog({
             item={item}
             selectedImage={selectedImage}
             disabled={isSaving}
+            control={control}
             errors={errors}
             register={register}
             onImageChange={setSelectedImage}

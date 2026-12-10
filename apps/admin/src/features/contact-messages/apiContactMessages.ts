@@ -1,58 +1,65 @@
-import { createClient } from "../../data/supabase-client";
+import type { QueryData } from "@supabase/supabase-js";
+
+import { createClient } from "@/data/supabase-client";
+import { getCurrentUserRole } from "@/data/apiAuth";
+
 import type {
   ContactMessage,
   ContactMessageStatus,
   ContactMessagesResult,
 } from "./types";
 
-interface ContactMessageRow {
-  id: number;
-  created_at: string;
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-  status: string;
-}
+const PAGE_SIZE = 1000;
 
-export async function getContactMessages(): Promise<ContactMessagesResult> {
-  const supabase = createClient();
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("Please sign in again.");
-  }
-
-  const { data: roleData, error: roleError } = await supabase
-    .from("userRoles")
-    .select("role")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (roleError) throw new Error(roleError.message);
-
-  if (roleData?.role === "demo_admin") {
-    return { access: "restricted", messages: [] };
-  }
-
-  if (roleData?.role !== "admin") {
-    throw new Error("You do not have permission to access contact messages.");
-  }
-
-  const { data, error } = await supabase
+function getContactMessagesQuery(
+  supabase: ReturnType<typeof createClient>,
+  from: number,
+  to: number,
+) {
+  return supabase
     .from("contactMessages")
     .select("id, created_at, name, email, subject, message, status")
     .order("created_at", { ascending: false })
-    .range(0, 4999);
+    .order("id", { ascending: false })
+    .range(from, to);
+}
 
-  if (error) throw new Error(error.message);
+type ContactMessageRow = QueryData<
+  ReturnType<typeof getContactMessagesQuery>
+>[number];
 
-  const messages: ContactMessage[] = ((data ?? []) as ContactMessageRow[]).map(
-    (row) => ({
+export async function getContactMessages(): Promise<ContactMessagesResult> {
+  const role = await getCurrentUserRole();
+
+  if (!role) {
+    throw new Error("Please sign in again.");
+  }
+
+  if (role === "demo_admin") {
+    return { access: "restricted", messages: [] };
+  }
+
+  if (role !== "admin") {
+    throw new Error("You do not have permission to access contact messages.");
+  }
+
+  const supabase = createClient();
+  const messages: ContactMessage[] = [];
+
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await getContactMessagesQuery(
+      supabase,
+      from,
+      from + PAGE_SIZE - 1,
+    );
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const page: ContactMessageRow[] = data ?? [];
+
+    const mappedMessages: ContactMessage[] = page.map((row) => ({
       id: row.id,
       createdAt: row.created_at,
       name: row.name,
@@ -60,8 +67,14 @@ export async function getContactMessages(): Promise<ContactMessagesResult> {
       subject: row.subject,
       message: row.message,
       status: row.status === "read" ? "read" : "unread",
-    }),
-  );
+    }));
+
+    messages.push(...mappedMessages);
+
+    if (page.length < PAGE_SIZE) {
+      break;
+    }
+  }
 
   return { access: "full", messages };
 }
@@ -82,7 +95,9 @@ export async function updateContactMessageStatus({
     .select("id")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
 }
 
 export async function deleteContactMessage(id: number): Promise<void> {
@@ -95,5 +110,7 @@ export async function deleteContactMessage(id: number): Promise<void> {
     .select("id")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(error.message);
+  }
 }

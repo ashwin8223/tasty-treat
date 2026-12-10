@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -15,19 +16,19 @@ import { useAnchoredPosition } from "@/hooks/useAnchoredPosition";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 
-export interface SelectOption<T extends string = string> {
+export type SelectOption<T extends string = string> = {
   value: T;
   label: string;
-}
+};
 
-interface SelectProps<T extends string> {
+type SelectProps<T extends string> = {
   value: T;
   options: readonly SelectOption<T>[];
   onChange: (value: T) => void;
   ariaLabel: string;
   className?: string;
   disabled?: boolean;
-}
+};
 
 export function Select<T extends string>({
   value,
@@ -45,6 +46,7 @@ export function Select<T extends string>({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const selectedOption = options.find((option) => option.value === value);
+
   const position = useAnchoredPosition(isOpen, triggerRef, options.length);
 
   const refs = useMemo(() => [triggerRef, popupRef], []);
@@ -62,11 +64,13 @@ export function Select<T extends string>({
   useEscapeKey(closeSelect, isOpen);
 
   useEffect(() => {
-    if (isOpen) popupRef.current?.focus();
+    if (isOpen) {
+      popupRef.current?.focus();
+    }
   }, [isOpen, position]);
 
   function openSelect() {
-    if (disabled) return;
+    if (disabled || options.length === 0) return;
 
     const selectedIndex = options.findIndex((option) => option.value === value);
 
@@ -79,7 +83,7 @@ export function Select<T extends string>({
     closeSelect();
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -101,21 +105,24 @@ export function Select<T extends string>({
       );
     }
 
-    if (event.key === "Home") {
+    if (event.key === "Home" && options.length > 0) {
       event.preventDefault();
       setActiveIndex(0);
     }
 
-    if (event.key === "End") {
+    if (event.key === "End" && options.length > 0) {
       event.preventDefault();
       setActiveIndex(options.length - 1);
     }
 
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+
       const option = options[activeIndex];
 
-      if (option) selectOption(option);
+      if (option) {
+        selectOption(option);
+      }
     }
 
     if (event.key === "Tab") {
@@ -134,20 +141,22 @@ export function Select<T extends string>({
         aria-controls={`${id}-listbox`}
         disabled={disabled}
         onClick={() => (isOpen ? closeSelect() : openSelect())}
-        className={`flex h-10 min-w-0 items-center justify-between gap-2 rounded-lg border px-3 text-left text-xs outline-none transition-colors focus:border-(--accent) disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+        className={`flex h-10 min-w-0 shrink-0 items-center justify-between gap-2 rounded-lg border px-2 text-left text-xs outline-none transition-colors focus:border-(--accent) disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
         style={{
           background: "var(--surface)",
           borderColor: "var(--border)",
           color: "var(--text-primary)",
         }}
       >
-        <span className="min-w-0 truncate">
+        <span className="min-w-0 flex-1 truncate">
           {selectedOption?.label ?? "Select an option"}
         </span>
 
         <ChevronDown
           size={15}
-          className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`shrink-0 transition-transform ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
 
@@ -192,9 +201,11 @@ export function Select<T extends string>({
                     fontWeight: isSelected ? 700 : 500,
                   }}
                 >
-                  <span className="min-w-0 truncate">{option.label}</span>
+                  <span className="min-w-0 wrap-break-word">
+                    {option.label}
+                  </span>
 
-                  {isSelected && <Check size={14} />}
+                  {isSelected && <Check size={14} className="shrink-0" />}
                 </div>
               );
             })}

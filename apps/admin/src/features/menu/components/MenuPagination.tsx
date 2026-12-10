@@ -1,5 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Select } from "@/components/ui/Select";
+
+import type { SelectOption } from "@/components/ui/Select";
+
 type MenuPaginationProps = {
   page: number;
   pageSize: number;
@@ -9,7 +13,11 @@ type MenuPaginationProps = {
   onPageSizeChange: (size: number) => void;
 };
 
-const pageSizeOptions = [10, 25, 50] as const;
+const PAGE_SIZE_OPTIONS: SelectOption[] = [
+  { value: "10", label: "10" },
+  { value: "25", label: "25" },
+  { value: "50", label: "50" },
+];
 
 export function MenuPagination({
   page,
@@ -22,41 +30,42 @@ export function MenuPagination({
   const startItem = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
   const endItem = Math.min(page * pageSize, totalItems);
 
+  function handlePageSizeChange(value: string) {
+    const size = Number(value);
+
+    if (size === 10 || size === 25 || size === 50) {
+      onPageSizeChange(size);
+    }
+  }
+
   return (
     <div
-      className="flex flex-col gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+      className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
       style={{ borderColor: "var(--border)" }}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+        <span className="text-xs" style={{ color: "var(--text-muted)" }}>
           Rows per page
         </span>
 
-        <select
-          className="h-8 rounded-lg border px-2 text-[10px] outline-none"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-primary)",
-          }}
-          value={pageSize}
-          onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          aria-label="Menu items per page"
-        >
-          {pageSizeOptions.map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={String(pageSize)}
+          onChange={handlePageSizeChange}
+          options={PAGE_SIZE_OPTIONS}
+          ariaLabel="Menu items per page"
+          className="w-16"
+        />
 
-        <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+        <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
           Showing {startItem}–{endItem} of {totalItems}
         </span>
       </div>
 
       <div className="flex items-center justify-between gap-3 sm:justify-end">
-        <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+        <span
+          className="text-xs tabular-nums"
+          style={{ color: "var(--text-secondary)" }}
+        >
           Page {page} of {totalPages}
         </span>
 
