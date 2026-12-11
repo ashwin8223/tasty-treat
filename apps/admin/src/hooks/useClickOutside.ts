@@ -1,18 +1,18 @@
 import { useEffect } from "react";
 
-interface ElementRef {
+type ElementRef = {
   readonly current: HTMLElement | null;
-}
+};
 
 export function useClickOutside(
   refs: readonly ElementRef[],
   onClickOutside: () => void,
   enabled = true,
-) {
+): void {
   useEffect(() => {
     if (!enabled) return;
 
-    function handlePointerDown(event: PointerEvent) {
+    function handlePointerDown(event: PointerEvent): void {
       const target = event.target;
 
       if (!(target instanceof Node)) return;

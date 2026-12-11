@@ -1,264 +1,134 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Lock, XCircle } from "lucide-react";
 
-import { DataTable } from "@/components/ui/DataTable";
-import { EmptyRow } from "@/components/ui/EmptyRow";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeading } from "@/components/ui/PageHeading";
-import { Panel } from "@/components/ui/Panel";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { TableCell } from "@/components/ui/TableCell";
-import { formatCurrency } from "@/lib/utils/formatCurrency";
 
-import { CustomerDetailsPanel } from "./components/CustomerDetailsPanel";
-import { CustomersPagination } from "./components/CustomersPagination";
-import { CustomersSummary } from "./components/CustomersSummary";
-import { useCustomers } from "./useCustomers";
-
-import type { Customer } from "./types";
-import { useCustomersTable } from "./useCustomersTable";
-
-const EMPTY_CUSTOMERS: Customer[] = [];
-
-function formatCustomerId(id: number): string {
-  return `CUS-${String(id).padStart(4, "0")}`;
-}
-
-function formatDate(value: string): string {
-  if (!value) return "—";
-
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-        year: "numeric",
-      });
-}
+import { CustomersContent } from "./components/CustomersContent";
+import { useCustomersPage } from "./useCustomersPage";
 
 export function CustomersPage() {
-  const [selectedCustomerId, setSelectedCustomerId] = useState<number | null>(
-    null,
-  );
-
-  const { data, isLoading, isError, error, refetch, isFetching } =
-    useCustomers();
-
-  const customers = data?.customers ?? EMPTY_CUSTOMERS;
-  const isRestricted = data?.access === "restricted";
-
   const {
+    customers,
+    filteredCustomers,
+    sortedCustomers,
+    paginatedCustomers,
+
     search,
     sortConfig,
     currentPage,
     totalPages,
     pageSize,
-    filteredCustomers,
-    sortedCustomers,
-    paginatedCustomers,
+
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+
+    isRestricted,
+
+    selectedCustomer,
+
     handleSearchChange,
     handleSort,
     handlePageChange,
     handlePageSizeChange,
-  } = useCustomersTable({ customers });
-
-  const selectedCustomer = customers.find(
-    (customer) => customer.id === selectedCustomerId,
-  );
-
-  const handleCloseCustomer = useCallback(() => {
-    setSelectedCustomerId(null);
-  }, []);
+    handleSelectCustomer,
+    handleCloseCustomer,
+  } = useCustomersPage();
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeading
         title="Customer management"
         description="View customer profiles, purchase activity and reservation history."
       />
 
-      {isRestricted ? (
+      {isRestricted && !isLoading && !isError && (
         <div
-          className="rounded-xl border p-5"
+          className="mb-5 flex items-center gap-2 rounded-lg border px-4 py-3 text-xs"
+          style={{
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+            color: "var(--text-secondary)",
+          }}
+        >
+          <Lock size={15} />
+          <span>Customer data is restricted in Demo Mode.</span>
+        </div>
+      )}
+
+      {isLoading ? (
+        <div
+          className="flex min-h-80 items-center justify-center rounded-xl border"
           style={{
             background: "var(--surface)",
             borderColor: "var(--border)",
           }}
         >
-          <h3 className="font-bold">Customer data restricted</h3>
-          <p
-            className="mt-1 text-sm"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            Customer records and personal information are not available in Demo
-            Mode.
-          </p>
-          <p
-            className="mt-3 text-xs font-semibold"
-            style={{ color: "var(--accent)" }}
-          >
-            DEMO MODE — READ ONLY
-          </p>
+          <LoadingSpinner size="lg" label="Loading customers..." />
         </div>
-      ) : (
-        <>
-          <CustomersSummary customers={customers} isLoading={isLoading} />
+      ) : isError ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center rounded-xl border px-5 py-12 text-center"
+          style={{
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <XCircle
+            size={25}
+            className="mx-auto"
+            style={{ color: "var(--danger, #dc2626)" }}
+          />
 
-          <Panel
-            title="All customers"
-            description={
-              isLoading
-                ? "Loading customer records..."
-                : `${filteredCustomers.length} of ${customers.length} customers`
-            }
-            toolbar={
-              <div className="flex items-center gap-2">
-                <SearchInput
-                  value={search}
-                  onChange={handleSearchChange}
-                  placeholder="Search name, email, phone or ID..."
-                />
+          <p className="mb-0 mt-3 text-xs font-semibold">
+            Unable to load customers
+          </p>
 
-                <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  title="Refresh customers"
-                  aria-label="Refresh customers"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50"
-                  style={{
-                    borderColor: "var(--border)",
-                    color: "var(--text-secondary)",
-                  }}
-                >
-                  <RefreshCw
-                    size={15}
-                    className={isFetching ? "animate-spin" : ""}
-                  />
-                </button>
-              </div>
-            }
+          <p
+            className="mb-0 mt-1 text-[10px]"
+            style={{ color: "var(--text-muted)" }}
           >
-            {isError ? (
-              <div className="p-6 text-center">
-                <p className="font-semibold text-red-500">
-                  Unable to load customers
-                </p>
-                <p
-                  className="mt-2 text-sm"
-                  style={{ color: "var(--text-secondary)" }}
-                >
-                  {error instanceof Error ? error.message : "Unexpected error."}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => refetch()}
-                  className="mt-4 rounded-lg px-4 py-2 text-sm font-semibold"
-                  style={{ background: "var(--accent)", color: "white" }}
-                >
-                  Try again
-                </button>
-              </div>
-            ) : (
-              <>
-                <DataTable
-                  headings={[
-                    { label: "Customer", sortKey: "fullName" },
-                    { label: "Customer ID", sortKey: "id" },
-                    { label: "Orders", sortKey: "orderCount" },
-                    { label: "Total spent", sortKey: "totalSpent" },
-                    { label: "Reservations", sortKey: "reservationCount" },
-                    { label: "Joined", sortKey: "createdAt" },
-                    "Profile",
-                  ]}
-                  sortKey={sortConfig?.key}
-                  sortDirection={sortConfig?.direction}
-                  onSort={handleSort}
-                >
-                  {isLoading ? (
-                    <EmptyRow
-                      colSpan={7}
-                      message="Loading customer records..."
-                    />
-                  ) : paginatedCustomers.length > 0 ? (
-                    paginatedCustomers.map((customer) => (
-                      <tr key={customer.id}>
-                        <TableCell>
-                          <div className="font-bold">{customer.fullName}</div>
-                          <div
-                            className="mt-1 text-[10px]"
-                            style={{ color: "var(--text-muted)" }}
-                          >
-                            {customer.email ||
-                              customer.phone ||
-                              "No contact details"}
-                          </div>
-                        </TableCell>
+            {error instanceof Error
+              ? error.message
+              : "Something went wrong while fetching customers."}
+          </p>
 
-                        <TableCell>{formatCustomerId(customer.id)}</TableCell>
-
-                        <TableCell>{customer.orderCount}</TableCell>
-
-                        <TableCell strong>
-                          {formatCurrency(customer.totalSpent)}
-                        </TableCell>
-
-                        <TableCell>{customer.reservationCount}</TableCell>
-
-                        <TableCell>{formatDate(customer.createdAt)}</TableCell>
-
-                        <TableCell>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedCustomerId(customer.id)}
-                            className="rounded-lg px-3 py-1.5 text-xs font-semibold"
-                            style={{
-                              background: "var(--surface-hover)",
-                              color: "var(--accent)",
-                            }}
-                          >
-                            View profile
-                          </button>
-                        </TableCell>
-                      </tr>
-                    ))
-                  ) : (
-                    <EmptyRow
-                      colSpan={7}
-                      message={
-                        search
-                          ? "No customers match your search."
-                          : "No customer records found."
-                      }
-                    />
-                  )}
-                </DataTable>
-
-                {!isLoading && sortedCustomers.length > 0 && (
-                  <CustomersPagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalItems={sortedCustomers.length}
-                    pageSize={pageSize}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                  />
-                )}
-              </>
-            )}
-          </Panel>
-
-          {selectedCustomer && (
-            <CustomerDetailsPanel
-              customer={selectedCustomer}
-              onClose={handleCloseCustomer}
-            />
-          )}
-        </>
-      )}
+          <button
+            type="button"
+            className="mt-4 rounded-lg px-4 py-2 text-xs font-bold text-white"
+            style={{ background: "var(--accent)" }}
+            onClick={() => void refetch()}
+          >
+            Try again
+          </button>
+        </div>
+      ) : !isRestricted ? (
+        <CustomersContent
+          customers={customers}
+          filteredCustomers={filteredCustomers}
+          sortedCustomers={sortedCustomers}
+          paginatedCustomers={paginatedCustomers}
+          search={search}
+          sortConfig={sortConfig}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          isFetching={isFetching}
+          selectedCustomer={selectedCustomer}
+          handleSearchChange={handleSearchChange}
+          handleSort={handleSort}
+          handlePageChange={handlePageChange}
+          handlePageSizeChange={handlePageSizeChange}
+          handleSelectCustomer={handleSelectCustomer}
+          handleCloseCustomer={handleCloseCustomer}
+          onRefresh={() => void refetch()}
+        />
+      ) : null}
     </div>
   );
 }

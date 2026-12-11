@@ -1,9 +1,9 @@
 import { Users, UserPlus, ShoppingBag } from "lucide-react";
+
 import type { Customer } from "../types";
 
 type CustomersSummaryProps = {
   customers: Customer[];
-  isLoading: boolean;
 };
 
 type SummaryCardProps = {
@@ -28,17 +28,16 @@ function SummaryCard({ label, value, icon: Icon }: SummaryCardProps) {
         >
           {label}
         </span>
+
         <Icon size={18} style={{ color: "var(--accent)" }} />
       </div>
+
       <p className="mb-0 mt-3 text-2xl font-extrabold">{value}</p>
     </div>
   );
 }
 
-export function CustomersSummary({
-  customers,
-  isLoading,
-}: CustomersSummaryProps) {
+export function CustomersSummary({ customers }: CustomersSummaryProps) {
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
@@ -60,17 +59,19 @@ export function CustomersSummary({
     <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
       <SummaryCard
         label="Total customers"
-        value={isLoading ? "—" : customers.length.toLocaleString()}
+        value={customers.length.toLocaleString()}
         icon={Users}
       />
+
       <SummaryCard
         label="New this month"
-        value={isLoading ? "—" : newCustomers.toLocaleString()}
+        value={newCustomers.toLocaleString()}
         icon={UserPlus}
       />
+
       <SummaryCard
         label="Average orders per customer"
-        value={isLoading ? "—" : averageOrders}
+        value={averageOrders}
         icon={ShoppingBag}
       />
     </div>

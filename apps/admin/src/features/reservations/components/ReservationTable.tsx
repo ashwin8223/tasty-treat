@@ -1,4 +1,4 @@
-import { Settings2 } from "lucide-react";
+import { RefreshCw, Settings2 } from "lucide-react";
 
 import { DataTable } from "@/components/ui/DataTable";
 import { EmptyRow } from "@/components/ui/EmptyRow";
@@ -20,9 +20,6 @@ type SortKey = "id" | "guest" | "date" | "party" | "table" | "status";
 type ReservationsTableProps = {
   reservations: Reservation[];
   totalReservations: number;
-  isLoading: boolean;
-  isError: boolean;
-  errorMessage?: string;
   search: string;
   onSearchChange: (value: string) => void;
   status: ReservationStatusFilter;
@@ -36,6 +33,8 @@ type ReservationsTableProps = {
   totalPages: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  isFetching: boolean;
+  onRefresh: () => void;
 };
 
 const statusSelectOptions = reservationStatusOptions.map((status) => ({
@@ -70,9 +69,6 @@ function formatTime(time: string) {
 export function ReservationsTable({
   reservations,
   totalReservations,
-  isLoading,
-  isError,
-  errorMessage,
   search,
   onSearchChange,
   status,
@@ -86,22 +82,40 @@ export function ReservationsTable({
   totalPages,
   onPageChange,
   onPageSizeChange,
+  isFetching,
+  onRefresh,
 }: ReservationsTableProps) {
   return (
     <Panel
       title="Bookings"
-      description={
-        isLoading
-          ? "Loading reservations..."
-          : `${totalReservations} matching reservations`
-      }
+      description={`${totalReservations} matching reservations`}
       toolbar={
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <SearchInput
-            value={search}
-            onChange={onSearchChange}
-            placeholder="Search guest or booking ID..."
-          />
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row">
+          <div className="flex min-w-0 items-center gap-2">
+            <SearchInput
+              value={search}
+              onChange={onSearchChange}
+              placeholder="Search guest or booking ID..."
+            />
+
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isFetching}
+              title="Refresh reservations"
+              aria-label="Refresh reservations"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50"
+              style={{
+                borderColor: "var(--border)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              <RefreshCw
+                size={15}
+                className={isFetching ? "animate-spin" : ""}
+              />
+            </button>
+          </div>
 
           <Select
             value={status}
@@ -127,14 +141,7 @@ export function ReservationsTable({
         sortDirection={sortDirection}
         onSort={onSort}
       >
-        {isLoading ? (
-          <EmptyRow colSpan={7} message="Loading reservations..." />
-        ) : isError ? (
-          <EmptyRow
-            colSpan={7}
-            message={errorMessage ?? "Failed to load reservations."}
-          />
-        ) : reservations.length ? (
+        {reservations.length ? (
           reservations.map((item) => (
             <tr key={item.databaseId}>
               <TableCell strong>{item.id}</TableCell>
@@ -175,7 +182,7 @@ export function ReservationsTable({
         )}
       </DataTable>
 
-      {!isLoading && !isError && totalReservations > 0 && (
+      {totalReservations > 0 && (
         <ReservationsPagination
           page={page}
           pageSize={pageSize}

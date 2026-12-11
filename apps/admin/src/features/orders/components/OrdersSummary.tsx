@@ -9,7 +9,6 @@ import type { Order } from "../types";
 
 type OrdersSummaryProps = {
   orders: Order[];
-  isLoading: boolean;
 };
 
 type SummaryCard = {
@@ -19,7 +18,7 @@ type SummaryCard = {
   description: string;
 };
 
-export function OrdersSummary({ orders, isLoading }: OrdersSummaryProps) {
+export function OrdersSummary({ orders }: OrdersSummaryProps) {
   const orderCounts = orders.reduce(
     (counts, order) => {
       counts[order.status] = (counts[order.status] ?? 0) + 1;
@@ -81,7 +80,7 @@ export function OrdersSummary({ orders, isLoading }: OrdersSummaryProps) {
             </div>
 
             <div className="mt-3 text-xl font-extrabold sm:text-2xl">
-              {isLoading ? "—" : card.value}
+              {card.value}
             </div>
 
             <p

@@ -1,5 +1,6 @@
-import { Search } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
+import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 
 import { statusOptions, type StatusFilter } from "../orderUtils";
@@ -8,6 +9,8 @@ type OrdersFiltersProps = {
   search: string;
   statusFilter: StatusFilter;
   totalOrders: number;
+  isFetching: boolean;
+  onRefresh: () => void;
   onSearchChange: (value: string) => void;
   onStatusFilterChange: (value: StatusFilter) => void;
 };
@@ -21,6 +24,8 @@ export function OrdersFilters({
   search,
   statusFilter,
   totalOrders,
+  isFetching,
+  onRefresh,
   onSearchChange,
   onStatusFilterChange,
 }: OrdersFiltersProps) {
@@ -41,23 +46,27 @@ export function OrdersFilters({
       </div>
 
       <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row">
-        <div
-          className="flex h-10 min-w-0 items-center gap-2 rounded-lg border px-3 sm:w-57.5"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--text-muted)",
-          }}
-        >
-          <Search size={16} className="shrink-0" />
-
-          <input
-            className="w-full min-w-0 bg-transparent text-xs outline-none"
-            style={{ color: "var(--text-primary)" }}
-            placeholder="Search order or customer..."
+        <div className="flex min-w-0 items-center gap-2">
+          <SearchInput
             value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
+            onChange={onSearchChange}
+            placeholder="Search order or customer..."
           />
+
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isFetching}
+            title="Refresh orders"
+            aria-label="Refresh orders"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50"
+            style={{
+              borderColor: "var(--border)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
+          </button>
         </div>
 
         <Select

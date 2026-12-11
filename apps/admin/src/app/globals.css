@@ -6,6 +6,7 @@
 :root {
   font-family: "DM Sans", sans-serif;
   color-scheme: light;
+
   --app-bg: #f7f8fa;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
@@ -26,6 +27,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+
   --app-bg: #15191f;
   --surface: #1c222a;
   --surface-elevated: #222a34;
@@ -49,8 +51,7 @@
 }
 
 html,
-body,
-#root {
+body {
   min-height: 100%;
 }
 

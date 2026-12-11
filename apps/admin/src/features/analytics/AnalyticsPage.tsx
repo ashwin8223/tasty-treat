@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { Select } from "@/components/ui/Select";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
@@ -90,16 +91,13 @@ export function AnalyticsPage() {
 
       {isPending && (
         <div
-          role="status"
-          aria-live="polite"
-          className="rounded-xl border p-6 text-center text-sm"
+          className="flex min-h-48 items-center justify-center rounded-xl border"
           style={{
             background: "var(--surface)",
             borderColor: "var(--border)",
-            color: "var(--text-secondary)",
           }}
         >
-          Loading analytics...
+          <LoadingSpinner size="lg" label="Loading analytics..." />
         </div>
       )}
 

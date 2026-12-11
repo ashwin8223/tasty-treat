@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { CalendarCheck, DollarSign, ShoppingBag, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { StatCard } from "@/components/ui/StatCard";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
@@ -10,13 +12,28 @@ import { OrderMixChart } from "./components/OrderMixChart";
 import { RecentOrders } from "./components/RecentOrders";
 import { RevenueChart } from "./components/RevenueChart";
 import { TopItems } from "./components/TopItems";
-import { useDashboard } from "./useDashboard";
+import { useDashboard, useDashboardRevenue } from "./useDashboard";
+
+import type { RevenuePeriod } from "./types";
 
 export function DashboardPage() {
   const router = useRouter();
-  const { data, isLoading, isError, refetch } = useDashboard();
 
-  const stats = data?.stats;
+  const [period, setPeriod] = useState<RevenuePeriod>(7);
+
+  const dashboardQuery = useDashboard();
+  const revenueQuery = useDashboardRevenue(period);
+
+  const { data: dashboardData } = dashboardQuery;
+  const { data: revenueData } = revenueQuery;
+
+  const isLoading = dashboardQuery.isLoading || revenueQuery.isLoading;
+  const isError = dashboardQuery.isError || revenueQuery.isError;
+
+  function handleRetry() {
+    void Promise.all([dashboardQuery.refetch(), revenueQuery.refetch()]);
+  }
+
   const today = new Date();
 
   const greeting =
@@ -71,10 +88,20 @@ export function DashboardPage() {
         </button>
       </div>
 
-      {isError && (
+      {isLoading ? (
+        <div
+          className="flex min-h-80 items-center justify-center rounded-xl border"
+          style={{
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <LoadingSpinner size="lg" label="Loading dashboard..." />
+        </div>
+      ) : isError ? (
         <div
           role="alert"
-          className="mb-4 flex flex-col items-start gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col items-start gap-3 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
           style={{
             background: "var(--surface)",
             borderColor: "var(--border)",
@@ -88,56 +115,63 @@ export function DashboardPage() {
             type="button"
             className="rounded-lg px-3 py-2 text-xs font-bold text-white"
             style={{ background: "var(--accent)" }}
-            onClick={() => refetch()}
+            onClick={handleRetry}
           >
             Retry
           </button>
         </div>
-      )}
+      ) : dashboardData && revenueData ? (
+        <>
+          <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
+            <StatCard
+              label="Revenue (7 days)"
+              value={formatCurrency(dashboardData.stats.revenue)}
+              change={dashboardData.stats.revenueChange}
+              positive={dashboardData.stats.revenuePositive}
+              icon={DollarSign}
+            />
 
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
-        <StatCard
-          label="Revenue (7 days)"
-          value={isLoading ? "—" : formatCurrency(stats?.revenue ?? 0)}
-          change={stats?.revenueChange ?? "0%"}
-          positive={stats?.revenuePositive}
-          icon={DollarSign}
-        />
+            <StatCard
+              label="Orders (7 days)"
+              value={String(dashboardData.stats.orders)}
+              change={dashboardData.stats.ordersChange}
+              positive={dashboardData.stats.ordersPositive}
+              icon={ShoppingBag}
+            />
 
-        <StatCard
-          label="Orders (7 days)"
-          value={isLoading ? "—" : String(stats?.orders ?? 0)}
-          change={stats?.ordersChange ?? "0%"}
-          positive={stats?.ordersPositive}
-          icon={ShoppingBag}
-        />
+            <StatCard
+              label="Reservations (7 days)"
+              value={String(dashboardData.stats.reservations)}
+              change={dashboardData.stats.reservationsChange}
+              positive={dashboardData.stats.reservationsPositive}
+              icon={CalendarCheck}
+            />
 
-        <StatCard
-          label="Reservations (7 days)"
-          value={isLoading ? "—" : String(stats?.reservations ?? 0)}
-          change={stats?.reservationsChange ?? "0%"}
-          positive={stats?.reservationsPositive}
-          icon={CalendarCheck}
-        />
+            <StatCard
+              label="New customers (7 days)"
+              value={String(dashboardData.stats.customers)}
+              change={dashboardData.stats.customersChange}
+              positive={dashboardData.stats.customersPositive}
+              icon={Users}
+            />
+          </div>
 
-        <StatCard
-          label="New customers (7 days)"
-          value={isLoading ? "—" : String(stats?.customers ?? 0)}
-          change={stats?.customersChange ?? "0%"}
-          positive={stats?.customersPositive}
-          icon={Users}
-        />
-      </div>
+          <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(270px,1fr)]">
+            <RevenueChart
+              data={revenueData}
+              period={period}
+              onPeriodChange={setPeriod}
+            />
 
-      <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(270px,1fr)]">
-        <RevenueChart />
-        <OrderMixChart />
-      </div>
+            <OrderMixChart orderMix={dashboardData.orderMix} />
+          </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
-        <RecentOrders />
-        <TopItems />
-      </div>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
+            <RecentOrders orders={dashboardData.recentOrders} />
+            <TopItems items={dashboardData.topItems} />
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

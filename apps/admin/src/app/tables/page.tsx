@@ -1,4 +1,4 @@
-import { TablesPage } from "../../features/tables/TablesPage";
+import { TablesPage } from "@/features/tables/TablesPage";
 
 export default function Page() {
   return <TablesPage />;

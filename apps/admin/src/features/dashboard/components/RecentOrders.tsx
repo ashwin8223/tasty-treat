@@ -1,20 +1,18 @@
-"use client";
-
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 import { StatusBadge } from "@/features/orders/StatusBadge";
 
-import { useDashboard } from "../useDashboard";
+import type { DashboardRecentOrder } from "../types";
+
+type RecentOrdersProps = {
+  orders: DashboardRecentOrder[];
+};
 
 const tableHeadings = ["Order", "Customer", "Type", "Amount", "Status"];
 
-export function RecentOrders() {
-  const { data, isLoading, isError, refetch } = useDashboard();
-
-  const recentOrders = data?.recentOrders ?? [];
-
+export function RecentOrders({ orders }: RecentOrdersProps) {
   return (
     <section
       className="rounded-xl border p-4 shadow-(--shadow) sm:p-5"
@@ -47,34 +45,7 @@ export function RecentOrders() {
         </Link>
       </div>
 
-      {isLoading ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex h-40 items-center justify-center text-xs"
-          style={{ color: "var(--text-muted)" }}
-        >
-          Loading recent orders...
-        </div>
-      ) : isError ? (
-        <div
-          role="alert"
-          className="flex h-40 flex-col items-center justify-center gap-2"
-        >
-          <p className="m-0 text-xs" style={{ color: "var(--text-secondary)" }}>
-            Unable to load recent orders.
-          </p>
-
-          <button
-            type="button"
-            className="text-xs font-bold"
-            style={{ color: "var(--accent)" }}
-            onClick={() => refetch()}
-          >
-            Try again
-          </button>
-        </div>
-      ) : recentOrders.length === 0 ? (
+      {orders.length === 0 ? (
         <div
           className="flex h-40 items-center justify-center text-xs"
           style={{ color: "var(--text-muted)" }}
@@ -103,7 +74,7 @@ export function RecentOrders() {
             </thead>
 
             <tbody>
-              {recentOrders.map((order) => (
+              {orders.map((order) => (
                 <tr key={order.id}>
                   <td
                     className="border-b px-2 py-3 font-bold"

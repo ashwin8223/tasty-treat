@@ -4,8 +4,6 @@ import type { Reservation } from "../types";
 
 type ReservationsStatsProps = {
   reservations: Reservation[];
-  isLoading: boolean;
-  isError: boolean;
 };
 
 function getToday(): string {
@@ -14,11 +12,7 @@ function getToday(): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export function ReservationsStats({
-  reservations,
-  isLoading,
-  isError,
-}: ReservationsStatsProps) {
+export function ReservationsStats({ reservations }: ReservationsStatsProps) {
   const todayReservations = reservations.filter(
     (reservation) => reservation.date === getToday(),
   );
@@ -72,9 +66,7 @@ export function ReservationsStats({
             <Icon size={18} style={{ color: "var(--accent)" }} />
           </div>
 
-          <p className="mb-0 mt-3 text-2xl font-extrabold">
-            {isLoading || isError ? "—" : value}
-          </p>
+          <p className="mb-0 mt-3 text-2xl font-extrabold">{value}</p>
         </div>
       ))}
     </div>

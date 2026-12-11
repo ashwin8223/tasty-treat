@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Providers } from "@/components/providers/providers";
+
 import "./globals.css";
-import { Providers } from "../components/providers/providers";
-import { AppLayout } from "../components/layout/AppLayout";
 
 export const metadata: Metadata = {
   title: {

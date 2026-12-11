@@ -1,13 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
+
 import { createClient } from "@/data/supabase-server";
-import { ADMIN_APP_ROLES, normalizeAdminAppRole } from "@/lib/auth/roles";
+import { normalizeAdminAppRole } from "@/lib/auth/roles";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const requestedNext = request.nextUrl.searchParams.get("next");
 
+  const redirectToLogin = () =>
+    NextResponse.redirect(new URL("/login?error=auth-callback", request.url));
+
   let nextUrl = new URL("/", request.url);
 
+  // Only allow redirects to the same origin.
   if (requestedNext) {
     try {
       const requestedUrl = new URL(requestedNext, request.url);
@@ -21,12 +26,21 @@ export async function GET(request: NextRequest) {
   }
 
   if (!code) {
-    return NextResponse.redirect(
-      new URL("/login?error=auth-callback", request.url),
-    );
+    return redirectToLogin();
   }
 
   const supabase = await createClient();
+
+  const signOutUser = async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.error(
+        "Failed to sign out unauthorized Admin callback user:",
+        error,
+      );
+    }
+  };
 
   const { error: exchangeError } =
     await supabase.auth.exchangeCodeForSession(code);
@@ -34,9 +48,7 @@ export async function GET(request: NextRequest) {
   if (exchangeError) {
     console.error("Admin authentication callback failed:", exchangeError);
 
-    return NextResponse.redirect(
-      new URL("/login?error=auth-callback", request.url),
-    );
+    return redirectToLogin();
   }
 
   const {
@@ -45,11 +57,9 @@ export async function GET(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    await supabase.auth.signOut();
+    await signOutUser();
 
-    return NextResponse.redirect(
-      new URL("/login?error=auth-callback", request.url),
-    );
+    return redirectToLogin();
   }
 
   const { data: roleData, error: roleError } = await supabase
@@ -61,21 +71,19 @@ export async function GET(request: NextRequest) {
   if (roleError) {
     console.error("Admin callback role verification failed:", roleError);
 
-    await supabase.auth.signOut();
+    await signOutUser();
 
-    return NextResponse.redirect(
-      new URL("/login?error=auth-callback", request.url),
-    );
+    return redirectToLogin();
   }
 
   const role = normalizeAdminAppRole(roleData?.role);
 
-  if (role !== ADMIN_APP_ROLES.ADMIN) {
-    await supabase.auth.signOut();
+  // Both admin and demo_admin can access the Admin application.
+  // Their different permissions are enforced separately.
+  if (role === null) {
+    await signOutUser();
 
-    return NextResponse.redirect(
-      new URL("/login?error=auth-callback", request.url),
-    );
+    return redirectToLogin();
   }
 
   return NextResponse.redirect(nextUrl);

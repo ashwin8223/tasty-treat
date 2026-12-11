@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -14,8 +13,13 @@ import {
 import { Select, type SelectOption } from "@/components/ui/Select";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
-import { useDashboardRevenue } from "../useDashboard";
-import type { RevenuePeriod } from "../types";
+import type { RevenuePeriod, RevenuePoint } from "../types";
+
+type RevenueChartProps = {
+  data: RevenuePoint[];
+  period: RevenuePeriod;
+  onPeriodChange: (period: RevenuePeriod) => void;
+};
 
 const periodOptions = [
   { label: "Last 7 days", value: 7 },
@@ -37,16 +41,16 @@ function isRevenuePeriod(value: number): value is RevenuePeriod {
   return periodOptions.some((option) => option.value === value);
 }
 
-export function RevenueChart() {
-  const [period, setPeriod] = useState<RevenuePeriod>(7);
-
-  const { data, isLoading, isError, refetch } = useDashboardRevenue(period);
-
+export function RevenueChart({
+  data,
+  period,
+  onPeriodChange,
+}: RevenueChartProps) {
   function handlePeriodChange(value: string) {
     const selectedPeriod = Number(value);
 
     if (isRevenuePeriod(selectedPeriod)) {
-      setPeriod(selectedPeriod);
+      onPeriodChange(selectedPeriod);
     }
   }
 
@@ -94,92 +98,55 @@ export function RevenueChart() {
       </div>
 
       <div className="mt-2 h-52.5 sm:h-58.75">
-        {isLoading ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex h-full items-center justify-center text-xs"
-            style={{ color: "var(--text-muted)" }}
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={data}
+            margin={{ top: 12, right: 12, left: -12, bottom: 0 }}
           >
-            Loading revenue...
-          </div>
-        ) : isError ? (
-          <div
-            role="alert"
-            className="flex h-full flex-col items-center justify-center gap-2"
-          >
-            <p
-              className="m-0 text-xs"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              Unable to load revenue data.
-            </p>
+            <CartesianGrid
+              stroke="var(--border-subtle)"
+              strokeDasharray="4 5"
+              vertical={false}
+            />
 
-            <button
-              type="button"
-              className="text-xs font-bold"
-              style={{ color: "var(--accent)" }}
-              onClick={() => refetch()}
-            >
-              Try again
-            </button>
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart
-              data={data ?? []}
-              margin={{ top: 12, right: 12, left: -12, bottom: 0 }}
-            >
-              <CartesianGrid
-                stroke="var(--border-subtle)"
-                strokeDasharray="4 5"
-                vertical={false}
-              />
+            <XAxis
+              dataKey="day"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+              dy={10}
+              interval={period === 90 ? 6 : period === 30 ? 2 : 0}
+            />
 
-              <XAxis
-                dataKey="day"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-                dy={10}
-                interval={period === 90 ? 6 : period === 30 ? 2 : 0}
-              />
+            <YAxis
+              tickFormatter={formatCurrency}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+            />
 
-              <YAxis
-                tickFormatter={formatCurrency}
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-              />
+            <Tooltip
+              formatter={(value) => [formatCurrency(Number(value)), "Revenue"]}
+              contentStyle={{
+                background: "var(--surface-elevated)",
+                border: "1px solid var(--border)",
+                borderRadius: 10,
+                color: "var(--text-primary)",
+              }}
+            />
 
-              <Tooltip
-                formatter={(value) => [
-                  formatCurrency(Number(value)),
-                  "Revenue",
-                ]}
-                contentStyle={{
-                  background: "var(--surface-elevated)",
-                  border: "1px solid var(--border)",
-                  borderRadius: 10,
-                  color: "var(--text-primary)",
-                }}
-              />
-
-              <Line
-                type="monotone"
-                dataKey="revenue"
-                stroke="#e8794a"
-                strokeWidth={3}
-                dot={
-                  period === 7
-                    ? { r: 4, fill: "#e8794a", strokeWidth: 0 }
-                    : false
-                }
-                activeDot={{ r: 6 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        )}
+            <Line
+              type="monotone"
+              dataKey="revenue"
+              stroke="#e8794a"
+              strokeWidth={3}
+              dot={
+                period === 7 ? { r: 4, fill: "#e8794a", strokeWidth: 0 } : false
+              }
+              activeDot={{ r: 6 }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
       </div>
     </section>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
+
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select, type SelectOption } from "@/components/ui/Select";
 
@@ -34,6 +36,8 @@ type ContactMessagesInboxProps = {
   totalPages: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  isFetching: boolean;
+  onRefresh: () => void;
 };
 
 const statusFilterOptions: SelectOption<ContactMessageStatusFilter>[] = [
@@ -63,6 +67,8 @@ export function ContactMessagesInbox({
   totalPages,
   onPageChange,
   onPageSizeChange,
+  isFetching,
+  onRefresh,
 }: ContactMessagesInboxProps) {
   return (
     <section
@@ -78,6 +84,7 @@ export function ContactMessagesInbox({
       >
         <div>
           <h3 className="m-0 text-sm font-bold">Inbox</h3>
+
           <p
             className="mb-0 mt-1 text-[10px]"
             style={{ color: "var(--text-muted)" }}
@@ -86,12 +93,32 @@ export function ContactMessagesInbox({
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <SearchInput
-            value={search}
-            onChange={onSearchChange}
-            placeholder="Search sender, email or subject..."
-          />
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row">
+          <div className="flex min-w-0 items-center gap-2">
+            <SearchInput
+              value={search}
+              onChange={onSearchChange}
+              placeholder="Search sender, email or subject..."
+            />
+
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isFetching}
+              title="Refresh contact messages"
+              aria-label="Refresh contact messages"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50"
+              style={{
+                borderColor: "var(--border)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              <RefreshCw
+                size={15}
+                className={isFetching ? "animate-spin" : ""}
+              />
+            </button>
+          </div>
 
           <Select
             value={statusFilter}

@@ -1,5 +1,6 @@
 import { Inbox } from "lucide-react";
 
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeading } from "@/components/ui/PageHeading";
 
 type ContactMessagesPageStateProps =
@@ -25,19 +26,19 @@ export function ContactMessagesPageState(props: ContactMessagesPageStateProps) {
 
       {props.status === "loading" && (
         <div
-          className="rounded-xl border p-8 text-center text-xs"
+          className="flex min-h-80 items-center justify-center rounded-xl border"
           style={{
             background: "var(--surface)",
             borderColor: "var(--border)",
-            color: "var(--text-muted)",
           }}
         >
-          Loading contact messages...
+          <LoadingSpinner size="lg" label="Loading contact messages..." />
         </div>
       )}
 
       {props.status === "error" && (
         <div
+          role="alert"
           className="rounded-xl border p-6 text-center"
           style={{
             background: "var(--surface)",

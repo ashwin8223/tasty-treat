@@ -1,8 +1,9 @@
 import "server-only";
 
 import type { User } from "@supabase/supabase-js";
-import { createClient } from "../../data/supabase-server";
-import { normalizeAdminAppRole, type AdminAppRole } from "./roles";
+
+import { createClient } from "@/data/supabase-server";
+import { normalizeAdminAppRole, type AdminAppRole } from "@/lib/auth/roles";
 
 type AdminAuthResult =
   | {
