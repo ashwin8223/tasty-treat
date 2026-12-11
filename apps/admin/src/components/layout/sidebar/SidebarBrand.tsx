@@ -7,17 +7,33 @@ type SidebarBrandProps = {
 };
 
 export function SidebarBrand({ collapsed, onToggle }: SidebarBrandProps) {
+  const logoClassName = `h-auto object-contain ${
+    collapsed ? "lg:w-12 lg:max-h-11" : "w-32 max-h-20 sm:w-36"
+  }`;
+
   return (
     <>
-      <div className="relative mb-6 flex h-11 items-center justify-between px-1">
+      <div
+        className={`relative mb-5 flex items-center justify-center ${
+          collapsed ? "h-11 lg:mb-6" : "h-20"
+        }`}
+      >
         <Image
-          src="/logo.png"
+          src="/logo-light.png"
           alt="Tasty Treat"
           width={178}
-          height={44}
-          className={`h-auto max-h-11 object-contain object-left ${
-            collapsed ? "lg:w-12" : "w-44.5"
-          }`}
+          height={106}
+          className={`${logoClassName} dark:hidden`}
+          priority
+        />
+
+        <Image
+          src="/logo-dark.png"
+          alt="Tasty Treat"
+          width={178}
+          height={106}
+          className={`${logoClassName} hidden dark:block`}
+          priority
         />
 
         <button

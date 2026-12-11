@@ -95,11 +95,12 @@ export function LoginPage() {
       >
         <div className="mb-8 flex flex-col items-center gap-2">
           <Image
-            src="/logo.png"
+            src={isDark ? "/logo-dark.png" : "/logo-light.png"}
             alt="Tasty Treat logo"
             width={180}
             height={44}
             className="w-38.75 object-contain sm:w-45"
+            priority
           />
 
           <span
