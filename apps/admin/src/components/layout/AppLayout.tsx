@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
+import { DemoWelcomeGate } from "@/features/auth/components/DemoWelcomeGate";
+
 type AppLayoutProps = {
   children: ReactNode;
 };
@@ -108,6 +110,8 @@ export function AppLayout({ children }: AppLayoutProps) {
           {children}
         </div>
       </main>
+
+      <DemoWelcomeGate />
     </div>
   );
 }
