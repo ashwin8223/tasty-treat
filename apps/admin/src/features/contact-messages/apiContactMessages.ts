@@ -2,6 +2,7 @@ import type { QueryData } from "@supabase/supabase-js";
 
 import { createClient } from "@/data/supabase-client";
 import { getCurrentUserRole } from "@/data/apiAuth";
+import { getSupabaseMutationError } from "@/lib/utils/supabaseErrors";
 
 import type {
   ContactMessage,
@@ -35,11 +36,7 @@ export async function getContactMessages(): Promise<ContactMessagesResult> {
     throw new Error("Please sign in again.");
   }
 
-  if (role === "demo_admin") {
-    return { access: "restricted", messages: [] };
-  }
-
-  if (role !== "admin") {
+  if (role !== "admin" && role !== "demo_admin") {
     throw new Error("You do not have permission to access contact messages.");
   }
 
@@ -76,7 +73,10 @@ export async function getContactMessages(): Promise<ContactMessagesResult> {
     }
   }
 
-  return { access: "full", messages };
+  return {
+    access: role === "admin" ? "full" : "read_only",
+    messages,
+  };
 }
 
 export async function updateContactMessageStatus({
@@ -96,7 +96,7 @@ export async function updateContactMessageStatus({
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "update", "contact messages");
   }
 }
 
@@ -111,6 +111,6 @@ export async function deleteContactMessage(id: number): Promise<void> {
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "delete", "contact messages");
   }
 }

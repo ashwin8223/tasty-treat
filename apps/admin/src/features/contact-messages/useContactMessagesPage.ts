@@ -33,10 +33,8 @@ export function useContactMessagesPage() {
   const statusMutation = useUpdateContactMessageStatus();
   const deleteMutation = useDeleteContactMessage();
 
-  const messages =
-    messagesQuery.data?.access === "full"
-      ? messagesQuery.data.messages
-      : EMPTY_MESSAGES;
+  const messages = messagesQuery.data?.messages ?? EMPTY_MESSAGES;
+  const isReadOnly = messagesQuery.data?.access === "read_only";
 
   const selectedMessage =
     messages.find((message) => message.id === selectedId) ?? null;
@@ -96,7 +94,6 @@ export function useContactMessagesPage() {
   }, [filteredMessages, sortKey, sortDirection]);
 
   const totalPages = Math.max(1, Math.ceil(sortedMessages.length / pageSize));
-
   const currentPage = Math.min(page, totalPages);
 
   const paginatedMessages = useMemo(() => {
@@ -134,7 +131,7 @@ export function useContactMessagesPage() {
   function selectMessage(message: ContactMessage) {
     setSelectedId(message.id);
 
-    if (message.status === "unread") {
+    if (!isReadOnly && message.status === "unread") {
       statusMutation.mutate({
         id: message.id,
         status: "read",
@@ -143,6 +140,8 @@ export function useContactMessagesPage() {
   }
 
   function markMessageUnread(id: number) {
+    if (isReadOnly) return;
+
     statusMutation.mutate({
       id,
       status: "unread",
@@ -150,7 +149,7 @@ export function useContactMessagesPage() {
   }
 
   function handleDeleteMessage() {
-    if (!messageToDelete) return;
+    if (!messageToDelete || isReadOnly) return;
 
     deleteMutation.mutate(messageToDelete.id, {
       onSuccess: () => {
@@ -189,6 +188,8 @@ export function useContactMessagesPage() {
     totalPages,
 
     messageToDelete,
+
+    isReadOnly,
 
     isLoading: messagesQuery.isLoading,
     isError: messagesQuery.isError,

@@ -14,6 +14,7 @@ type ContactMessageDetailsProps = {
   onDelete: (message: ContactMessage) => void;
   isUpdating: boolean;
   isDeleting?: boolean;
+  isReadOnly: boolean;
 };
 
 export function ContactMessageDetails({
@@ -22,6 +23,7 @@ export function ContactMessageDetails({
   onDelete,
   isUpdating,
   isDeleting = false,
+  isReadOnly,
 }: ContactMessageDetailsProps) {
   if (!message) {
     return (
@@ -88,6 +90,7 @@ export function ContactMessageDetails({
           onDelete={onDelete}
           isUpdating={isUpdating}
           isDeleting={isDeleting}
+          isReadOnly={isReadOnly}
         />
       </div>
     </section>

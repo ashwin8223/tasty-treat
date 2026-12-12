@@ -1,4 +1,5 @@
 import { createClient } from "@/data/supabase-client";
+import { getSupabaseMutationError } from "@/lib/utils/supabaseErrors";
 
 export type Category = {
   id: number;
@@ -79,7 +80,13 @@ export async function createCategory({
     .select("id, name, cuisineId")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (error.code === "23505") {
+      throw new Error("A category with this name already exists.");
+    }
+
+    throw getSupabaseMutationError(error, "create", "categories");
+  }
 
   return data;
 }
@@ -98,7 +105,13 @@ export async function updateCategory({
     .select("id, name, cuisineId")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (error.code === "23505") {
+      throw new Error("A category with this name already exists.");
+    }
+
+    throw getSupabaseMutationError(error, "update", "categories");
+  }
 
   return data;
 }
@@ -115,6 +128,6 @@ export async function deleteCategory(id: number): Promise<void> {
       );
     }
 
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "delete", "categories");
   }
 }

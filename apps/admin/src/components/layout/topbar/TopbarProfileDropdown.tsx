@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LogOut, Settings, UserCircle } from "lucide-react";
+import { ArrowRight, LogOut, Settings } from "lucide-react";
 
 import { useLogout } from "@/features/auth/useLogout";
 
@@ -74,16 +74,6 @@ export function TopbarProfileDropdown({
           <Settings size={16} aria-hidden="true" />
           Settings
           <ArrowRight size={14} className="ml-auto" aria-hidden="true" />
-        </button>
-
-        <button
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors hover:bg-(--accent-soft)"
-          style={{ color: "var(--text-secondary)" }}
-          onClick={onNavigateToSettings}
-          type="button"
-        >
-          <UserCircle size={16} aria-hidden="true" />
-          Account settings
         </button>
 
         <div

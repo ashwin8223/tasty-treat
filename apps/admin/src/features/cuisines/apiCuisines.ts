@@ -1,4 +1,5 @@
 import { createClient } from "@/data/supabase-client";
+import { getSupabaseMutationError } from "@/lib/utils/supabaseErrors";
 
 export type Cuisine = {
   id: number;
@@ -10,10 +11,10 @@ export type CuisineInput = {
   name: string;
 };
 
-function throwCuisineMutationError(error: {
-  code: string;
-  message: string;
-}): never {
+function throwCuisineMutationError(
+  error: { code?: string; message?: string },
+  action: "create" | "update" | "delete",
+): never {
   if (error.code === "23505") {
     throw new Error("A cuisine with this name already exists.");
   }
@@ -24,7 +25,7 @@ function throwCuisineMutationError(error: {
     );
   }
 
-  throw new Error(error.message);
+  throw getSupabaseMutationError(error, action, "cuisines");
 }
 
 export async function getCuisines(): Promise<Cuisine[]> {
@@ -61,7 +62,7 @@ export async function createCuisine({ name }: CuisineInput): Promise<void> {
 
   const { error } = await supabase.from("cuisines").insert({ name });
 
-  if (error) throwCuisineMutationError(error);
+  if (error) throwCuisineMutationError(error, "create");
 }
 
 export async function updateCuisine({
@@ -75,7 +76,7 @@ export async function updateCuisine({
     .update({ name })
     .eq("id", id);
 
-  if (error) throwCuisineMutationError(error);
+  if (error) throwCuisineMutationError(error, "update");
 }
 
 export async function deleteCuisine(id: number): Promise<void> {
@@ -83,5 +84,5 @@ export async function deleteCuisine(id: number): Promise<void> {
 
   const { error } = await supabase.from("cuisines").delete().eq("id", id);
 
-  if (error) throwCuisineMutationError(error);
+  if (error) throwCuisineMutationError(error, "delete");
 }

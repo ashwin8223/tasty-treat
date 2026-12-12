@@ -1,5 +1,6 @@
 import { createClient } from "@/data/supabase-client";
 import { getCurrentUserRole } from "@/data/apiAuth";
+
 import type {
   Customer,
   CustomerOrder,
@@ -46,11 +47,7 @@ export async function getCustomers(): Promise<CustomersResult> {
     throw new Error("Please sign in again.");
   }
 
-  if (role === "demo_admin") {
-    return { access: "restricted", customers: [] };
-  }
-
-  if (role !== "admin") {
+  if (role !== "admin" && role !== "demo_admin") {
     throw new Error("You do not have permission to access customers.");
   }
 
@@ -162,7 +159,7 @@ export async function getCustomers(): Promise<CustomersResult> {
   });
 
   return {
-    access: "full",
+    access: role === "admin" ? "full" : "read_only",
     customers,
   };
 }

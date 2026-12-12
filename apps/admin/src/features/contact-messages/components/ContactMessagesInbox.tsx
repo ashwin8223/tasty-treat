@@ -28,6 +28,7 @@ type ContactMessagesInboxProps = {
   onDelete: (message: ContactMessage) => void;
   isUpdating: boolean;
   isDeleting: boolean;
+  isReadOnly: boolean;
   sortKey: ContactMessageSortKey;
   sortDirection: "asc" | "desc";
   onSort: (key: ContactMessageSortKey) => void;
@@ -59,6 +60,7 @@ export function ContactMessagesInbox({
   onDelete,
   isUpdating,
   isDeleting,
+  isReadOnly,
   sortKey,
   sortDirection,
   onSort,
@@ -152,6 +154,7 @@ export function ContactMessagesInbox({
             onDelete={onDelete}
             isUpdating={isUpdating}
             isDeleting={isDeleting}
+            isReadOnly={isReadOnly}
           />
         </div>
       </div>

@@ -10,6 +10,7 @@ type ContactMessageActionsProps = {
   onDelete: (message: ContactMessage) => void;
   isUpdating: boolean;
   isDeleting: boolean;
+  isReadOnly: boolean;
 };
 
 export function ContactMessageActions({
@@ -18,7 +19,23 @@ export function ContactMessageActions({
   onDelete,
   isUpdating,
   isDeleting,
+  isReadOnly,
 }: ContactMessageActionsProps) {
+  if (isReadOnly) {
+    return (
+      <p
+        className="mb-0 rounded-lg border px-3 py-2.5 text-center text-[10px]"
+        style={{
+          background: "var(--surface-soft)",
+          borderColor: "var(--border)",
+          color: "var(--text-muted)",
+        }}
+      >
+        Demo Mode · Message actions are unavailable.
+      </p>
+    );
+  }
+
   const isUnread = message.status === "unread";
 
   return (

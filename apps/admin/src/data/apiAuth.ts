@@ -69,6 +69,43 @@ export async function login({ email, password }: LoginData) {
   return data;
 }
 
+// Sign in specifically as Demo Admin.
+
+export async function loginAsDemo() {
+  const email = process.env.NEXT_PUBLIC_DEMO_EMAIL?.trim();
+  const password = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error("Demo login is currently unavailable.");
+  }
+
+  const supabase = createClient();
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    throw new Error("Demo login is currently unavailable. Please try again.");
+  }
+
+  if (!data.user) {
+    await supabase.auth.signOut();
+    throw new Error("Unable to authenticate the Demo account.");
+  }
+
+  const role = await ensureAdminAccess(data.user.id);
+
+  if (role !== ADMIN_APP_ROLES.DEMO_ADMIN) {
+    await supabase.auth.signOut();
+
+    throw new Error("The configured account is not a Demo Admin account.");
+  }
+
+  return data;
+}
+
 // Current authenticated user.
 
 export async function getCurrentUser() {
@@ -88,6 +125,49 @@ export async function getCurrentUser() {
   if (!data.user) return null;
 
   await ensureAdminAccess(data.user.id);
+
+  return data.user;
+}
+
+// Update the authenticated administrator's display name.
+
+export async function updateAdminProfile(fullName: string) {
+  const supabase = createClient();
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error("Unable to verify your account. Please sign in again.");
+  }
+
+  const role = await ensureAdminAccess(user.id);
+
+  if (role !== ADMIN_APP_ROLES.ADMIN) {
+    throw new Error("Profile updates are unavailable for Demo Admin.");
+  }
+
+  const normalizedName = fullName.trim();
+
+  if (!normalizedName) {
+    throw new Error("Please enter your name.");
+  }
+
+  if (normalizedName.length > 80) {
+    throw new Error("Name cannot exceed 80 characters.");
+  }
+
+  const { data, error } = await supabase.auth.updateUser({
+    data: {
+      full_name: normalizedName,
+    },
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
 
   return data.user;
 }

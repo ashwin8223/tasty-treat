@@ -4,9 +4,10 @@ import { getSettings } from "./apiSettings";
 
 export const settingsQueryKey = ["settings"] as const;
 
-export function useSettings() {
+export function useSettings(enabled = true) {
   return useQuery({
     queryKey: settingsQueryKey,
     queryFn: getSettings,
+    enabled,
   });
 }

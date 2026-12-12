@@ -1,6 +1,7 @@
 import type { QueryData } from "@supabase/supabase-js";
 
 import { createClient } from "@/data/supabase-client";
+import { getSupabaseMutationError } from "@/lib/utils/supabaseErrors";
 
 const TABLE_COLUMNS = "id, tableNumber, capacity, location, isAvailable";
 
@@ -53,7 +54,7 @@ export async function createTable(input: TableInput): Promise<TableRecord> {
       );
     }
 
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "create", "tables");
   }
 
   return data;
@@ -79,7 +80,7 @@ export async function updateTable({
       );
     }
 
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "update", "tables");
   }
 
   if (!data) {
@@ -101,6 +102,6 @@ export async function deleteTable(id: number): Promise<void> {
       );
     }
 
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "delete", "tables");
   }
 }

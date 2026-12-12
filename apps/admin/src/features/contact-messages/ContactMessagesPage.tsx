@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye } from "lucide-react";
+
 import { PageHeading } from "@/components/ui/PageHeading";
 
 import { ContactMessagesContent } from "./components/ContactMessagesContent";
@@ -27,16 +29,28 @@ export function ContactMessagesPage() {
     );
   }
 
-  if (contactMessages.access === "restricted") {
-    return <ContactMessagesPageState status="restricted" />;
-  }
-
   return (
     <div>
       <PageHeading
         title="Contact messages"
-        description="Review customer enquiries and reply directly through email."
+        description="Review customer enquiries and messages received through your website."
       />
+
+      {contactMessages.isReadOnly && (
+        <div
+          className="mb-5 flex items-center gap-2 rounded-lg border px-4 py-3 text-xs"
+          style={{
+            background: "var(--surface)",
+            borderColor: "var(--border)",
+            color: "var(--text-secondary)",
+          }}
+        >
+          <Eye size={15} />
+          <span>
+            Demo Mode · Contact messages are available in read-only mode.
+          </span>
+        </div>
+      )}
 
       <ContactMessagesContent {...contactMessages} />
     </div>

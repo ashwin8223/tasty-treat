@@ -25,6 +25,7 @@ type ContactMessagesContentProps = Pick<
   | "isFetching"
   | "isUpdating"
   | "isDeleting"
+  | "isReadOnly"
   | "handleSearchChange"
   | "handleStatusFilterChange"
   | "handleSort"
@@ -55,6 +56,7 @@ export function ContactMessagesContent({
   isFetching,
   isUpdating,
   isDeleting,
+  isReadOnly,
   handleSearchChange,
   handleStatusFilterChange,
   handleSort,
@@ -87,6 +89,7 @@ export function ContactMessagesContent({
         onDelete={setMessageToDelete}
         isUpdating={isUpdating}
         isDeleting={isDeleting}
+        isReadOnly={isReadOnly}
         sortKey={sortKey}
         sortDirection={sortDirection}
         onSort={handleSort}
@@ -104,12 +107,14 @@ export function ContactMessagesContent({
         handled manually through your email application.
       </p>
 
-      <DeleteContactMessageDialog
-        message={messageToDelete}
-        isPending={isDeleting}
-        onClose={() => setMessageToDelete(null)}
-        onConfirm={handleDeleteMessage}
-      />
+      {!isReadOnly && (
+        <DeleteContactMessageDialog
+          message={messageToDelete}
+          isPending={isDeleting}
+          onClose={() => setMessageToDelete(null)}
+          onConfirm={handleDeleteMessage}
+        />
+      )}
     </>
   );
 }

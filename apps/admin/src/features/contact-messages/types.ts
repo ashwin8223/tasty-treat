@@ -10,12 +10,7 @@ export type ContactMessage = {
   status: ContactMessageStatus;
 };
 
-export type ContactMessagesResult =
-  | {
-      access: "full";
-      messages: ContactMessage[];
-    }
-  | {
-      access: "restricted";
-      messages: [];
-    };
+export type ContactMessagesResult = {
+  access: "full" | "read_only";
+  messages: ContactMessage[];
+};

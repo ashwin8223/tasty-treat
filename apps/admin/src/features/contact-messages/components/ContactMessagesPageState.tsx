@@ -1,5 +1,3 @@
-import { Inbox } from "lucide-react";
-
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeading } from "@/components/ui/PageHeading";
 
@@ -11,9 +9,6 @@ type ContactMessagesPageStateProps =
       status: "error";
       errorMessage: string;
       onRetry: () => void;
-    }
-  | {
-      status: "restricted";
     };
 
 export function ContactMessagesPageState(props: ContactMessagesPageStateProps) {
@@ -21,7 +16,7 @@ export function ContactMessagesPageState(props: ContactMessagesPageStateProps) {
     <div>
       <PageHeading
         title="Contact messages"
-        description="Review and manage messages received from your customers."
+        description="Review customer enquiries and messages received through your website."
       />
 
       {props.status === "loading" && (
@@ -64,31 +59,6 @@ export function ContactMessagesPageState(props: ContactMessagesPageStateProps) {
           >
             Try again
           </button>
-        </div>
-      )}
-
-      {props.status === "restricted" && (
-        <div
-          className="rounded-xl border p-8 text-center"
-          style={{
-            background: "var(--surface)",
-            borderColor: "var(--border)",
-          }}
-        >
-          <Inbox
-            size={28}
-            className="mx-auto"
-            style={{ color: "var(--text-muted)" }}
-          />
-
-          <p className="mb-0 mt-3 text-sm font-semibold">Access restricted</p>
-
-          <p
-            className="mb-0 mt-1 text-xs"
-            style={{ color: "var(--text-muted)" }}
-          >
-            Contact messages are available to administrators only.
-          </p>
         </div>
       )}
     </div>

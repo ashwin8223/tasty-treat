@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, XCircle } from "lucide-react";
+import { Eye, XCircle } from "lucide-react";
 
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeading } from "@/components/ui/PageHeading";
@@ -27,7 +27,7 @@ export function CustomersPage() {
     refetch,
     isFetching,
 
-    isRestricted,
+    isReadOnly,
 
     selectedCustomer,
 
@@ -46,7 +46,7 @@ export function CustomersPage() {
         description="View customer profiles, purchase activity and reservation history."
       />
 
-      {isRestricted && !isLoading && !isError && (
+      {isReadOnly && !isLoading && !isError && (
         <div
           className="mb-5 flex items-center gap-2 rounded-lg border px-4 py-3 text-xs"
           style={{
@@ -55,8 +55,10 @@ export function CustomersPage() {
             color: "var(--text-secondary)",
           }}
         >
-          <Lock size={15} />
-          <span>Customer data is restricted in Demo Mode.</span>
+          <Eye size={15} />
+          <span>
+            Demo Mode · Customer information is available in read-only mode.
+          </span>
         </div>
       )}
 
@@ -107,7 +109,7 @@ export function CustomersPage() {
             Try again
           </button>
         </div>
-      ) : !isRestricted ? (
+      ) : (
         <CustomersContent
           customers={customers}
           filteredCustomers={filteredCustomers}
@@ -128,7 +130,7 @@ export function CustomersPage() {
           handleCloseCustomer={handleCloseCustomer}
           onRefresh={() => void refetch()}
         />
-      ) : null}
+      )}
     </div>
   );
 }

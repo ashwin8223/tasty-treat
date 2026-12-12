@@ -1,4 +1,5 @@
 import { createClient } from "@/data/supabase-client";
+import { getSupabaseMutationError } from "@/lib/utils/supabaseErrors";
 import type { Database } from "@/types/database.types";
 
 type MenuItemRow = Pick<
@@ -131,7 +132,7 @@ export async function createMenuItem(
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "create", "menu items");
   }
 
   return data;
@@ -153,7 +154,7 @@ export async function updateMenuItem({
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "update", "menu items");
   }
 
   return data;
@@ -162,7 +163,12 @@ export async function updateMenuItem({
 export async function deleteMenuItem(id: number): Promise<void> {
   const supabase = createClient();
 
-  const { error } = await supabase.from("menu").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("menu")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
     if (error.code === "23503") {
@@ -171,6 +177,10 @@ export async function deleteMenuItem(id: number): Promise<void> {
       );
     }
 
-    throw new Error(error.message);
+    throw getSupabaseMutationError(error, "delete", "menu items");
+  }
+
+  if (!data) {
+    throw new Error("Demo Mode is read-only. You cannot delete menu items.");
   }
 }

@@ -36,12 +36,7 @@ export type Customer = {
   lastOrderAt: string | null;
 };
 
-export type CustomersResult =
-  | {
-      access: "full";
-      customers: Customer[];
-    }
-  | {
-      access: "restricted";
-      customers: [];
-    };
+export type CustomersResult = {
+  access: "full" | "read_only";
+  customers: Customer[];
+};

@@ -2,7 +2,8 @@
 
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { login } from "@/data/apiAuth";
+
+import { login, loginAsDemo } from "@/data/apiAuth";
 
 const ADMIN_ACCESS_ERROR =
   "This account is not authorized to access the Admin application.";
@@ -11,7 +12,7 @@ const ROLE_VERIFICATION_ERROR =
   "Your Admin access could not be verified. Please try again.";
 
 export function useLogin() {
-  const { mutate: signIn, isPending } = useMutation({
+  const loginMutation = useMutation({
     mutationFn: login,
 
     onSuccess: () => {
@@ -41,8 +42,27 @@ export function useLogin() {
     },
   });
 
+  const demoLoginMutation = useMutation({
+    mutationFn: loginAsDemo,
+
+    onSuccess: () => {
+      toast.success("Welcome to the Tasty Treat Demo!");
+    },
+
+    onError: (error) => {
+      console.error("Demo login error:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to access Demo Mode. Please try again.",
+      );
+    },
+  });
+
   return {
-    signIn,
-    isPending,
+    signIn: loginMutation.mutate,
+    signInAsDemo: demoLoginMutation.mutate,
+    isPending: loginMutation.isPending || demoLoginMutation.isPending,
   };
 }

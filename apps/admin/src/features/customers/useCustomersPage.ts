@@ -15,7 +15,7 @@ export function useCustomersPage() {
   const customersQuery = useCustomers();
 
   const customers = customersQuery.data?.customers ?? EMPTY_CUSTOMERS;
-  const isRestricted = customersQuery.data?.access === "restricted";
+  const isReadOnly = customersQuery.data?.access === "read_only";
 
   const table = useCustomersTable({ customers });
 
@@ -35,7 +35,7 @@ export function useCustomersPage() {
     ...table,
 
     customers,
-    isRestricted,
+    isReadOnly,
 
     selectedCustomer,
 

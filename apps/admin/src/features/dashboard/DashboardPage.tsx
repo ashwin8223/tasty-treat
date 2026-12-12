@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { StatCard } from "@/components/ui/StatCard";
+import { useCurrentUser } from "@/features/auth/useCurrentUser";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 import { OrderMixChart } from "./components/OrderMixChart";
@@ -21,6 +22,8 @@ export function DashboardPage() {
 
   const [period, setPeriod] = useState<RevenuePeriod>(7);
 
+  const { data: user } = useCurrentUser();
+
   const dashboardQuery = useDashboard();
   const revenueQuery = useDashboardRevenue(period);
 
@@ -34,16 +37,14 @@ export function DashboardPage() {
     void Promise.all([dashboardQuery.refetch(), revenueQuery.refetch()]);
   }
 
-  const today = new Date();
+  const metadata = user?.user_metadata;
 
-  const greeting =
-    today.getHours() < 12
-      ? "Good morning"
-      : today.getHours() < 18
-        ? "Good afternoon"
-        : "Good evening";
+  const adminName =
+    (typeof metadata?.full_name === "string" && metadata.full_name.trim()) ||
+    (typeof metadata?.name === "string" && metadata.name.trim()) ||
+    (user?.email ? user.email.split("@")[0] : "Admin");
 
-  const formattedDate = today
+  const formattedDate = new Date()
     .toLocaleDateString("en-US", {
       weekday: "long",
       day: "numeric",
@@ -67,7 +68,8 @@ export function DashboardPage() {
             className="m-0 text-xl font-extrabold tracking-tight sm:text-2xl"
             style={{ fontFamily: "Manrope, sans-serif" }}
           >
-            {greeting}, Owner <span style={{ color: "var(--accent)" }}>✦</span>
+            Welcome, {adminName}{" "}
+            <span style={{ color: "var(--accent)" }}>✦</span>
           </h2>
 
           <p
