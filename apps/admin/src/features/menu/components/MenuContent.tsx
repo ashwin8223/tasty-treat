@@ -27,6 +27,8 @@ type MenuContentProps = Pick<
   | "itemToDelete"
   | "isUpdating"
   | "isDeleting"
+  | "isReadOnly"
+  | "roleVerified"
   | "handleSearchChange"
   | "handlePageSizeChange"
   | "openEditDialog"
@@ -52,6 +54,8 @@ export function MenuContent({
   itemToDelete,
   isUpdating,
   isDeleting,
+  isReadOnly,
+  roleVerified,
   handleSearchChange,
   handlePageSizeChange,
   openEditDialog,
@@ -83,6 +87,8 @@ export function MenuContent({
           search={search}
           isUpdating={isUpdating}
           isDeleting={isDeleting}
+          isReadOnly={isReadOnly}
+          roleVerified={roleVerified}
           onToggleAvailability={toggleAvailability}
           onEdit={openEditDialog}
           onDelete={setItemToDelete}

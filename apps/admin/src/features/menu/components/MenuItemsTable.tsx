@@ -15,6 +15,8 @@ type MenuItemsTableProps = {
   search: string;
   isUpdating: boolean;
   isDeleting: boolean;
+  isReadOnly: boolean;
+  roleVerified: boolean;
   onToggleAvailability: (item: MenuItem) => void;
   onEdit: (item: MenuItem) => void;
   onDelete: (item: MenuItem) => void;
@@ -25,10 +27,14 @@ export function MenuItemsTable({
   search,
   isUpdating,
   isDeleting,
+  isReadOnly,
+  roleVerified,
   onToggleAvailability,
   onEdit,
   onDelete,
 }: MenuItemsTableProps) {
+  const actionsDisabled = !roleVerified || isReadOnly;
+
   return (
     <DataTable
       headings={[
@@ -79,36 +85,49 @@ export function MenuItemsTable({
 
             <TableCell>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <button
-                  type="button"
-                  onClick={() => onToggleAvailability(item)}
-                  disabled={isUpdating}
-                  className="text-[10px] font-bold disabled:opacity-50"
-                  style={{ color: "var(--accent)" }}
-                >
-                  Mark {item.isAvailable === true ? "unavailable" : "available"}
-                </button>
+                {isReadOnly && roleVerified ? (
+                  <span
+                    className="text-[10px] font-semibold"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    Read-only in Demo Mode
+                  </span>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onToggleAvailability(item)}
+                      disabled={!roleVerified || isUpdating}
+                      className="text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      Mark{" "}
+                      {item.isAvailable === true ? "unavailable" : "available"}
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => onEdit(item)}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold"
-                  style={{ color: "var(--accent)" }}
-                  aria-label={`Edit ${item.name ?? "menu item"}`}
-                >
-                  <Pencil size={12} /> Edit
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => onEdit(item)}
+                      disabled={actionsDisabled}
+                      className="inline-flex items-center gap-1 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{ color: "var(--accent)" }}
+                      aria-label={`Edit ${item.name ?? "menu item"}`}
+                    >
+                      <Pencil size={12} /> Edit
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => onDelete(item)}
-                  disabled={isDeleting}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40"
-                  style={{ color: "var(--accent)" }}
-                  aria-label={`Delete ${item.name ?? "menu item"}`}
-                >
-                  <Trash2 size={12} /> Delete
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(item)}
+                      disabled={actionsDisabled || isDeleting}
+                      className="inline-flex items-center gap-1 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{ color: "var(--accent)" }}
+                      aria-label={`Delete ${item.name ?? "menu item"}`}
+                    >
+                      <Trash2 size={12} /> Delete
+                    </button>
+                  </>
+                )}
               </div>
             </TableCell>
           </tr>

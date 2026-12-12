@@ -151,10 +151,16 @@ export async function updateMenuItem({
     .select(
       "id, name, description, categoryId, price, ingredients, dietaryType, isAvailable, isFeatured, image",
     )
-    .single();
+    .maybeSingle();
 
   if (error) {
     throw getSupabaseMutationError(error, "update", "menu items");
+  }
+
+  if (!data) {
+    throw new Error(
+      "This menu item could not be updated. Your account may not have permission to make this change, or the item may no longer exist.",
+    );
   }
 
   return data;
