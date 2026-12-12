@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Select } from "@/components/ui/Select";
 
-import { pageSizeOptions } from "../reservationUtils";
+import { pageSizeOptions } from "../utils/reservationUtils";
 
 type ReservationsPaginationProps = {
   page: number;

@@ -3,7 +3,7 @@
 import { Panel } from "@/components/ui/Panel";
 import { SearchInput } from "@/components/ui/SearchInput";
 
-import type { useMenuPage } from "../useMenuPage";
+import type { useMenuPage } from "../hooks/useMenuPage";
 
 import { DeleteMenuItemDialog } from "./DeleteMenuItemDialog";
 import { MenuItemFormDialog } from "./MenuItemFormDialog";

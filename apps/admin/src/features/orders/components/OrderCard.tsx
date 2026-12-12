@@ -1,6 +1,6 @@
-import type { UpdatableOrderStatus } from "../apiOrders";
-import { formatCurrency } from "../orderUtils";
-import { StatusBadge } from "../StatusBadge";
+import type { UpdatableOrderStatus } from "../types";
+import { formatCurrency } from "../utils/orderUtils";
+import { StatusBadge } from "./StatusBadge";
 import type { Order } from "../types";
 
 import { OrderStatusSelect } from "./OrderStatusSelect";

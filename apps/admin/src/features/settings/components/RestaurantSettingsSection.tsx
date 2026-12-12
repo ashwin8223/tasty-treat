@@ -4,13 +4,13 @@ import { useEffect } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { Save } from "lucide-react";
 
-import { useSaveSettings } from "../useSaveSettings";
+import { useSaveSettings } from "../hooks/useSaveSettings";
 import {
   EMPTY_SETTINGS,
   toFormValues,
   toSettingsInput,
-} from "../settingsFormUtils";
-import type { SettingsRecord } from "../apiSettings";
+} from "../utils/settingsFormUtils";
+import type { SettingsRecord } from "../api/apiSettings";
 import type { SettingsFormValues } from "../types";
 
 import { DeliveryPreferencesPanel } from "./DeliveryPreferencesPanel";

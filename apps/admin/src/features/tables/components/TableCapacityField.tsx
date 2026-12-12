@@ -5,7 +5,7 @@ import type { TableFormValues } from "../types";
 
 import { Select } from "@/components/ui/Select";
 
-import { getCapacityOptions } from "../tableFormOptions";
+import { getCapacityOptions } from "../utils/tableFormOptions";
 import { TableFormGroup } from "./TableFormGroup";
 
 type TableCapacityFieldProps = {

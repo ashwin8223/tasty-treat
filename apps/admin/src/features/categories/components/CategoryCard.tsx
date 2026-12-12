@@ -1,6 +1,6 @@
 import { Pencil, Tags, Trash2 } from "lucide-react";
 
-import type { Category } from "@/features/categories/apiCategories";
+import type { Category } from "@/features/categories/types";
 import { SoftBadge } from "@/components/ui/SoftBadge";
 
 type CategoryCardProps = {

@@ -6,7 +6,7 @@ import { PageHeading } from "@/components/ui/PageHeading";
 
 import { ContactMessagesContent } from "./components/ContactMessagesContent";
 import { ContactMessagesPageState } from "./components/ContactMessagesPageState";
-import { useContactMessagesPage } from "./useContactMessagesPage";
+import { useContactMessagesPage } from "./hooks/useContactMessagesPage";
 
 export function ContactMessagesPage() {
   const contactMessages = useContactMessagesPage();

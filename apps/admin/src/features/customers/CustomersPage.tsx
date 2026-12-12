@@ -6,7 +6,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeading } from "@/components/ui/PageHeading";
 
 import { CustomersContent } from "./components/CustomersContent";
-import { useCustomersPage } from "./useCustomersPage";
+import { useCustomersPage } from "./hooks/useCustomersPage";
 
 export function CustomersPage() {
   const {

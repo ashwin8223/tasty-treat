@@ -3,7 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 
-import { statusOptions, type StatusFilter } from "../orderUtils";
+import { statusOptions, type StatusFilter } from "../utils/orderUtils";
 
 type OrdersFiltersProps = {
   search: string;

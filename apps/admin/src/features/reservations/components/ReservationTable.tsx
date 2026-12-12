@@ -10,9 +10,9 @@ import { TableCell } from "@/components/ui/TableCell";
 import { ReservationsPagination } from "./ReservationsPagination";
 import { ReservationStatusBadge } from "./ReservationStatusBadge";
 
-import { reservationStatusOptions } from "../reservationUtils";
+import { reservationStatusOptions } from "../utils/reservationUtils";
 
-import type { ReservationStatusFilter } from "../reservationUtils";
+import type { ReservationStatusFilter } from "../utils/reservationUtils";
 import type { Reservation } from "../types";
 
 type SortKey = "id" | "guest" | "date" | "party" | "table" | "status";

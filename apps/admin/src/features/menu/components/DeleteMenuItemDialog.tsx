@@ -7,7 +7,7 @@ import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
-import type { MenuItem } from "../apiMenu";
+import type { MenuItem } from "../api/apiMenu";
 
 type DeleteMenuItemDialogProps = {
   item: MenuItem;

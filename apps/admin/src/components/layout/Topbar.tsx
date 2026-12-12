@@ -2,10 +2,10 @@
 
 import { Menu } from "lucide-react";
 
-import { TopbarNotifications } from "./topbar/TopbarNotifications";
-import { TopbarProfile } from "./topbar/TopbarProfile";
-import { TopbarSearch } from "./topbar/TopbarSearch";
-import { TopbarThemeToggle } from "./topbar/TopbarThemeToggle";
+import { TopbarNotifications } from "./topbar/components/TopbarNotifications";
+import { TopbarProfile } from "./topbar/components/TopbarProfile";
+import { TopbarSearch } from "./topbar/components/TopbarSearch";
+import { TopbarThemeToggle } from "./topbar/components/TopbarThemeToggle";
 
 type TopbarProps = {
   onMenuClick: () => void;

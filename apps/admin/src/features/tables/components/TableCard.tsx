@@ -2,7 +2,7 @@ import { Armchair, Pencil, Trash2 } from "lucide-react";
 
 import { SoftBadge } from "@/components/ui/SoftBadge";
 
-import type { TableRecord } from "../apiTables";
+import type { TableRecord } from "../api/apiTables";
 
 type TableCardProps = {
   table: TableRecord;

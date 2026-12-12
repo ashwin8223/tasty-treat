@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import { Save } from "lucide-react";
 
-import { useTables } from "../../tables/useTables";
-import { useAvailableTables } from "../useAvailableTables";
-import { useUpdateReservationTables } from "../useUpdateReservationTables";
+import { useTables } from "@/features/tables/hooks/useTables";
+import { useAvailableTables } from "../hooks/useAvailableTables";
+import { useUpdateReservationTables } from "../hooks/useUpdateReservationTables";
 
 import type { Reservation } from "../types";
 

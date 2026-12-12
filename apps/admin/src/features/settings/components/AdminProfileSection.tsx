@@ -5,8 +5,8 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { Save, UserRound } from "lucide-react";
 
 import { Panel } from "@/components/ui/Panel";
-import { useCurrentUser } from "@/features/auth/useCurrentUser";
-import { useUpdateAdminProfile } from "../useUpdateAdminProfile";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { useUpdateAdminProfile } from "../hooks/useUpdateAdminProfile";
 
 type ProfileFormValues = {
   fullName: string;

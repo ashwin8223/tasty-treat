@@ -4,7 +4,7 @@ import { ContactMessagesInbox } from "./ContactMessagesInbox";
 import { ContactMessagesSummary } from "./ContactMessagesSummary";
 import { DeleteContactMessageDialog } from "./DeleteContactMessageDialog";
 
-import type { useContactMessagesPage } from "../useContactMessagesPage";
+import type { useContactMessagesPage } from "../hooks/useContactMessagesPage";
 
 type ContactMessagesContentProps = Pick<
   ReturnType<typeof useContactMessagesPage>,

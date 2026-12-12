@@ -9,11 +9,12 @@ import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
-import type { MenuItem, MenuCategoryOption } from "../apiMenu";
-import { deleteMenuImage, uploadMenuImage } from "../menuStorage";
-import { getDefaultValues, type MenuFormValues } from "../menuFormTypes";
-import { useCreateMenuItem } from "../useCreateMenuItem";
-import { useUpdateMenuItem } from "../useUpdateMenuItem";
+import type { MenuItem, MenuCategoryOption } from "../api/apiMenu";
+import { deleteMenuImage, uploadMenuImage } from "../api/menuStorage";
+import type { MenuFormValues } from "../types";
+import { getDefaultValues } from "../utils/menuFormUtils";
+import { useCreateMenuItem } from "../hooks/useCreateMenuItem";
+import { useUpdateMenuItem } from "../hooks/useUpdateMenuItem";
 import { MenuItemFormFields } from "./MenuItemFormFields";
 
 type MenuItemFormDialogProps = {

@@ -1,6 +1,6 @@
 import { Globe2, Pencil, Trash2 } from "lucide-react";
 
-import type { Cuisine } from "../apiCuisines";
+import type { Cuisine } from "../types";
 
 type CuisineCardProps = {
   cuisine: Cuisine;

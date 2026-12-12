@@ -5,10 +5,7 @@ import { Eye, EyeOff, LockKeyhole, Mail, MoveRight } from "lucide-react";
 import Link from "next/link";
 import { useForm, type SubmitHandler } from "react-hook-form";
 
-export type LoginCredentials = {
-  email: string;
-  password: string;
-};
+import type { LoginCredentials } from "../types";
 
 type LoginFormProps = {
   isPending: boolean;

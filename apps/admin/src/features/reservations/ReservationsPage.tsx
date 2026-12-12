@@ -9,9 +9,8 @@ import { ReservationManagementPanel } from "./components/ReservationManagementPa
 import { ReservationsStats } from "./components/ReservationsStats";
 import { ReservationsTable } from "./components/ReservationTable";
 
-import { useReservationTable } from "./useReservationTable";
-import { useReservations } from "./useReservations";
-
+import { useReservationTable } from "./hooks/useReservationTable";
+import { useReservations } from "./hooks/useReservations";
 import type { Reservation } from "./types";
 
 const EMPTY_RESERVATIONS: Reservation[] = [];

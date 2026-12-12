@@ -7,7 +7,7 @@ import { PageHeading } from "@/components/ui/PageHeading";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 
 import { MenuContent } from "./components/MenuContent";
-import { useMenuPage } from "./useMenuPage";
+import { useMenuPage } from "./hooks/useMenuPage";
 
 export function MenuPage() {
   const menu = useMenuPage();

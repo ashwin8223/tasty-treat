@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, LockKeyhole, Mail } from "lucide-react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 
-import { useRequestPasswordReset } from "./useResetPassword";
+import { useRequestPasswordReset } from "./hooks/useResetPassword";
 
 type ForgotPasswordValues = {
   email: string;

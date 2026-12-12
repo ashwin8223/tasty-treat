@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CircleHelp, Loader2, LogOut } from "lucide-react";
 
-import { useLogout } from "@/features/auth/useLogout";
+import { useLogout } from "@/features/auth/hooks/useLogout";
 
 type SidebarFooterProps = {
   collapsed: boolean;

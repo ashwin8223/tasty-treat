@@ -10,7 +10,7 @@ import { ReservationDetails } from "./ReservationDetails";
 import { ReservationStatusSection } from "./ReservationStatusSection";
 import { ReservationTableAssignment } from "./ReservationTableAssignment";
 
-import { useReservationRole } from "../useReservationRole";
+import { useReservationRole } from "../hooks/useReservationRole";
 
 import type { Reservation } from "../types";
 

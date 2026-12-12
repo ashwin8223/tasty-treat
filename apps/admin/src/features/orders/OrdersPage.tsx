@@ -5,7 +5,7 @@ import { Lock, XCircle } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 import { OrdersContent } from "./components/OrdersContent";
-import { useOrdersPage } from "./useOrdersPage";
+import { useOrdersPage } from "./hooks/useOrdersPage";
 
 export function OrdersPage() {
   const {

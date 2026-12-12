@@ -1,7 +1,7 @@
 import { Panel } from "@/components/ui/Panel";
 import { SearchInput } from "@/components/ui/SearchInput";
 
-import type { TableRecord } from "../apiTables";
+import type { TableRecord } from "../api/apiTables";
 import { TableCard } from "./TableCard";
 import { TablesPagination } from "./TablesPagination";
 

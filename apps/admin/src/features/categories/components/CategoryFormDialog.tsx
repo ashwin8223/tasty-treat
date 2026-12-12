@@ -9,7 +9,7 @@ import type {
   Category,
   CategoryInput,
   CuisineOption,
-} from "@/features/categories/apiCategories";
+} from "@/features/categories/types";
 import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";

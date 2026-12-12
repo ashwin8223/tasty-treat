@@ -5,8 +5,8 @@ import { Controller } from "react-hook-form";
 
 import { Select, type SelectOption } from "@/components/ui/Select";
 
-import type { MenuCategoryOption, MenuItem } from "../apiMenu";
-import type { DietaryType, MenuFormValues } from "../menuFormTypes";
+import type { MenuCategoryOption, MenuItem } from "../api/apiMenu";
+import type { DietaryType, MenuFormValues } from "../types";
 import { MenuFormField } from "./MenuFormField";
 import { MenuImageField } from "./MenuImageField";
 

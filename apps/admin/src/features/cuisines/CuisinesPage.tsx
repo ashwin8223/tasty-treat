@@ -7,7 +7,7 @@ import { PageHeading } from "@/components/ui/PageHeading";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 
 import { CuisinesContent } from "./components/CuisinesContent";
-import { useCuisinesPage } from "./useCuisinesPage";
+import { useCuisinesPage } from "./hooks/useCuisinesPage";
 
 export function CuisinesPage() {
   const cuisines = useCuisinesPage();

@@ -1,7 +1,7 @@
 import { Select, type SelectOption } from "@/components/ui/Select";
 
-import type { UpdatableOrderStatus } from "../apiOrders";
-import { editableStatusOptions } from "../orderUtils";
+import type { UpdatableOrderStatus } from "../types";
+import { editableStatusOptions } from "../utils/orderUtils";
 import type { Order, OrderStatus } from "../types";
 
 type OrderStatusSelectProps = {

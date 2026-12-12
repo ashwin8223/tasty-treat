@@ -5,7 +5,10 @@ import type { TableFormValues } from "../types";
 
 import { Select } from "@/components/ui/Select";
 
-import { LOCATION_OPTIONS, getCapacityOptions } from "../tableFormOptions";
+import {
+  LOCATION_OPTIONS,
+  getCapacityOptions,
+} from "../utils/tableFormOptions";
 import { TableFormGroup } from "./TableFormGroup";
 
 type TableDiningCategoryFieldProps = {

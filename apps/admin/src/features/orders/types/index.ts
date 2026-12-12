@@ -28,3 +28,5 @@ export type Order = {
   paymentStatus: string;
   items: OrderItem[];
 };
+
+export type UpdatableOrderStatus = Exclude<OrderStatus, "Unknown">;

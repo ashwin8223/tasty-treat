@@ -6,11 +6,11 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 
-import type { TableRecord } from "./apiTables";
+import type { TableRecord } from "./api/apiTables";
 
-import { useTables } from "./useTables";
-import { useTablesTable } from "./useTablesTable";
-import { useTablesManagement } from "./useTablesManagement";
+import { useTables } from "./hooks/useTables";
+import { useTablesTable } from "./hooks/useTablesTable";
+import { useTablesManagement } from "./hooks/useTablesManagement";
 
 import { TableSummary } from "./components/TableSummary";
 import { TablesList } from "./components/TablesList";

@@ -8,17 +8,17 @@ import { Panel } from "@/components/ui/Panel";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { canManageAdminData } from "@/lib/auth/roles";
-import { useCurrentUserRole } from "@/features/auth/useCurrentUserRole";
+import { useCurrentUserRole } from "@/features/auth/hooks/useCurrentUserRole";
 
-import type { Category } from "./apiCategories";
+import type { Category } from "./types";
 
 import { CategoryCard } from "./components/CategoryCard";
 import { CategoryFormDialog } from "./components/CategoryFormDialog";
 import { CategoriesPagination } from "./components/CategoriesPagination";
 import { DeleteCategoryDialog } from "./components/DeleteCategoryDialog";
-import { useCategories } from "./useCategories";
-import { useCategoriesManagement } from "./useCategoriesManagement";
-import { useCategoriesTable } from "./useCategoriesTable";
+import { useCategories } from "./hooks/useCategories";
+import { useCategoriesManagement } from "./hooks/useCategoriesManagement";
+import { useCategoriesTable } from "./hooks/useCategoriesTable";
 
 const EMPTY_CATEGORIES: Category[] = [];
 

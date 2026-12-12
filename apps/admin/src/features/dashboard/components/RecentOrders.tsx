@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 import { formatCurrency } from "@/lib/utils/formatCurrency";
-import { StatusBadge } from "@/features/orders/StatusBadge";
+import { StatusBadge } from "@/features/orders/components/StatusBadge";
 
 import type { DashboardRecentOrder } from "../types";
 

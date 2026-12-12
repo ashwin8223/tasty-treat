@@ -5,7 +5,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { ShieldCheck } from "lucide-react";
 
 import { Panel } from "@/components/ui/Panel";
-import { useUpdatePassword } from "@/features/auth/useUpdatePassword";
+import { useUpdatePassword } from "@/features/auth/hooks/useUpdatePassword";
 
 import { PasswordField } from "./PasswordField";
 

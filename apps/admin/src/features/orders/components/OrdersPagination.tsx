@@ -4,7 +4,7 @@ import { Select } from "@/components/ui/Select";
 
 import type { SelectOption } from "@/components/ui/Select";
 
-import { pageSizeOptions } from "../orderUtils";
+import { pageSizeOptions } from "../utils/orderUtils";
 
 type OrdersPaginationProps = {
   page: number;

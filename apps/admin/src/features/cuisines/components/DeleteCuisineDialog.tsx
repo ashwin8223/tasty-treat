@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { AlertTriangle, LoaderCircle, Trash2 } from "lucide-react";
 
-import type { Cuisine } from "../apiCuisines";
+import type { Cuisine } from "../types";
 import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";

@@ -8,7 +8,7 @@ import { SoftBadge } from "@/components/ui/SoftBadge";
 import { TableCell } from "@/components/ui/TableCell";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
-import type { MenuItem } from "../apiMenu";
+import type { MenuItem } from "../api/apiMenu";
 
 type MenuItemsTableProps = {
   items: MenuItem[];

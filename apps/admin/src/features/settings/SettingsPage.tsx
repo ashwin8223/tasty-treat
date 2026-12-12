@@ -5,12 +5,12 @@ import { Lock } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { PageHeading } from "@/components/ui/PageHeading";
 import { ADMIN_APP_ROLES } from "@/lib/auth/roles";
-import { useCurrentUserRole } from "@/features/auth/useCurrentUserRole";
+import { useCurrentUserRole } from "@/features/auth/hooks/useCurrentUserRole";
 
 import { AdminProfileSection } from "./components/AdminProfileSection";
 import { RestaurantSettingsSection } from "./components/RestaurantSettingsSection";
 import { SecuritySettingsSection } from "./components/SecuritySettingsSection";
-import { useSettings } from "./useSettings";
+import { useSettings } from "./hooks/useSettings";
 
 export function SettingsPage() {
   const {

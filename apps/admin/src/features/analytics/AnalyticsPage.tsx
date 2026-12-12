@@ -21,7 +21,7 @@ import { PeakOrderingHours } from "./components/PeakOrderingHours";
 import { ReservationActivityChart } from "./components/ReservationActivityChart";
 import { RevenuePerformanceChart } from "./components/RevenuePerformanceChart";
 import { TopSellingItemsChart } from "./components/TopSellingItemsChart";
-import { useAnalytics } from "./useAnalytics";
+import { useAnalytics } from "./hooks/useAnalytics";
 
 import type { AnalyticsPeriod } from "./types";
 

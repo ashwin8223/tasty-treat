@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { ADMIN_APP_ROLES } from "@/lib/auth/roles";
-import { useCurrentUserRole } from "@/features/auth/useCurrentUserRole";
+import { useCurrentUserRole } from "@/features/auth/hooks/useCurrentUserRole";
 
 import { DemoWelcomeDialog } from "./DemoWelcomeDialog";
 

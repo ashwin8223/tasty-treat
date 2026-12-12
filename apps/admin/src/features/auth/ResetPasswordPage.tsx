@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 
-import { useCompletePasswordReset } from "./useCompletePasswordReset";
+import { useCompletePasswordReset } from "./hooks/useCompletePasswordReset";
 
 type ResetPasswordValues = {
   password: string;

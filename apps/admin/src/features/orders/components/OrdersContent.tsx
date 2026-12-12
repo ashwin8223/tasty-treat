@@ -6,9 +6,9 @@ import { OrdersPagination } from "./OrdersPagination";
 import { OrdersSummary } from "./OrdersSummary";
 import { OrdersTable } from "./OrdersTable";
 
-import type { OrdersSortKey } from "../useOrdersPage";
+import type { OrdersSortKey } from "../hooks/useOrdersPage";
 import type { Order } from "../types";
-import type { StatusFilter } from "../orderUtils";
+import type { StatusFilter } from "../utils/orderUtils";
 
 type OrdersContentProps = {
   orders: Order[];
@@ -38,7 +38,7 @@ type OrdersContentProps = {
   onSort: (key: OrdersSortKey) => void;
   onStatusChange: (
     orderId: number,
-    status: import("../apiOrders").UpdatableOrderStatus,
+    status: import("../types").UpdatableOrderStatus,
   ) => void;
 };
 

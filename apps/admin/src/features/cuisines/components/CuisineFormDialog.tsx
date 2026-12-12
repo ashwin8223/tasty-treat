@@ -8,7 +8,7 @@ import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useEscapeKey } from "@/hooks/useEscapeKey";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
-import type { Cuisine } from "../apiCuisines";
+import type { Cuisine } from "../types";
 
 type CuisineFormValues = {
   name: string;

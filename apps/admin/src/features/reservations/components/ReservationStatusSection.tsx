@@ -2,7 +2,7 @@
 
 import { Select } from "@/components/ui/Select";
 
-import { useUpdateReservationStatus } from "../useUpdateReservationStatus";
+import { useUpdateReservationStatus } from "../hooks/useUpdateReservationStatus";
 
 import type { Reservation, UpdatableReservationStatus } from "../types";
 

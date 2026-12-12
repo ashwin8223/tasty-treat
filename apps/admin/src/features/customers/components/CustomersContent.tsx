@@ -13,7 +13,7 @@ import { CustomerDetailsPanel } from "./CustomerDetailsPanel";
 import { CustomersPagination } from "./CustomersPagination";
 import { CustomersSummary } from "./CustomersSummary";
 
-import type { useCustomersPage } from "../useCustomersPage";
+import type { useCustomersPage } from "../hooks/useCustomersPage";
 
 type CustomersContentProps = Pick<
   ReturnType<typeof useCustomersPage>,

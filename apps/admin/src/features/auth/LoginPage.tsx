@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 
 import { useTheme } from "@/components/providers/ThemeContext";
-import { useLogin } from "./useLogin";
+import { useLogin } from "./hooks/useLogin";
 
 import { LoginBrand } from "./components/LoginBrand";
 import { DemoLoginButton } from "./components/DemoLoginButton";
-import { LoginForm, type LoginCredentials } from "./components/LoginForm";
+import { LoginForm } from "./components/LoginForm";
+import type { LoginCredentials } from "./types";
 import { LoginThemeToggle } from "./components/LoginThemeToggle";
 
 export function LoginPage() {

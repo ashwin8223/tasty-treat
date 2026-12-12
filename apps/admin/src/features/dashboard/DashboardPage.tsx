@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { StatCard } from "@/components/ui/StatCard";
-import { useCurrentUser } from "@/features/auth/useCurrentUser";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 import { OrderMixChart } from "./components/OrderMixChart";
 import { RecentOrders } from "./components/RecentOrders";
 import { RevenueChart } from "./components/RevenueChart";
 import { TopItems } from "./components/TopItems";
-import { useDashboard, useDashboardRevenue } from "./useDashboard";
+import { useDashboard, useDashboardRevenue } from "./hooks/useDashboard";
 
 import type { RevenuePeriod } from "./types";
 

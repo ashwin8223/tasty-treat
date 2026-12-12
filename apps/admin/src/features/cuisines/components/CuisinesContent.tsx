@@ -3,7 +3,7 @@
 import { Panel } from "@/components/ui/Panel";
 import { SearchInput } from "@/components/ui/SearchInput";
 
-import type { useCuisinesPage } from "../useCuisinesPage";
+import type { useCuisinesPage } from "../hooks/useCuisinesPage";
 
 import { CuisineCard } from "./CuisineCard";
 import { CuisineFormDialog } from "./CuisineFormDialog";
