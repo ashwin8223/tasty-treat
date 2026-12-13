@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { normalizeAdminAppRole } from "@/lib/auth/roles";
+import { ADMIN_APP_ROLES, normalizeAdminAppRole } from "@/lib/auth/roles";
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -41,6 +41,8 @@ export async function proxy(request: NextRequest) {
 
   const isLoginPage = pathname === "/login";
   const isForgotPasswordPage = pathname === "/forgot-password";
+  const isResetPasswordPage = pathname === "/reset-password";
+  const isPasswordRecoveryPage = isForgotPasswordPage || isResetPasswordPage;
   const isUnauthorizedPage = pathname === "/unauthorized";
   const isAuthErrorPage = pathname === "/auth-error";
   const isAuthCallback = pathname === "/auth/callback";
@@ -108,6 +110,21 @@ export async function proxy(request: NextRequest) {
 
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/unauthorized";
+    redirectUrl.search = "";
+
+    const response = NextResponse.redirect(redirectUrl);
+
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      response.cookies.set(cookie);
+    });
+
+    return response;
+  }
+
+  // The shared Demo Admin account must never access password recovery pages.
+  if (userRole === ADMIN_APP_ROLES.DEMO_ADMIN && isPasswordRecoveryPage) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/";
     redirectUrl.search = "";
 
     const response = NextResponse.redirect(redirectUrl);

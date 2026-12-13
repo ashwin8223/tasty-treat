@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { createClient } from "@/data/supabase-server";
-import { normalizeAdminAppRole } from "@/lib/auth/roles";
+import { ADMIN_APP_ROLES, normalizeAdminAppRole } from "@/lib/auth/roles";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -78,13 +78,23 @@ export async function GET(request: NextRequest) {
 
   const role = normalizeAdminAppRole(roleData?.role);
 
-  // Both admin and demo_admin can access the Admin application.
-  // Their different permissions are enforced separately.
   if (role === null) {
     await signOutUser();
 
     return redirectToLogin();
   }
 
+  // Demo Admin accounts must never receive password recovery sessions.
+  if (
+    role === ADMIN_APP_ROLES.DEMO_ADMIN &&
+    nextUrl.pathname === "/reset-password"
+  ) {
+    await signOutUser();
+
+    return redirectToLogin();
+  }
+
+  // Both admin and demo_admin can access the Admin application.
+  // Their different permissions are enforced separately.
   return NextResponse.redirect(nextUrl);
 }

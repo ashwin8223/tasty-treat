@@ -265,11 +265,23 @@ export async function updatePassword(
 
 // Request password recovery email.
 
+// Request password recovery email.
+// The shared Demo Admin account cannot request password recovery.
+
 export async function requestPasswordReset(email: string) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const demoEmail = process.env.NEXT_PUBLIC_DEMO_EMAIL?.trim().toLowerCase();
+
+  if (demoEmail && normalizedEmail === demoEmail) {
+    throw new Error(
+      "Password recovery is unavailable for the public Demo Admin account.",
+    );
+  }
+
   const supabase = createClient();
 
   const { data, error } = await supabase.auth.resetPasswordForEmail(
-    email.trim(),
+    normalizedEmail,
     {
       redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
     },
