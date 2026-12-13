@@ -57,7 +57,7 @@ export function LoginForm({ isPending, onSubmit }: LoginFormProps) {
           style={{ color: "var(--text-primary)" }}
           id="email"
           type="email"
-          placeholder="owner@tastytreat.com"
+          placeholder="Enter your email"
           autoComplete="username"
           disabled={isPending}
           aria-invalid={!!errors.email}

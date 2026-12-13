@@ -46,9 +46,10 @@ export async function proxy(request: NextRequest) {
   const isUnauthorizedPage = pathname === "/unauthorized";
   const isAuthErrorPage = pathname === "/auth-error";
   const isAuthCallback = pathname === "/auth/callback";
+  const isPasswordRecoveryApi = pathname === "/auth/password-recovery";
 
   // The callback route handles Supabase code exchange independently.
-  if (isAuthCallback) {
+  if (isAuthCallback || isPasswordRecoveryApi) {
     return supabaseResponse;
   }
 

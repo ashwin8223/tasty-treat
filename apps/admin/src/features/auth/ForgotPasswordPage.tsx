@@ -121,7 +121,7 @@ export function ForgotPasswordPage() {
                 <input
                   id="email"
                   type="email"
-                  placeholder="admin@tastytreat.com"
+                  placeholder="Enter your email"
                   autoComplete="email"
                   disabled={isPending}
                   className="w-full border-0 bg-transparent text-xs outline-none"
