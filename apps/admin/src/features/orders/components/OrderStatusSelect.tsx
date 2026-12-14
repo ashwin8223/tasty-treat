@@ -1,8 +1,7 @@
 import { Select, type SelectOption } from "@/components/ui/Select";
 
-import type { UpdatableOrderStatus } from "../types";
+import type { Order, OrderStatus, UpdatableOrderStatus } from "../types";
 import { editableStatusOptions } from "../utils/orderUtils";
-import type { Order, OrderStatus } from "../types";
 
 type OrderStatusSelectProps = {
   order: Order;
@@ -31,13 +30,17 @@ export function OrderStatusSelect({
     });
   }
 
+  const isCompleted = order.status === "Completed";
+
   return (
     <Select
       value={order.status}
       options={options}
-      disabled={!canEdit || order.status === "Unknown" || isPending}
+      disabled={
+        !canEdit || isCompleted || order.status === "Unknown" || isPending
+      }
       onChange={(status) => {
-        if (status !== "Unknown") {
+        if (status !== "Unknown" && !isCompleted) {
           onStatusChange(order.databaseId, status);
         }
       }}

@@ -132,14 +132,23 @@ export async function updateOrderStatus({
 }: UpdateOrderStatusInput): Promise<void> {
   const supabase = createClient();
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("orders")
     .update({
       status: databaseStatusMap[status],
     })
-    .eq("id", orderId);
+    .eq("id", orderId)
+    .neq("status", "delivered")
+    .select("id")
+    .maybeSingle();
 
   if (error) {
     throw new Error(error.message);
+  }
+
+  if (!data) {
+    throw new Error(
+      "This order has already been completed or is no longer available for updates.",
+    );
   }
 }
