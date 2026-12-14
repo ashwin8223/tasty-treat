@@ -7,11 +7,11 @@ import type {
 
 import { ReservationExperienceCard } from "./ReservationExperienceCard";
 
-interface ReservationExperiencesProps {
+type ReservationExperiencesProps = {
   experiences: ReservationExperience[];
   selectedExperience: ReservationExperienceId | "regular-table";
   onSelect: (experienceId: ReservationExperienceId) => void;
-}
+};
 
 export function ReservationExperiences({
   experiences,

@@ -1,5 +1,4 @@
 import "server-only";
-import { supabase } from "./supabase";
 import { createClient as createSupabaseServerClient } from "./supabase-server";
 
 // TYPES
@@ -80,17 +79,12 @@ export type Customer = {
   authUserId: string | null;
 };
 
-type NewCustomer = Omit<
-  Customer,
-  "id" | "created_at" | "rating" | "comment" | "authUserId"
-> & {
-  authUserId?: string | null;
-};
-
 // GET RESTAURANT SETTINGS
 
 export async function getRestaurantSettings(): Promise<RestaurantSettings> {
-  const { data, error } = await supabase
+  const supabaseServer = await createSupabaseServerClient();
+
+  const { data, error } = await supabaseServer
     .from("settings")
     .select("deliveryFee, minimumOrderAmount, taxRate")
     .single();
@@ -129,7 +123,9 @@ export async function getRestaurantSettings(): Promise<RestaurantSettings> {
 // GET RESERVATION SETTINGS
 
 export async function getReservationSettings(): Promise<ReservationSettings> {
-  const { data, error } = await supabase
+  const supabaseServer = await createSupabaseServerClient();
+
+  const { data, error } = await supabaseServer
     .from("settings")
     .select("openingTime, closingTime, reservationDuration")
     .single();
@@ -167,7 +163,9 @@ export async function getReservationSettings(): Promise<ReservationSettings> {
 // GET MENU ITEMS
 
 export async function getMenuItems(): Promise<MenuItem[]> {
-  const { data, error } = await supabase
+  const supabaseServer = await createSupabaseServerClient();
+
+  const { data, error } = await supabaseServer
     .from("menu")
     .select(
       `
@@ -193,6 +191,44 @@ export async function getMenuItems(): Promise<MenuItem[]> {
   if (error) {
     console.error(error);
     throw new Error("Menu items could not be loaded");
+  }
+
+  return data as unknown as MenuItem[];
+}
+
+// GET FEATURED MENU ITEMS
+
+export async function getFeaturedMenuItems(): Promise<MenuItem[]> {
+  const supabaseServer = await createSupabaseServerClient();
+
+  const { data, error } = await supabaseServer
+    .from("menu")
+    .select(
+      `
+      id,
+      name,
+      price,
+      ingredients,
+      description,
+      image,
+      dietaryType,
+      isFeatured,
+      isAvailable,
+      categories (
+        name,
+        cuisines (
+          name
+        )
+      )
+      `,
+    )
+    .eq("isFeatured", true)
+    .order("name")
+    .limit(4);
+
+  if (error) {
+    console.error("Featured menu items retrieval failed:", error);
+    throw new Error("Featured menu items could not be loaded");
   }
 
   return data as unknown as MenuItem[];
@@ -232,7 +268,9 @@ export async function validateOrderItems(
     throw new Error("Duplicate menu items detected");
   }
 
-  const { data, error } = await supabase
+  const supabaseServer = await createSupabaseServerClient();
+
+  const { data, error } = await supabaseServer
     .from("menu")
     .select("id, price, isAvailable")
     .in("id", itemIds);
@@ -286,10 +324,21 @@ export async function validateOrderItems(
 export async function getCustomerByAuthUserId(
   authUserId: string,
 ): Promise<Customer | null> {
-  const { data, error } = await supabase
+  const supabaseServer = await createSupabaseServerClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabaseServer.auth.getUser();
+
+  if (authError || !user || user.id !== authUserId) {
+    throw new Error("You are not authorized to retrieve this customer");
+  }
+
+  const { data, error } = await supabaseServer
     .from("customers")
     .select("*")
-    .eq("authUserId", authUserId)
+    .eq("authUserId", user.id)
     .maybeSingle();
 
   if (error) {
@@ -305,7 +354,9 @@ export async function getCustomerByAuthUserId(
 export async function getCustomerReservations(
   customerId: number,
 ): Promise<CustomerReservation[]> {
-  const { data, error } = await supabase
+  const supabaseServer = await createSupabaseServerClient();
+
+  const { data, error } = await supabaseServer
     .from("reservations")
     .select(
       `
@@ -345,7 +396,7 @@ export async function getCustomerAddresses(): Promise<CustomerAddress[]> {
     throw new Error("You must be logged in to retrieve saved addresses");
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseServer
     .from("customerAddresses")
     .select(
       "id, created_at, label, address, city, latitude, longitude, isDefault",
@@ -360,21 +411,4 @@ export async function getCustomerAddresses(): Promise<CustomerAddress[]> {
   }
 
   return data as CustomerAddress[];
-}
-
-// CREATE CUSTOMER
-
-export async function createCustomer(newCustomer: NewCustomer) {
-  const { data, error } = await supabase
-    .from("customers")
-    .insert([newCustomer])
-    .select("*")
-    .single();
-
-  if (error) {
-    console.error("Customer creation failed:", error);
-    throw new Error("Customer could not be created");
-  }
-
-  return data as Customer;
 }

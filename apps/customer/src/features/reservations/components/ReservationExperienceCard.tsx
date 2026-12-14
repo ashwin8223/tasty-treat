@@ -5,11 +5,11 @@ import { ArrowRight, Check } from "lucide-react";
 
 import type { ReservationExperience } from "../types/reservation-types";
 
-interface ReservationExperienceCardProps {
+type ReservationExperienceCardProps = {
   experience: ReservationExperience;
   selected: boolean;
   onSelect: () => void;
-}
+};
 
 export function ReservationExperienceCard({
   experience,
@@ -24,7 +24,6 @@ export function ReservationExperienceCard({
           : "border-line bg-surface hover:border-accent/30"
       }`}
     >
-      {/* Image */}
       <div className="relative aspect-video overflow-hidden bg-input-bg">
         <Image
           src={experience.image}
@@ -53,16 +52,15 @@ export function ReservationExperienceCard({
         )}
       </div>
 
-      {/* Card content */}
       <div className="p-5 max-[700px]:p-3.5">
         <p className="text-[12px] leading-[1.8] text-muted max-[700px]:text-[11px] max-[700px]:leading-[1.65]">
           {experience.description}
         </p>
 
         <ul className="mt-4 flex flex-col gap-2 max-[700px]:mt-3 max-[700px]:gap-1.5">
-          {experience.features.map((feature) => (
+          {experience.features.map((feature, index) => (
             <li
-              key={feature}
+              key={`${feature}-${index}`}
               className="flex items-start gap-2 text-[11px] text-[#c3c6bf] max-[700px]:text-[10px]"
             >
               <span className="mt-0.5 text-accent">✓</span>

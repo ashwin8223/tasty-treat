@@ -1,6 +1,5 @@
 "use client";
 
-import { MenuItem } from "@/data/data-service";
 import {
   createContext,
   useContext,
@@ -12,9 +11,14 @@ import {
 } from "react";
 import toast from "react-hot-toast";
 
-// 01. TYPES
+import type { MenuItem } from "@/data/data-service";
 
-type CartLine = { item: MenuItem; quantity: number };
+// TYPES
+
+type CartLine = {
+  item: MenuItem;
+  quantity: number;
+};
 
 type CartContextValue = {
   lines: CartLine[];
@@ -27,24 +31,85 @@ type CartContextValue = {
   clearCart: () => void;
 };
 
-// 02. CONSTANTS
+type CartProviderProps = {
+  children: ReactNode;
+};
+
+// CONSTANTS
 
 const CART_STORAGE_KEY = "tasty-treat-cart";
 
 const MAX_ITEM_QUANTITY = 10;
 const MAX_DISTINCT_ITEMS = 10;
 
-// 03. CONTEXT
+// CART VALIDATION
+
+function isValidMenuItem(item: unknown): item is MenuItem {
+  if (item === null || typeof item !== "object") {
+    return false;
+  }
+
+  const menuItem = item as Record<string, unknown>;
+
+  const isValidCategory =
+    menuItem.categories === null ||
+    (typeof menuItem.categories === "object" &&
+      menuItem.categories !== null &&
+      "name" in menuItem.categories &&
+      typeof menuItem.categories.name === "string" &&
+      "cuisines" in menuItem.categories &&
+      typeof menuItem.categories.cuisines === "object" &&
+      menuItem.categories.cuisines !== null &&
+      "name" in menuItem.categories.cuisines &&
+      typeof menuItem.categories.cuisines.name === "string");
+
+  return (
+    typeof menuItem.id === "number" &&
+    Number.isInteger(menuItem.id) &&
+    menuItem.id > 0 &&
+    typeof menuItem.name === "string" &&
+    typeof menuItem.price === "number" &&
+    Number.isFinite(menuItem.price) &&
+    menuItem.price >= 0 &&
+    (typeof menuItem.ingredients === "string" ||
+      menuItem.ingredients === null) &&
+    (typeof menuItem.description === "string" ||
+      menuItem.description === null) &&
+    (typeof menuItem.image === "string" || menuItem.image === null) &&
+    typeof menuItem.dietaryType === "string" &&
+    typeof menuItem.isFeatured === "boolean" &&
+    typeof menuItem.isAvailable === "boolean" &&
+    isValidCategory
+  );
+}
+
+function isValidCartLine(line: unknown): line is CartLine {
+  if (line === null || typeof line !== "object") {
+    return false;
+  }
+
+  const cartLine = line as Record<string, unknown>;
+
+  return (
+    isValidMenuItem(cartLine.item) &&
+    typeof cartLine.quantity === "number" &&
+    Number.isInteger(cartLine.quantity) &&
+    cartLine.quantity > 0 &&
+    cartLine.quantity <= MAX_ITEM_QUANTITY
+  );
+}
+
+// CART CONTEXT
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-// 04. CART PROVIDER
+// CART PROVIDER
 
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({ children }: CartProviderProps) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // 05. RESTORE CART FROM LOCAL STORAGE
+  // RESTORE CART FROM LOCAL STORAGE
 
   useEffect(() => {
     try {
@@ -54,21 +119,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const parsedCart: unknown = JSON.parse(storedCart);
 
         if (Array.isArray(parsedCart)) {
-          const validLines = parsedCart.filter(
-            (line): line is CartLine =>
-              line !== null &&
-              typeof line === "object" &&
-              "item" in line &&
-              "quantity" in line &&
-              line.item !== null &&
-              typeof line.item === "object" &&
-              typeof line.item.id === "number" &&
-              Number.isInteger(line.quantity) &&
-              line.quantity > 0 &&
-              line.quantity <= MAX_ITEM_QUANTITY,
-          );
+          const validLines = parsedCart.filter(isValidCartLine);
 
-          // Intentional state update: restore cart from browser storage.
+          // Restore only valid entries and retain the existing cart limits.
+          // Unavailable items are intentionally retained.
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setLines(validLines.slice(0, MAX_DISTINCT_ITEMS));
         }
@@ -76,12 +130,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Failed to restore cart:", error);
     } finally {
-      // Intentional state update: mark cart restoration as complete.
+      // Prevent the initial empty state from overwriting stored cart data.
       setIsHydrated(true);
     }
   }, []);
 
-  // 06. SAVE CART TO LOCAL STORAGE
+  // SAVE CART TO LOCAL STORAGE
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -93,7 +147,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lines, isHydrated]);
 
-  // 07. ADD ITEM TO CART
+  // ADD ITEM TO CART
 
   const addItem = useCallback(
     (item: MenuItem) => {
@@ -134,17 +188,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [lines],
   );
 
-  // 08. UPDATE ITEM QUANTITY
+  // UPDATE ITEM QUANTITY
 
   const updateQuantity = useCallback((id: number, quantity: number) => {
+    if (!Number.isInteger(quantity)) return;
+
     if (quantity > MAX_ITEM_QUANTITY) {
       toast("You can add up to 10 of this item per order.", {
         icon: "⚠️",
       });
       return;
     }
-
-    if (!Number.isInteger(quantity)) return;
 
     setLines((current) => {
       if (quantity <= 0) {
@@ -157,7 +211,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // 09. REMOVE ITEM FROM CART
+  // REMOVE ITEM FROM CART
 
   const removeItem = useCallback(
     (id: number) =>
@@ -165,11 +219,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  // 10. CLEAR CART
+  // CLEAR CART
 
   const clearCart = useCallback(() => setLines([]), []);
 
-  // 11. CART CONTEXT VALUE
+  // CART CONTEXT VALUE
 
   const value = useMemo(
     () => ({
@@ -188,14 +242,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [lines, isHydrated, addItem, updateQuantity, removeItem, clearCart],
   );
 
-  // 12. RENDER PROVIDER
-
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
-// 13. CART HOOK
+// CART HOOK
 
-export function useCart() {
+export function useCart(): CartContextValue {
   const context = useContext(CartContext);
 
   if (!context) {

@@ -303,22 +303,26 @@ export async function createReservation(data: ReservationData) {
   // Generate a full UUID-based reservation reference.
   const reservationNumber = `TT-RSV-${randomUUID().toUpperCase()}`;
 
+  // Use the authenticated client for customers and Service Role for guests.
+  const reservationClient = user ? supabaseServer : supabase;
+
   // Create the reservation record.
-  const { data: createdReservation, error: reservationError } = await supabase
-    .from("reservations")
-    .insert({
-      reservationNumber,
-      customerId,
-      reservationType: reservation.reservationType,
-      reservationDate: reservation.reservationDate,
-      startTime: reservation.startTime,
-      endTime,
-      guestCount: reservation.guestCount,
-      status: "pending",
-      occassion: reservation.specialRequests,
-    })
-    .select("id, reservationNumber")
-    .single();
+  const { data: createdReservation, error: reservationError } =
+    await reservationClient
+      .from("reservations")
+      .insert({
+        reservationNumber,
+        customerId,
+        reservationType: reservation.reservationType,
+        reservationDate: reservation.reservationDate,
+        startTime: reservation.startTime,
+        endTime,
+        guestCount: reservation.guestCount,
+        status: "pending",
+        occassion: reservation.specialRequests,
+      })
+      .select("id, reservationNumber")
+      .single();
 
   if (reservationError || !createdReservation) {
     console.error("Reservation creation failed:", reservationError);

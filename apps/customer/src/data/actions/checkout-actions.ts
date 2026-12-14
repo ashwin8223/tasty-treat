@@ -3,11 +3,9 @@
 import { randomUUID } from "crypto";
 
 import { createClient as createSupabaseServerClient } from "../supabase-server";
-import { supabase } from "../supabase";
 import { getRestaurantSettings, validateOrderItems } from "../data-service";
 import { saveCustomerAddressFromCheckout } from "./customer-address-actions";
 
-// Types
 type OrderData = {
   items: {
     id: number;
@@ -26,7 +24,6 @@ type CheckoutDetails = {
   payment: "cod";
 };
 
-// Checkout validation
 function validateCheckoutDetails(formData: FormData): CheckoutDetails {
   const fullName = String(formData.get("fullName") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
@@ -98,12 +95,10 @@ function validateCheckoutDetails(formData: FormData): CheckoutDetails {
   };
 }
 
-// Financial calculations
 function roundToCents(amount: number) {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
-// Order creation
 export async function createOrder(orderData: OrderData, formData: FormData) {
   if (!orderData || !Array.isArray(orderData.items)) {
     throw new Error("Invalid order data");
@@ -126,11 +121,12 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
   }
 
   // Retrieve the customer's database record.
-  const { data: customerRecord, error: customerLookupError } = await supabase
-    .from("customers")
-    .select("id")
-    .eq("authUserId", user.id)
-    .single();
+  const { data: customerRecord, error: customerLookupError } =
+    await supabaseServer
+      .from("customers")
+      .select("id")
+      .eq("authUserId", user.id)
+      .single();
 
   if (customerLookupError || !customerRecord) {
     console.error("Customer lookup failed:", customerLookupError);
@@ -167,7 +163,7 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
   const totalAmount = roundToCents(subTotal + deliveryFee + tax - discount);
 
   // Update the customer's profile.
-  const { data: customer, error: customerError } = await supabase
+  const { data: customer, error: customerError } = await supabaseServer
     .from("customers")
     .update({
       fullName: checkoutDetails.fullName,
@@ -188,7 +184,7 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
   const createOrderRecord = () => {
     const orderNumber = `TT-${randomUUID().slice(0, 8).toUpperCase()}`;
 
-    return supabase
+    return supabaseServer
       .from("orders")
       .insert({
         orderNumber,
@@ -237,7 +233,7 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     totalPrice: roundToCents(item.price * item.quantity),
   }));
 
-  const { error: orderItemsError } = await supabase
+  const { error: orderItemsError } = await supabaseServer
     .from("orderItems")
     .insert(orderItems);
 
@@ -245,7 +241,7 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     console.error("Order items creation failed:", orderItemsError);
 
     // Attempt to clean up the order and its associated items.
-    const { error: itemCleanupError } = await supabase
+    const { error: itemCleanupError } = await supabaseServer
       .from("orderItems")
       .delete()
       .eq("orderId", order.id);
@@ -254,7 +250,7 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
       console.error("Order items cleanup failed:", itemCleanupError);
     }
 
-    const { error: orderCleanupError } = await supabase
+    const { error: orderCleanupError } = await supabaseServer
       .from("orders")
       .delete()
       .eq("id", order.id);
@@ -312,7 +308,6 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
   };
 }
 
-// Cart pricing settings
 export async function getCartPricingSettings() {
   return getRestaurantSettings();
 }

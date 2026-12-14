@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/data/supabase-server";
-import { supabase } from "@/data/supabase";
 
 type AuthenticatedUser = {
   id: string;
@@ -34,12 +33,15 @@ async function ensureCustomerAppAccess(
     throw new Error("Account access could not be verified");
   }
 
-  if (data?.role?.toLowerCase() === "admin") {
+  const role = data?.role?.toLowerCase();
+
+  if (role === "admin" || role === "demo_admin") {
     throw new Error(ADMIN_ACCOUNT_ERROR);
   }
 }
 
 async function ensureCustomerRecord(
+  supabaseSession: ServerClient,
   user: AuthenticatedUser,
   allowCreate: boolean,
 ) {
@@ -47,8 +49,7 @@ async function ensureCustomerRecord(
     throw new Error("A verified email address is required");
   }
 
-  // Service-role access is temporarily retained for secure account provisioning.
-  const { data: existingCustomer, error: lookupError } = await supabase
+  const { data: existingCustomer, error: lookupError } = await supabaseSession
     .from("customers")
     .select("id, authUserId")
     .eq("email", user.email)
@@ -72,13 +73,14 @@ async function ensureCustomerRecord(
     }
 
     if (!existingCustomer.authUserId) {
-      const { data: updatedCustomer, error: updateError } = await supabase
-        .from("customers")
-        .update({ authUserId: user.id })
-        .eq("id", existingCustomer.id)
-        .is("authUserId", null)
-        .select("id")
-        .maybeSingle();
+      const { data: updatedCustomer, error: updateError } =
+        await supabaseSession
+          .from("customers")
+          .update({ authUserId: user.id })
+          .eq("id", existingCustomer.id)
+          .is("authUserId", null)
+          .select("id")
+          .maybeSingle();
 
       if (updateError) {
         console.error("Customer linking failed:", updateError);
@@ -87,7 +89,7 @@ async function ensureCustomerRecord(
 
       if (!updatedCustomer) {
         const { data: linkedCustomer, error: linkedCustomerError } =
-          await supabase
+          await supabaseSession
             .from("customers")
             .select("id, authUserId")
             .eq("id", existingCustomer.id)
@@ -114,14 +116,16 @@ async function ensureCustomerRecord(
     (typeof metadata.full_name === "string" && metadata.full_name.trim()) ||
     user.email.split("@")[0];
 
-  const { error: createError } = await supabase.from("customers").insert({
-    fullName,
-    email: user.email,
-    phone: null,
-    address: null,
-    city: null,
-    authUserId: user.id,
-  });
+  const { error: createError } = await supabaseSession
+    .from("customers")
+    .insert({
+      fullName,
+      email: user.email,
+      phone: null,
+      address: null,
+      city: null,
+      authUserId: user.id,
+    });
 
   if (createError) {
     console.error("Customer creation failed:", createError);
@@ -173,7 +177,7 @@ export async function GET(request: Request) {
     await ensureCustomerAppAccess(supabaseSession, user.id);
 
     if (next !== "/reset-password") {
-      await ensureCustomerRecord(user, intent === "signup");
+      await ensureCustomerRecord(supabaseSession, user, intent === "signup");
     }
 
     return NextResponse.redirect(`${origin}${next}`);

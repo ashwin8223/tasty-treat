@@ -7,7 +7,7 @@ import { MenuCard } from "@/features/menu/components/MenuCard";
 
 import { Hero } from "@/features/home/components/Hero";
 import { FeatureStrip } from "@/features/home/components/FeatureStrip";
-import { getMenuItems } from "@/data/data-service";
+import { getFeaturedMenuItems } from "@/data/data-service";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const menuItems = await getMenuItems();
+  const featuredMenuItems = await getFeaturedMenuItems();
 
   return (
     <>
@@ -41,12 +41,9 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-4 gap-5 max-[950px]:grid-cols-2 max-[700px]:gap-x-3.25 max-[700px]:gap-y-6">
-          {menuItems
-            .filter((item) => item.isFeatured)
-            .slice(0, 4)
-            .map((item) => (
-              <MenuCard key={item.id} item={item} />
-            ))}
+          {featuredMenuItems.map((item) => (
+            <MenuCard key={item.id} item={item} />
+          ))}
         </div>
       </section>
 

@@ -53,7 +53,7 @@ export default function ContactForm() {
       </h2>
 
       <p className="text-[11px] text-muted">
-        We'll get back to you as soon as we can.
+        We&apos;ll get back to you as soon as we can.
       </p>
 
       <label className="my-4.5 flex flex-col gap-2 text-[11px] font-[650] text-[#d4d7d0]">

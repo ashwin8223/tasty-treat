@@ -1,8 +1,7 @@
 "use server";
 
-import { supabase } from "../supabase";
+import { createClient } from "../supabase-server";
 
-// Types
 type ContactMessageData = {
   name: string;
   email: string;
@@ -10,7 +9,6 @@ type ContactMessageData = {
   message: string;
 };
 
-// Contact message validation
 function validateContactMessage(data: ContactMessageData) {
   const name = String(data.name ?? "").trim();
   const email = String(data.email ?? "")
@@ -43,29 +41,24 @@ function validateContactMessage(data: ContactMessageData) {
   };
 }
 
-// Contact message submission
 export async function submitContactMessage(data: ContactMessageData) {
   const contactMessage = validateContactMessage(data);
+  const supabase = await createClient();
 
-  const { data: createdMessage, error: contactError } = await supabase
+  const { error: contactError } = await supabase
     .from("contactMessages")
     .insert({
       name: contactMessage.name,
       email: contactMessage.email,
       subject: contactMessage.subject,
       message: contactMessage.message,
-    })
-    .select("id")
-    .single();
+    });
 
-  if (contactError || !createdMessage) {
+  if (contactError) {
     console.error("Contact message submission failed:", contactError);
 
     throw new Error("Your message could not be sent. Please try again.");
   }
 
-  return {
-    success: true,
-    messageId: createdMessage.id,
-  };
+  return { success: true };
 }

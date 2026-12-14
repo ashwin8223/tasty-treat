@@ -122,7 +122,8 @@ export default function AccountSecuritySection({
           {!hasEmailPassword && (
             <p className="mt-4 rounded-xl bg-(--surface-2) p-4 text-xs leading-5 text-(--muted)">
               You signed in using Google. Your password is managed by your
-              Google account, so there's no Tasty Treat password to change here.
+              Google account, so there&apos;s no Tasty Treat password to change
+              here.
             </p>
           )}
 
