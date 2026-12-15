@@ -3,6 +3,11 @@ import { createClient as createSupabaseServerClient } from "./supabase-server";
 
 // TYPES
 
+export type MenuReviewSummary = {
+  averageRating: number;
+  reviewCount: number;
+};
+
 export type MenuItem = {
   id: number;
   name: string;
@@ -13,6 +18,8 @@ export type MenuItem = {
   dietaryType: string;
   isFeatured: boolean;
   isAvailable: boolean;
+  averageRating: number;
+  reviewCount: number;
   categories: {
     name: string;
     cuisines: {
@@ -20,6 +27,8 @@ export type MenuItem = {
     };
   } | null;
 };
+
+type MenuItemRecord = Omit<MenuItem, "averageRating" | "reviewCount">;
 
 export type OrderItemInput = {
   id: number;
@@ -160,6 +169,74 @@ export async function getReservationSettings(): Promise<ReservationSettings> {
   };
 }
 
+// GET MENU REVIEW SUMMARIES
+
+async function getMenuReviewSummaries(
+  menuItemIds: number[],
+): Promise<Map<number, MenuReviewSummary>> {
+  const summaries = new Map<number, MenuReviewSummary>();
+
+  if (menuItemIds.length === 0) {
+    return summaries;
+  }
+
+  const supabaseServer = await createSupabaseServerClient();
+
+  const { data, error } = await supabaseServer
+    .from("menuReviews")
+    .select("menuItemId, rating")
+    .eq("isVisible", true)
+    .in("menuItemId", menuItemIds);
+
+  if (error) {
+    console.error("Menu review summaries retrieval failed:", error);
+    throw new Error("Menu review summaries could not be retrieved");
+  }
+
+  const reviewAggregates = new Map<
+    number,
+    { totalRating: number; reviewCount: number }
+  >();
+
+  for (const review of data) {
+    const existing = reviewAggregates.get(review.menuItemId);
+
+    if (existing) {
+      existing.totalRating += review.rating;
+      existing.reviewCount += 1;
+    } else {
+      reviewAggregates.set(review.menuItemId, {
+        totalRating: review.rating,
+        reviewCount: 1,
+      });
+    }
+  }
+
+  for (const [menuItemId, aggregate] of reviewAggregates) {
+    summaries.set(menuItemId, {
+      averageRating: aggregate.totalRating / aggregate.reviewCount,
+      reviewCount: aggregate.reviewCount,
+    });
+  }
+
+  return summaries;
+}
+
+// ATTACH MENU REVIEW SUMMARIES
+
+async function attachMenuReviewSummaries(
+  menuItems: MenuItemRecord[],
+): Promise<MenuItem[]> {
+  const menuItemIds = menuItems.map((item) => item.id);
+  const reviewSummaries = await getMenuReviewSummaries(menuItemIds);
+
+  return menuItems.map((item) => ({
+    ...item,
+    averageRating: reviewSummaries.get(item.id)?.averageRating ?? 0,
+    reviewCount: reviewSummaries.get(item.id)?.reviewCount ?? 0,
+  }));
+}
+
 // GET MENU ITEMS
 
 export async function getMenuItems(): Promise<MenuItem[]> {
@@ -189,11 +266,11 @@ export async function getMenuItems(): Promise<MenuItem[]> {
     .order("name");
 
   if (error) {
-    console.error(error);
+    console.error("Menu items retrieval failed:", error);
     throw new Error("Menu items could not be loaded");
   }
 
-  return data as unknown as MenuItem[];
+  return attachMenuReviewSummaries(data as unknown as MenuItemRecord[]);
 }
 
 // GET FEATURED MENU ITEMS
@@ -231,7 +308,7 @@ export async function getFeaturedMenuItems(): Promise<MenuItem[]> {
     throw new Error("Featured menu items could not be loaded");
   }
 
-  return data as unknown as MenuItem[];
+  return attachMenuReviewSummaries(data as unknown as MenuItemRecord[]);
 }
 
 // VALIDATE ORDER ITEMS
