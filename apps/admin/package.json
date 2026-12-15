@@ -19,7 +19,8 @@
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
     "react-hot-toast": "^2.6.1",
-    "recharts": "^3.11.2"
+    "recharts": "^3.11.2",
+    "@tasty-treat/database": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

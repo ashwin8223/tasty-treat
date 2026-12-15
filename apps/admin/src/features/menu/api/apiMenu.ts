@@ -1,6 +1,6 @@
 import { createClient } from "@/data/supabase-client";
 import { getSupabaseMutationError } from "@/lib/utils/supabaseErrors";
-import type { Database } from "@/types/database.types";
+import type { Database } from "@tasty-treat/database";
 
 type MenuItemRow = Pick<
   Database["public"]["Tables"]["menu"]["Row"],

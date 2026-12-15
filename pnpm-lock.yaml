@@ -23,6 +23,9 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.0)
+      '@tasty-treat/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       lucide-react:
         specifier: ^1.70.0
         version: 1.84.0(@types/react@19.3.3)(react@19.3.0)
@@ -87,6 +90,9 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.119.0
         version: 2.119.2
+      '@tasty-treat/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -151,6 +157,8 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
+
+  packages/database: {}
 
 packages:
 

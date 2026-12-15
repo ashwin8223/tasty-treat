@@ -219,6 +219,55 @@ export type Database = {
           },
         ]
       }
+      menuReviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: number
+          isVisible: boolean
+          menuItemId: number
+          orderId: number
+          rating: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: number
+          isVisible?: boolean
+          menuItemId: number
+          orderId: number
+          rating: number
+          updated_at?: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: number
+          isVisible?: boolean
+          menuItemId?: number
+          orderId?: number
+          rating?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menuReviews_menuItemId_fkey"
+            columns: ["menuItemId"]
+            isOneToOne: false
+            referencedRelation: "menu"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menuReviews_orderId_fkey"
+            columns: ["orderId"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orderItems: {
         Row: {
           created_at: string
