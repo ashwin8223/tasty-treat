@@ -6,10 +6,10 @@ Tasty Treat is a full-stack restaurant platform composed of two independently de
 
 ## Applications
 
-| Application           | Description                                                                                                       | Production URL                                                            |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Customer website      | Restaurant discovery, menu browsing, cart, checkout, orders, reservations and customer account features.          | [tasty-treat-website.vercel.app](https://tasty-treat-website.vercel.app/) |
-| Administration portal | Restaurant administration, menu and catalogue management, operational configuration and administrative workflows. | [tasty-treat-admin.vercel.app](https://tasty-treat-admin.vercel.app/)     |
+| Application            | Description                                                                                                        | Production URL                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Customer website       | Restaurant discovery, menu browsing, cart, checkout, orders, reservations and customer account features.           | [tasty-treat-website.vercel.app](https://tasty-treat-website.vercel.app/)  |
+| Administration portal  | Restaurant administration, menu and catalogue management, operational configuration and administrative workflows.  | [tasty-treat-admin.vercel.app](https://tasty-treat-admin.vercel.app/)      |
 
 **Source repository:** [github.com/ashwin8223/tasty-treat](https://github.com/ashwin8223/tasty-treat)
 
@@ -65,7 +65,8 @@ The customer application includes:
 - Order confirmation and order history.
 - Reservation submission.
 - Contact form.
-- Rule-based menu assistance chatbot.
+- Gemini-powered AI chatbot for menu assistance and recommendations.
+- Rule-based fallback responses when AI responses are unavailable.
 - Responsive interface and theme support.
 
 **Payment scope:** Cash on Delivery is supported. Online payment gateway processing is not currently part of the implementation.
@@ -91,24 +92,25 @@ Administrative access is restricted to users with the required role. Database ac
 
 ## Technology Stack
 
-| Area                             | Technologies    |
-| -------------------------------- | --------------- |
-| Web framework                    | Next.js, React  |
-| Language                         | TypeScript      |
-| Styling                          | Tailwind CSS    |
-| Workspace and package management | pnpm workspaces |
-| Build orchestration              | Turborepo       |
-| Backend platform                 | Supabase        |
-| Database                         | PostgreSQL      |
-| Authentication                   | Supabase Auth   |
-| Server-side auth integration     | Supabase SSR    |
-| Admin server state               | TanStack Query  |
-| Admin forms                      | React Hook Form |
-| Notifications                    | React Hot Toast |
-| Admin charts                     | Recharts        |
-| Icons                            | Lucide React    |
-| Source control                   | Git and GitHub  |
-| Hosting                          | Vercel          |
+| Area                              | Technologies     |
+| --------------------------------- | ---------------- |
+| Web framework                     | Next.js, React   |
+| Language                          | TypeScript       |
+| Styling                           | Tailwind CSS     |
+| Workspace and package management  | pnpm workspaces  |
+| Build orchestration               | Turborepo        |
+| Backend platform                  | Supabase         |
+| AI integration                    | Google Gemini    |
+| Database                          | PostgreSQL       |
+| Authentication                    | Supabase Auth    |
+| Server-side auth integration      | Supabase SSR     |
+| Admin server state                | TanStack Query   |
+| Admin forms                       | React Hook Form  |
+| Notifications                     | React Hot Toast  |
+| Admin charts                      | Recharts         |
+| Icons                             | Lucide React     |
+| Source control                    | Git and GitHub   |
+| Hosting                           | Vercel           |
 
 The customer and Admin applications maintain their own package manifests. Dependencies used directly by an application are declared in that application's workspace package.
 
@@ -121,34 +123,51 @@ The customer and Admin applications maintain their own package manifests. Depend
 The two applications are independently deployed and connect to shared Supabase services.
 
 ```mermaid
+
 flowchart TB
-    C["Customers"]
-    A["Restaurant administrators"]
 
-    subgraph VERCEL["Vercel"]
-        CW["Customer website<br/>Next.js application"]
-        AP["Administration portal<br/>Next.js application"]
-    end
+    C["Customers"]
 
-    subgraph SUPABASE["Shared Supabase project"]
-        AUTH["Supabase Auth"]
-        DB[("PostgreSQL database")]
-        RLS["Row Level Security"]
-        STORAGE["Supabase Storage<br/>(where configured)"]
-    end
+    A["Restaurant administrators"]
 
-    C --> CW
-    A --> AP
+    subgraph VERCEL["Vercel"]
 
-    CW <--> AUTH
-    AP <--> AUTH
+        CW["Customer website<br/>Next.js application"]
 
-    CW <--> DB
-    AP <--> DB
+        AP["Administration portal<br/>Next.js application"]
 
-    DB --- RLS
-    CW -. "file access where used" .-> STORAGE
-    AP -. "file access where used" .-> STORAGE
+    end
+
+    subgraph SUPABASE["Shared Supabase project"]
+
+        AUTH["Supabase Auth"]
+
+        DB[("PostgreSQL database")]
+
+        RLS["Row Level Security"]
+
+        STORAGE["Supabase Storage<br/>(where configured)"]
+
+    end
+
+    C --> CW
+
+    A --> AP
+
+    CW <--> AUTH
+
+    AP <--> AUTH
+
+    CW <--> DB
+
+    AP <--> DB
+
+    DB --- RLS
+
+    CW -. "file access where used" .-> STORAGE
+
+    AP -. "file access where used" .-> STORAGE
+
 ```
 
 ### Application-level architecture
@@ -156,53 +175,91 @@ flowchart TB
 Each application owns its routes, UI and application logic. Supabase is the shared backend boundary.
 
 ```mermaid
+
 flowchart TB
-    subgraph CUSTOMER["Customer application"]
-        C_ROUTE["Next.js App Router"]
-        C_UI["Pages and UI components"]
-        C_FEATURES["Customer features"]
-        C_SERVER["Server-side operations"]
-        C_ROUTE --> C_UI
-        C_UI --> C_FEATURES
-        C_FEATURES --> C_SERVER
-    end
 
-    subgraph ADMIN["Administration application"]
-        A_ROUTE["Next.js App Router"]
-        A_UI["Layout and UI components"]
-        A_FEATURES["Feature modules"]
-        A_QUERY["TanStack Query hooks"]
-        A_API["Feature API and data operations"]
-        A_ROUTE --> A_UI
-        A_UI --> A_FEATURES
-        A_FEATURES --> A_QUERY
-        A_QUERY --> A_API
-    end
+    subgraph CUSTOMER["Customer application"]
 
-    subgraph BACKEND["Shared backend"]
-        S_AUTH["Supabase Auth"]
-        S_DB[("PostgreSQL")]
-        S_RLS["RLS policies"]
-    end
+        C_ROUTE["Next.js App Router"]
 
-    C_SERVER <--> S_AUTH
-    C_SERVER <--> S_DB
-    A_API <--> S_AUTH
-    A_API <--> S_DB
-    S_DB --- S_RLS
+        C_UI["Pages and UI components"]
+
+        C_FEATURES["Customer features"]
+
+        C_SERVER["Server-side operations"]
+
+        C_ROUTE --> C_UI
+
+        C_UI --> C_FEATURES
+
+        C_FEATURES --> C_SERVER
+
+    end
+
+    subgraph ADMIN["Administration application"]
+
+        A_ROUTE["Next.js App Router"]
+
+        A_UI["Layout and UI components"]
+
+        A_FEATURES["Feature modules"]
+
+        A_QUERY["TanStack Query hooks"]
+
+        A_API["Feature API and data operations"]
+
+        A_ROUTE --> A_UI
+
+        A_UI --> A_FEATURES
+
+        A_FEATURES --> A_QUERY
+
+        A_QUERY --> A_API
+
+    end
+
+    subgraph BACKEND["Shared backend"]
+
+        S_AUTH["Supabase Auth"]
+
+        S_DB[("PostgreSQL")]
+
+        S_RLS["RLS policies"]
+
+    end
+
+    C_SERVER <--> S_AUTH
+
+    C_SERVER <--> S_DB
+
+    A_API <--> S_AUTH
+
+    A_API <--> S_DB
+
+    S_DB --- S_RLS
+
 ```
 
 ### Deployment topology
 
 ```mermaid
+
 flowchart LR
-    REPO["GitHub repository<br/>main branch"]
-    REPO --> VC["Vercel project<br/>Customer website"]
-    REPO --> VA["Vercel project<br/>Admin portal"]
-    VC --> CU["Customer production URL"]
-    VA --> AU["Admin production URL"]
-    CU --> SB["Shared Supabase project"]
-    AU --> SB
+
+    REPO["GitHub repository<br/>main branch"]
+
+    REPO --> VC["Vercel project<br/>Customer website"]
+
+    REPO --> VA["Vercel project<br/>Admin portal"]
+
+    VC --> CU["Customer production URL"]
+
+    VA --> AU["Admin production URL"]
+
+    CU --> SB["Shared Supabase project"]
+
+    AU --> SB
+
 ```
 
 The Vercel projects use the relevant application within the monorepo as their deployment target. Each deployment requires its own application-specific environment configuration.
@@ -213,8 +270,13 @@ The Vercel projects use the relevant application within the monorepo as their de
 - Shared Supabase authentication and PostgreSQL infrastructure.
 - Independent application deployments.
 - Feature-oriented organization within the applications.
+- Feature-specific API modules, server actions, components, hooks and types.
+- Shared infrastructure separated from feature-specific business operations.
 - Database-enforced access control through Row Level Security.
 - Server-side validation for sensitive customer operations.
+- Server-side AI integration with Google Gemini.
+- Cached public menu data for chatbot context.
+- Usage quotas and request-rate controls for AI functionality.
 - Explicit workspace dependency declarations.
 
 ---
@@ -234,17 +296,27 @@ The Admin application has a separate sign-in experience and verifies administrat
 Application route protection is complemented by database policies. Frontend route checks alone are not treated as the security boundary for database operations.
 
 ```mermaid
-flowchart TD
-    USER["Authenticated Supabase user"]
-    ROLE["userRoles record"]
-    CUSTOMER["customers record"]
-    ADMIN_ACCESS["Authorized Admin access"]
-    CUSTOMER_ACCESS["Customer-owned application data"]
 
-    USER --> ROLE
-    USER --> CUSTOMER
-    ROLE --> ADMIN_ACCESS
-    CUSTOMER --> CUSTOMER_ACCESS
+flowchart TD
+
+    USER["Authenticated Supabase user"]
+
+    ROLE["userRoles record"]
+
+    CUSTOMER["customers record"]
+
+    ADMIN_ACCESS["Authorized Admin access"]
+
+    CUSTOMER_ACCESS["Customer-owned application data"]
+
+    USER --> ROLE
+
+    USER --> CUSTOMER
+
+    ROLE --> ADMIN_ACCESS
+
+    CUSTOMER --> CUSTOMER_ACCESS
+
 ```
 
 A customer account does not automatically grant administrative privileges.
@@ -254,38 +326,51 @@ A customer account does not automatically grant administrative privileges.
 ## Data Model
 
 Supabase PostgreSQL stores the platform's relational application data. The principal entities include:
-
-| Table               | Responsibility                                    |
+| Table               | Responsibility                                    |
 | ------------------- | ------------------------------------------------- |
-| `customers`         | Customer records and authentication linkage       |
-| `customerAddresses` | Saved customer delivery addresses                 |
-| `cuisines`          | Cuisine definitions                               |
-| `categories`        | Menu categories and cuisine relationships         |
-| `menu`              | Menu items, descriptions, prices and availability |
-| `orders`            | Customer order records                            |
-| `orderItems`        | Items belonging to an order                       |
-| `reservations`      | Customer reservation records                      |
-| `tables`            | Restaurant table information                      |
-| `reservationTables` | Reservation-to-table relationships                |
-| `settings`          | Restaurant operating and pricing configuration    |
-| `contactMessages`   | Customer contact submissions                      |
-| `userRoles`         | Administrative role assignments                   |
+| `customers`         | Customer records and authentication linkage       |
+| `customerAddresses` | Saved customer delivery addresses                 |
+| `cuisines`          | Cuisine definitions                               |
+| `categories`        | Menu categories and cuisine relationships         |
+| `menu`              | Menu items, descriptions, prices and availability |
+| `orders`            | Customer order records                            |
+| `orderItems`        | Items belonging to an order                       |
+| `reservations`      | Customer reservation records                      |
+| `tables`            | Restaurant table information                      |
+| `reservationTables` | Reservation-to-table relationships                |
+| `settings`          | Restaurant operating and pricing configuration    |
+| `contactMessages`   | Customer contact submissions                      |
+| `userRoles`         | Administrative role assignments                   |
+| `chatbotUsage` | Chatbot request usage and quota tracking |
 
 ### Entity relationships
 
 ```mermaid
+
 erDiagram
-    AUTH_USERS ||--o| CUSTOMERS : identifies
-    AUTH_USERS ||--o| USER_ROLES : has
-    CUSTOMERS ||--o{ CUSTOMER_ADDRESSES : owns
-    CUSTOMERS ||--o{ ORDERS : places
-    CUSTOMERS ||--o{ RESERVATIONS : makes
-    CUISINES ||--o{ CATEGORIES : contains
-    CATEGORIES ||--o{ MENU : classifies
-    ORDERS ||--|{ ORDER_ITEMS : contains
-    MENU ||--o{ ORDER_ITEMS : references
-    RESERVATIONS ||--o{ RESERVATION_TABLES : uses
-    TABLES ||--o{ RESERVATION_TABLES : assigned
+
+    AUTH_USERS ||--o| CUSTOMERS : identifies
+
+    AUTH_USERS ||--o| USER_ROLES : has
+
+    CUSTOMERS ||--o{ CUSTOMER_ADDRESSES : owns
+
+    CUSTOMERS ||--o{ ORDERS : places
+
+    CUSTOMERS ||--o{ RESERVATIONS : makes
+
+    CUISINES ||--o{ CATEGORIES : contains
+
+    CATEGORIES ||--o{ MENU : classifies
+
+    ORDERS ||--|{ ORDER_ITEMS : contains
+
+    MENU ||--o{ ORDER_ITEMS : references
+
+    RESERVATIONS ||--o{ RESERVATION_TABLES : uses
+
+    TABLES ||--o{ RESERVATION_TABLES : assigned
+
 ```
 
 `AUTH_USERS` represents identities managed by Supabase Auth. The diagram describes the principal relationships; the actual database schema and constraints remain authoritative.
@@ -303,22 +388,37 @@ Relational constraints and foreign keys maintain relationships between customers
 The checkout process validates customer information and cart contents, retrieves authoritative menu and restaurant configuration data, calculates totals on the server and creates the order records.
 
 ```mermaid
-flowchart TD
-    START["Customer checkout"]
-    AUTH["Verify authenticated user"]
-    CUSTOMER["Resolve customer record"]
-    INPUT["Validate customer and delivery details"]
-    CART["Validate cart items and quantities"]
-    MENU["Verify menu items, prices and availability"]
-    SETTINGS["Retrieve restaurant settings"]
-    TOTAL["Calculate order totals"]
-    ORDER["Create order"]
-    ITEMS["Create order items"]
-    DONE["Return order confirmation"]
 
-    START --> AUTH --> CUSTOMER --> INPUT --> CART
-    CART --> MENU --> SETTINGS --> TOTAL
-    TOTAL --> ORDER --> ITEMS --> DONE
+flowchart TD
+
+    START["Customer checkout"]
+
+    AUTH["Verify authenticated user"]
+
+    CUSTOMER["Resolve customer record"]
+
+    INPUT["Validate customer and delivery details"]
+
+    CART["Validate cart items and quantities"]
+
+    MENU["Verify menu items, prices and availability"]
+
+    SETTINGS["Retrieve restaurant settings"]
+
+    TOTAL["Calculate order totals"]
+
+    ORDER["Create order"]
+
+    ITEMS["Create order items"]
+
+    DONE["Return order confirmation"]
+
+    START --> AUTH --> CUSTOMER --> INPUT --> CART
+
+    CART --> MENU --> SETTINGS --> TOTAL
+
+    TOTAL --> ORDER --> ITEMS --> DONE
+
 ```
 
 The checkout implementation includes server-side validation, duplicate-item detection, availability checks, database-backed price retrieval, subtotal and total calculations, tax and delivery-fee calculation, and minimum-order validation. Client-submitted prices and totals are not treated as authoritative.
@@ -344,17 +444,38 @@ Security controls are applied at both application and database levels.
 - Foreign-key constraints protect relational integrity.
 - Privileged credentials must remain server-side.
 
+### AI chatbot security and usage controls
+
+- Chatbot requests validate message content and conversation history.
+- Authenticated customers and guests receive separate chatbot identities.
+- Guest chatbot sessions use signed, HTTP-only cookies.
+- Chatbot usage is restricted through global, identity-based and per-minute quotas.
+- Database quota consumption is enforced atomically through a PostgreSQL function.
+- Gemini integration and privileged Supabase operations remain server-side.
+- Public chatbot menu context is cached separately from personalized customer data.
+
+### AI chatbot usage limits
+
+The customer chatbot integrates with Google Gemini through server-side API operations. Usage controls apply different limits depending on the environment.
+
+| Setting               | Development | Production |
+| --------------------- | ----------: | ---------: |
+| Global daily requests |         500 |        100 |
+| Customer daily limit  |          50 |         10 |
+| Guest daily limit     |          50 |          5 |
+| Requests per minute   |          10 |          3 |
+
+Daily quotas use UTC-based windows. Requests are tracked separately for authenticated customers and guests, while a global quota controls overall usage. Quota consumption is enforced atomically through a PostgreSQL function to prevent concurrent requests from bypassing the configured limits.
+
 ### Environment variable handling
 
 Public Supabase configuration and privileged server-side credentials must be treated differently.
-
-| Variable                   | Purpose                                          | Exposure             |
+| Variable                   | Purpose                                          | Exposure             |
 | -------------------------- | ------------------------------------------------ | -------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL                             | Public               |
-| `NEXT_PUBLIC_SUPABASE_KEY` | Supabase publishable key                         | Public               |
-| `SUPABASE_URL`             | Server-side Supabase project URL, where required | Server configuration |
-| `SUPABASE_KEY`             | Server-side privileged key, where required       | Server-only secret   |
-
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL                             | Public               |
+| `NEXT_PUBLIC_SUPABASE_KEY` | Supabase publishable key                         | Public               |
+| `SUPABASE_URL`             | Server-side Supabase project URL, where required | Server configuration |
+| `SUPABASE_KEY`             | Server-side privileged key, where required       | Server-only secret   |
 Never expose a privileged Supabase key through a `NEXT_PUBLIC_` variable, client component, browser request or committed source file. Use the key type and variable names required by the configured Supabase client implementation.
 
 ---
@@ -371,8 +492,17 @@ tasty-treat/
 │   │   ├── src/
 │   │   │   ├── app/
 │   │   │   ├── components/
-│   │   │   ├── data/
+│   │   │   ├── data/                 # Shared Supabase clients and infrastructure
 │   │   │   └── features/
+│   │   │       ├── auth/
+│   │   │       ├── chatbot/
+│   │   │       ├── checkout/
+│   │   │       ├── contact/
+│   │   │       ├── customers/
+│   │   │       ├── menu/
+│   │   │       ├── orders/
+│   │   │       ├── reservations/
+│   │   │       └── settings/
 │   │   └── package.json
 │   │
 │   └── admin/
@@ -389,13 +519,15 @@ tasty-treat/
 │       └── package.json
 │
 ├── packages/
+├── supabase/
+│   └── migrations/
 ├── pnpm-workspace.yaml
 ├── package.json
 ├── pnpm-lock.yaml
 └── README.md
 ```
 
-The directory names above describe the application organization. Individual feature folders contain their own application-specific components and data operations.
+The customer application follows a feature-oriented architecture. Feature folders group related functionality and can contain API modules, server actions, components, hooks and types. The `data/` directory retains shared infrastructure, including Supabase client configurations; feature-specific business operations live within their respective feature directories. The `supabase/migrations/` directory contains version-controlled database migrations and database-side functionality.
 
 ---
 
@@ -412,8 +544,11 @@ The directory names above describe the application organization. Individual feat
 ### 1. Clone the repository
 
 ```bash
+
 git clone https://github.com/ashwin8223/tasty-treat.git
+
 cd tasty-treat
+
 ```
 
 ### 2. Install dependencies
@@ -421,7 +556,9 @@ cd tasty-treat
 Run from the repository root:
 
 ```bash
+
 pnpm install
+
 ```
 
 ### 3. Configure environment variables
@@ -431,7 +568,9 @@ Create the application-specific `.env.local` files described in [Environment Con
 ### 4. Start the customer application
 
 ```bash
+
 pnpm --filter @tasty-treat/customer dev
+
 ```
 
 The customer application uses `http://localhost:3000` by default, subject to local port availability.
@@ -441,7 +580,9 @@ The customer application uses `http://localhost:3000` by default, subject to loc
 In a separate terminal:
 
 ```bash
+
 pnpm --filter @tasty-treat/admin dev
+
 ```
 
 The Admin application is configured to use port `3001`.
@@ -457,11 +598,15 @@ Configure environment variables separately for each application. Do not commit `
 Create `apps/customer/.env.local`:
 
 ```env
+
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+
 NEXT_PUBLIC_SUPABASE_KEY=your_supabase_publishable_key
 
 SUPABASE_URL=your_supabase_project_url
+
 SUPABASE_KEY=your_server_side_key_if_required
+
 ```
 
 ### Admin application
@@ -469,11 +614,15 @@ SUPABASE_KEY=your_server_side_key_if_required
 Create `apps/admin/.env.local`:
 
 ```env
+
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+
 NEXT_PUBLIC_SUPABASE_KEY=your_supabase_publishable_key
 
 SUPABASE_URL=your_supabase_project_url
+
 SUPABASE_KEY=your_server_side_key_if_required
+
 ```
 
 Use only the variables required by the application's configured Supabase clients. Keep privileged credentials server-only.
@@ -483,15 +632,21 @@ Use only the variables required by the application's configured Supabase clients
 For a local or production environment:
 
 1. Configure the authentication providers used by the application.
+
 2. Configure Google OAuth credentials if Google sign-in is enabled.
+
 3. Set the Supabase Site URL appropriately for the environment.
+
 4. Add the required application callback URLs to the allowed redirect URLs.
+
 5. Configure production email delivery for password recovery.
 
 The authentication callback route used by the application is:
 
 ```text
+
 /auth/callback
+
 ```
 
 Use the correct host and callback URL for each application and environment.
@@ -505,16 +660,21 @@ Run commands from the monorepo root.
 ### Customer application
 
 ```bash
-pnpm --filter @tasty-treat/customer exec tsc --noEmit
+pnpm --filter @tasty-treat/customer typecheck
+pnpm --filter @tasty-treat/customer lint
 pnpm --filter @tasty-treat/customer build
 ```
 
 ### Admin application
 
 ```bash
+
 pnpm --filter @tasty-treat/admin typecheck
+
 pnpm --filter @tasty-treat/admin lint
+
 pnpm --filter @tasty-treat/admin build
+
 ```
 
 ### Workspace commands
@@ -522,10 +682,15 @@ pnpm --filter @tasty-treat/admin build
 The root scripts provide workspace-level commands:
 
 ```bash
+
 pnpm dev
+
 pnpm build
+
 pnpm lint
+
 pnpm typecheck
+
 ```
 
 Run the relevant checks before committing and deploying changes. A successful local build does not replace production environment and deployment verification.
@@ -535,14 +700,12 @@ Run the relevant checks before committing and deploying changes. A successful lo
 ## Deployment
 
 Both applications are deployed independently through Vercel and use the same GitHub repository.
-
-| Application           | Hosting  | Production URL                                                            |
+| Application           | Hosting  | Production URL                                                            |
 | --------------------- | -------- | ------------------------------------------------------------------------- |
-| Customer website      | Vercel   | [tasty-treat-website.vercel.app](https://tasty-treat-website.vercel.app/) |
-| Administration portal | Vercel   | [tasty-treat-admin.vercel.app](https://tasty-treat-admin.vercel.app/)     |
-| Backend and database  | Supabase | Shared project                                                            |
-| Source control        | GitHub   | [tasty-treat repository](https://github.com/ashwin8223/tasty-treat)       |
-
+| Customer website      | Vercel   | [tasty-treat-website.vercel.app](https://tasty-treat-website.vercel.app/) |
+| Administration portal | Vercel   | [tasty-treat-admin.vercel.app](https://tasty-treat-admin.vercel.app/)     |
+| Backend and database  | Supabase | Shared project                                                            |
+| Source control        | GitHub   | [tasty-treat repository](https://github.com/ashwin8223/tasty-treat)       |
 Each Vercel project must be configured to build the appropriate workspace application and supplied with its own required environment variables. Supabase authentication redirect configuration must include the relevant production domains.
 
 ### Production deployment checklist
@@ -575,7 +738,8 @@ See the [`LICENSE`](./LICENSE) file for the repository's license terms.
 
 ---
 
-**Tasty Treat**  
-_Restaurant Ordering and Management Platform_
+**Tasty Treat**  
+
+_\_Restaurant Ordering and Management Platform\__
 
 Copyright © 2026 Ashwin. All rights reserved.
