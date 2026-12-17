@@ -5,8 +5,8 @@ import { createClient } from "@/data/supabase-server";
 import {
   getCustomerAddresses,
   getCustomerByAuthUserId,
-  getRestaurantSettings,
-} from "@/data/data-service";
+} from "@/features/customers/api/apiCustomers";
+import { getRestaurantSettings } from "@/features/settings/api/apiSettings";
 import { CheckoutForm } from "@/features/checkout";
 
 export const metadata: Metadata = {

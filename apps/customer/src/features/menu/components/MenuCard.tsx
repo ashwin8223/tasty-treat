@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Minus, Plus, Star, Trash2 } from "lucide-react";
 
 import { useCart } from "@/features/cart/providers/CartProvider";
-import type { MenuItem } from "@/data/data-service";
+import type { MenuItem } from "@/features/menu/types/menu";
 import { MenuReviewsDialog } from "./MenuReviewsDialog";
 
 export function MenuCard({ item }: { item: MenuItem }) {
@@ -156,8 +156,6 @@ export function MenuCard({ item }: { item: MenuItem }) {
         </span>
       </article>
 
-      {/* Keep the dialog outside the article so unavailable-item opacity
-          cannot affect the modal or its backdrop. */}
       {isReviewsOpen && (
         <MenuReviewsDialog
           menuItemId={item.id}

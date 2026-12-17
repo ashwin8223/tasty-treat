@@ -1,10 +1,8 @@
 "use client";
 
-import { createClient } from "./supabase-client";
+import { createClient } from "@/data/supabase-client";
 
 const supabase = createClient();
-
-// Types
 
 type SignupData = {
   fullName: string;
@@ -25,8 +23,6 @@ const ADMIN_ACCOUNT_ERROR =
 const ROLE_VERIFICATION_ERROR =
   "Your account access could not be verified. Please try again.";
 
-// Customer application access verification
-
 async function ensureCustomerAppAccess(userId: string) {
   const { data, error } = await supabase
     .from("userRoles")
@@ -45,8 +41,6 @@ async function ensureCustomerAppAccess(userId: string) {
   }
 }
 
-// User registration
-
 export async function signup({ fullName, email, password }: SignupData) {
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -61,22 +55,18 @@ export async function signup({ fullName, email, password }: SignupData) {
 
   if (error) throw new Error(error.message);
 
-  // Detect existing accounts when Supabase returns an obfuscated user.
   if (data.user && data.user.identities?.length === 0) {
     throw new Error(
       "An account with this email already exists. Please sign in instead.",
     );
   }
 
-  // Verify access if Supabase immediately establishes a session.
   if (data.user && data.session) {
     await ensureCustomerAppAccess(data.user.id);
   }
 
   return data;
 }
-
-// User login
 
 export async function login({ email, password }: LoginData) {
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -92,8 +82,6 @@ export async function login({ email, password }: LoginData) {
 
   return data;
 }
-
-// Google authentication
 
 export async function loginWithGoogle(
   callbackUrl = "/menu",
@@ -116,8 +104,6 @@ export async function loginWithGoogle(
   return data;
 }
 
-// Current user
-
 export async function getCurrentUser() {
   const { data: sessionData } = await supabase.auth.getSession();
 
@@ -134,15 +120,11 @@ export async function getCurrentUser() {
   return data.user;
 }
 
-// User logout
-
 export async function logout() {
   const { error } = await supabase.auth.signOut();
 
   if (error) throw new Error(error.message);
 }
-
-// Password reset
 
 export async function resetPassword(email: string) {
   const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -154,8 +136,6 @@ export async function resetPassword(email: string) {
   return data;
 }
 
-// Password update (password recovery)
-
 export async function updatePassword(password: string) {
   const { data, error } = await supabase.auth.updateUser({
     password,
@@ -165,8 +145,6 @@ export async function updatePassword(password: string) {
 
   return data;
 }
-
-// Change password (authenticated account)
 
 export async function changePassword(
   currentPassword: string,
@@ -196,7 +174,6 @@ export async function changePassword(
 
   await ensureCustomerAppAccess(userData.user.id);
 
-  // Verify the current password.
   const { error: verifyError } = await supabase.auth.signInWithPassword({
     email: userData.user.email,
     password: currentPassword,
@@ -206,7 +183,6 @@ export async function changePassword(
     throw new Error("Your current password is incorrect.");
   }
 
-  // Update the authenticated user's password.
   const { data, error } = await supabase.auth.updateUser({
     password: newPassword,
   });

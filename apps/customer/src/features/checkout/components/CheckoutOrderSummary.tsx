@@ -1,4 +1,4 @@
-import type { RestaurantSettings } from "@/data/data-service";
+import type { RestaurantSettings } from "@/features/settings/api/apiSettings";
 import type { CartLine } from "@/features/cart/types/cart";
 
 type CheckoutOrderSummaryProps = {

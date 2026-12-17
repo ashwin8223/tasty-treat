@@ -6,8 +6,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-hot-toast";
 import { UserRound, Save } from "lucide-react";
 
-import type { Customer } from "@/data/data-service";
-import { updateCustomerProfile } from "@/data/actions";
+import type { Customer } from "@/features/customers/api/apiCustomers";
+import { updateCustomerProfile } from "@/features/customers/actions/customer-profile-actions";
 import AccountSectionHeading from "./AccountSectionHeading";
 
 type AccountProfileSectionProps = {

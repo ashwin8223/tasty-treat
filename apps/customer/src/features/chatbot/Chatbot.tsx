@@ -17,7 +17,6 @@ import { ChatLauncher } from "./components/ChatLauncher";
 import { useChatbot } from "./hooks/useChatbot";
 import { useCart } from "@/features/cart/providers/CartProvider";
 
-// Provides a client-only mount signal so the portal is rendered after hydration.
 function subscribeToMount() {
   return () => {};
 }
@@ -75,7 +74,7 @@ export function Chatbot() {
       {isOpenOnCurrentRoute && (
         <section
           aria-label="Tasty Treat virtual assistant"
-          className="absolute bottom-19 right-0 flex h-137.5 max-h-[calc(100dvh-130px)] w-95 max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[15px] border border-white/10 bg-surface shadow-[0_20px_70px_rgba(0,0,0,0.45)] max-[480px]:fixed max-[480px]:bottom-[calc(160px+env(safe-area-inset-bottom))] max-[480px]:right-3 max-[480px]:h-[min(550px,calc(100dvh-115px))] max-[480px]:w-[calc(100vw-24px)]"
+          className="absolute bottom-19 right-0 flex h-137.5 max-h-[calc(100dvh-130px)] w-95 max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[15px] border border-white/10 bg-surface shadow-[0_20px_70px_rgba(0,0,0,0.45)] max-[480px]:fixed max-[480px]:bottom-[calc(90px+env(safe-area-inset-bottom))] max-[480px]:left-1/2 max-[480px]:right-auto max-[480px]:h-[min(550px,calc(100dvh-115px))] max-[480px]:w-[calc(100vw-24px)] max-[480px]:-translate-x-1/2"
         >
           <ChatHeader onClose={() => setIsOpen(false)} />
 
@@ -99,13 +98,15 @@ export function Chatbot() {
         </section>
       )}
 
-      <ChatLauncher
-        isOpen={isOpenOnCurrentRoute}
-        onToggle={() => {
-          setIsOpen(!isOpenOnCurrentRoute);
-          setOpenRoute(isOpenOnCurrentRoute ? null : pathname);
-        }}
-      />
+      {!isOpenOnCurrentRoute && (
+        <ChatLauncher
+          isOpen={false}
+          onToggle={() => {
+            setIsOpen(true);
+            setOpenRoute(pathname);
+          }}
+        />
+      )}
     </div>,
     document.body,
   );

@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { MenuItem } from "@/data/data-service";
+import type { MenuItem, DietaryFilter } from "@/features/menu/types/menu";
+
 import { MenuCard } from "./MenuCard";
 import { MenuFilters } from "./MenuFilters";
 import { MenuPagination } from "./MenuPagination";
 import { MenuEmptyState } from "./MenuEmptyState";
-import type { DietaryFilter } from "../types/menu";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -21,7 +21,6 @@ export function MenuClient({ menuItems }: MenuClientProps) {
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Get unique cuisine names from menu items.
   const cuisines = useMemo(() => {
     const uniqueCuisines = Array.from(
       new Set(
@@ -34,7 +33,6 @@ export function MenuClient({ menuItems }: MenuClientProps) {
     return ["All", ...uniqueCuisines.sort((a, b) => a.localeCompare(b))];
   }, [menuItems]);
 
-  // Get unique category names and place Desserts and Beverages at the end.
   const categories = useMemo(() => {
     const uniqueCategories = Array.from(
       new Set(
@@ -64,7 +62,6 @@ export function MenuClient({ menuItems }: MenuClientProps) {
     return ["All", ...mainCategories, ...desserts, ...beverages];
   }, [menuItems]);
 
-  // Filter menu items.
   const filteredItems = useMemo(
     () =>
       menuItems.filter((item) => {
@@ -85,9 +82,7 @@ export function MenuClient({ menuItems }: MenuClientProps) {
     [menuItems, cuisine, category, dietaryType, query],
   );
 
-  // Calculate pagination.
   const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
-
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
 
   const currentItems = filteredItems.slice(
@@ -95,7 +90,6 @@ export function MenuClient({ menuItems }: MenuClientProps) {
     startIndex + ITEMS_PER_PAGE,
   );
 
-  // Reset pagination whenever a filter changes.
   function handleCuisineChange(value: string) {
     setCuisine(value);
     setCurrentPage(1);
@@ -131,7 +125,6 @@ export function MenuClient({ menuItems }: MenuClientProps) {
         onQueryChange={handleQueryChange}
       />
 
-      {/* Menu items and pagination */}
       {currentItems.length > 0 ? (
         <>
           <div className="grid grid-cols-4 gap-5 max-[950px]:grid-cols-2 max-[700px]:gap-x-3.25 max-[700px]:gap-y-6">

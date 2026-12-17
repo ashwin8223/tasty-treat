@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { useForm, useWatch } from "react-hook-form";
-import { login, loginWithGoogle, signup } from "@/data/apiAuth";
+import { login, loginWithGoogle, signup } from "@/features/auth/api/auth";
 
 type LoginFormProps = {
   callbackUrl: string;

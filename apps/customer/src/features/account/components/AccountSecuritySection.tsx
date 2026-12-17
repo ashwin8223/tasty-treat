@@ -5,7 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "react-hot-toast";
 import { LockKeyhole, Save } from "lucide-react";
 
-import { changePassword } from "@/data/apiAuth";
+import { changePassword } from "@/features/auth/api/auth";
 import AccountSectionHeading from "./AccountSectionHeading";
 
 type PasswordFormValues = {

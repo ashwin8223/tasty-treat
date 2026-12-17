@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPin, Pencil, Star, Trash2 } from "lucide-react";
-import type { CustomerAddress } from "@/data/data-service";
+import type { CustomerAddress } from "@/features/customers/api/apiCustomers";
 
 type AddressCardProps = {
   address: CustomerAddress;

@@ -7,8 +7,8 @@ import type { AccountSection } from "./types/account";
 import type {
   Customer,
   CustomerAddress,
-  CustomerReservation,
-} from "@/data/data-service";
+} from "@/features/customers/api/apiCustomers";
+import type { CustomerReservation } from "@/features/reservations/api/apiReservations";
 
 import AccountPageHeader from "./components/AccountPageHeader";
 import AccountSidebar from "./components/AccountSidebar";

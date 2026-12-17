@@ -14,6 +14,7 @@ export const chatbotLinks: ChatLink[] = [
   { label: "Checkout", href: "/checkout" },
   { label: "My Orders", href: "/orders" },
   { label: "Contact Us", href: "/contact" },
+  { label: "Make a Reservation", href: "/reservations" },
 ];
 
 // Defines supported conversation topics and phrases that identify each topic.
@@ -52,7 +53,7 @@ export const chatIntents: ChatIntent[] = [
       /\b(show|see|view|browse|explore)\s+(the\s+)?menu\b/,
     ],
     reply:
-      "Let's find something you’ll enjoy! Browse the menu, or tell me what you're craving—something spicy, light, filling, vegetarian, a dessert, or a particular cuisine—and I'll narrow it down.",
+      "Let's find something you'll enjoy! Browse the menu, or tell me what you're craving—something spicy, light, filling, vegetarian, a dessert, or a particular cuisine—and I'll narrow it down.",
   },
   {
     patterns: [
@@ -94,7 +95,7 @@ export const chatIntents: ChatIntent[] = [
       /\b(add to cart|add item|add food|add dish|how do i add|how can i add)\b/,
     ],
     reply:
-      "Tap **Add to Cart** on the dish you want. You can also add a recommendation directly from this chat when I show you menu items.",
+      "Tap Add to Cart on the dish you want. You can also add a recommendation directly from this chat when I show you menu items.",
   },
   {
     patterns: [
@@ -195,14 +196,14 @@ export const chatIntents: ChatIntent[] = [
       /\b(track my order|track order|order tracking|where is my order|order status|delivery status|order progress)\b/,
     ],
     reply:
-      "You can check the latest status in **My Orders**. Open the relevant order to see its details and progress.",
+      "You can check the latest status in My Orders. Open the relevant order to see its details and progress.",
   },
   {
     patterns: [
       /\b(order history|previous orders|past orders|my orders|orders i ve placed|orders i placed)\b/,
     ],
     reply:
-      "Your order history is available in **My Orders**. You can open individual orders there to view their details.",
+      "Your order history is available in My Orders. You can open individual orders there to view their details.",
   },
   {
     patterns: [
@@ -244,6 +245,46 @@ export const chatIntents: ChatIntent[] = [
   },
   {
     patterns: [
+      /\b(reservation|reservations|book a table|table booking|reserve a table|make a booking|book a reservation|dining reservation)\b/,
+    ],
+    reply:
+      "You can explore our reservation options on the Reservations page. We offer Regular Table reservations, Private Dining, and Party Hall enquiries. Choose the experience that suits your occasion to get started.",
+  },
+  {
+    patterns: [/\b(private dining|private room|private event|private party)\b/],
+    reply:
+      "Our Private Dining experience accommodates 2–12 guests. It's an enquiry rather than an instant confirmed booking. Visit Reservations to submit your requirements.",
+  },
+  {
+    patterns: [
+      /\b(party hall|banquet hall|birthday party|corporate event|function hall|large gathering)\b/,
+    ],
+    reply:
+      "Our Party Hall is suitable for larger gatherings, with guest options ranging from 8 to 50+. This is an enquiry-based arrangement, so the restaurant team must confirm the details. Visit Reservations to get started.",
+  },
+  {
+    patterns: [
+      /\b(guest count|number of guests|how many people|party size|group size)\b/,
+    ],
+    reply:
+      "Our reservation options support different group sizes: Regular Table for 1–8 guests, Private Dining for 2–12 guests, and Party Hall options for larger groups. Visit Reservations to explore the available choices.",
+  },
+  {
+    patterns: [
+      /\b(reservation time|booking time|available time slots|reservation timings|dining time)\b/,
+    ],
+    reply:
+      "Reservation time options include 11 AM, 12 PM, 1 PM, 2 PM, 5 PM, 6 PM, 7 PM, 8 PM, and 9 PM. Availability and confirmation depend on the restaurant.",
+  },
+  {
+    patterns: [
+      /\b(reservation status|booking status|confirm my reservation|reservation confirmed|booking confirmation)\b/,
+    ],
+    reply:
+      "I can't check live reservation status or confirm a booking. Please contact the restaurant team with your reservation details for confirmation.",
+  },
+  {
+    patterns: [
       /\b(opening hours|business hours|working hours|operating hours|when are you open|when do you close|are you open)\b/,
     ],
     reply:
@@ -280,13 +321,13 @@ export const chatIntents: ChatIntent[] = [
   {
     patterns: [/\b(are you human|real person|are you a bot|are you ai)\b/],
     reply:
-      "I'm Tasty Assistant—a chatbot built into Tasty Treat. I can help with common questions and use the menu information available to this app, but I'm not a human or an AI language model yet.",
+      "I'm Tasty Assistant, Tasty Treat's virtual assistant. I'm not a human, but I can help you explore the menu, understand ordering, find information, and navigate the website.",
   },
   {
     patterns: [
       /\b(do you remember|what did i ask|remember my previous|can you understand me)\b/,
     ],
     reply:
-      "I can follow the messages in this chat, but I don't have long-term memory or full AI conversation understanding yet. If I misunderstand, rephrase it or add a little context and I'll try to help.",
+      "I can follow the messages in this chat, but I don't have long-term memory or full AI conversation understanding. If I misunderstand, rephrase it or add a little context and I'll try to help.",
   },
 ];

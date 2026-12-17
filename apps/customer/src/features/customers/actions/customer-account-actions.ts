@@ -1,14 +1,13 @@
 "use server";
 
-import { supabase } from "../supabase";
-import { createClient as createSupabaseServerClient } from "../supabase-server";
+import { supabase } from "@/data/supabase";
+import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
 
 const RECENT_AUTHENTICATION_WINDOW_SECONDS = 10 * 60;
 
 export async function deleteCustomerAccount() {
   const supabaseServer = await createSupabaseServerClient();
 
-  // 1. Verify the authenticated user.
   const {
     data: { user },
     error: authError,
@@ -18,7 +17,6 @@ export async function deleteCustomerAccount() {
     throw new Error("You must be signed in to delete your account.");
   }
 
-  // 2. Verify the JWT and retrieve its claims.
   const { data: claimsData, error: claimsError } =
     await supabaseServer.auth.getClaims();
 
@@ -28,7 +26,6 @@ export async function deleteCustomerAccount() {
     throw new Error("Unable to verify your session. Please sign in again.");
   }
 
-  // 3. Retrieve authentication method timestamps from the AMR claim.
   const amr = (claims as unknown as Record<string, unknown>).amr;
 
   if (!Array.isArray(amr)) {
@@ -56,9 +53,7 @@ export async function deleteCustomerAccount() {
     );
   }
 
-  // Use the most recent authentication method timestamp.
   const latestAuthenticationTime = Math.max(...authenticationTimestamps);
-
   const authenticationAge =
     Math.floor(Date.now() / 1000) - latestAuthenticationTime;
 
@@ -71,7 +66,6 @@ export async function deleteCustomerAccount() {
     );
   }
 
-  // 4. Retrieve the customer's record using the authenticated client.
   const { data: customer, error: customerError } = await supabaseServer
     .from("customers")
     .select("id")
@@ -83,7 +77,6 @@ export async function deleteCustomerAccount() {
     throw new Error("Unable to retrieve your customer account.");
   }
 
-  // 5. Delete saved addresses using the authenticated client.
   const { error: addressesError } = await supabaseServer
     .from("customerAddresses")
     .delete()
@@ -95,8 +88,6 @@ export async function deleteCustomerAccount() {
   }
 
   if (customer) {
-    // 6. Anonymize historical orders using the service-role client.
-    // Preserve order totals, payment details and order items.
     const { error: ordersError } = await supabase
       .from("orders")
       .update({
@@ -115,8 +106,6 @@ export async function deleteCustomerAccount() {
       );
     }
 
-    // 7. Anonymize the customer profile using the service-role client.
-    // Preserve the customer row for historical relationships.
     const { data: updatedCustomer, error: profileError } = await supabase
       .from("customers")
       .update({
@@ -142,8 +131,6 @@ export async function deleteCustomerAccount() {
     }
   }
 
-  // 8. Permanently delete the Supabase Auth identity.
-  // The Auth Admin API requires the service-role client.
   const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(
     user.id,
   );

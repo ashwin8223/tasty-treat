@@ -28,12 +28,26 @@ export function getBotReply(message: string): string {
   const topicHints: Record<string, string> = {
     menu: "menu and dishes",
     food: "food and menu choices",
+    dish: "menu and dish choices",
+    vegetarian: "vegetarian food choices",
     order: "placing or managing an order",
     delivery: "delivery details",
     payment: "payments",
+    refund: "refunds",
     account: "your account",
+    login: "signing in to your account",
     cart: "your cart",
+    checkout: "checkout",
     price: "prices and budget",
+    reservation: "restaurant reservations",
+    booking: "reservation bookings",
+    "private dining": "Private Dining reservations",
+    "party hall": "Party Hall enquiries",
+    event: "event and group dining enquiries",
+    contact: "contacting the restaurant",
+    location: "the restaurant location",
+    hours: "restaurant opening hours",
+    feedback: "sharing feedback",
   };
 
   const topic = Object.entries(topicHints).find(([keyword]) =>
@@ -41,13 +55,21 @@ export function getBotReply(message: string): string {
   )?.[1];
 
   return topic
-    ? `I understand you're asking about ${topic}. I may not have the exact answer for that yet, but I can help with the common options or guide you to the right page. Could you tell me a little more about what you need?`
-    : "I may not have understood that completely, but I'm happy to help. You can ask me in your own words about food, menu choices, ordering, delivery, payments, or your orders—or tell me what you're trying to do and I'll guide you from there.";
+    ? `I understand you're asking about ${topic}. I may not have the exact answer for that yet, but I can help with the available options or guide you to the right page. Could you tell me a little more about what you need?`
+    : "I may not have understood that completely, but I'm happy to help. You can ask me about our menu, food choices, ordering, delivery, payments, reservations, events, your account, or your orders. Tell me what you're trying to do and I'll guide you from there.";
 }
 
 // Selects navigation links relevant to the visitor's message.
 export function getRelevantLinks(message: string): ChatLink[] {
-  const query = message.toLowerCase();
+  const query = normalizeMessage(message);
+
+  if (
+    /\b(reservation|reservations|booking|book a table|reserve a table|private dining|party hall|banquet hall|event|function hall)\b/.test(
+      query,
+    )
+  ) {
+    return [chatbotLinks[5]];
+  }
 
   if (/\b(checkout|payment|pay|purchase)\b/.test(query)) {
     return [chatbotLinks[1], chatbotLinks[2]];
@@ -57,15 +79,23 @@ export function getRelevantLinks(message: string): ChatLink[] {
     return [chatbotLinks[0], chatbotLinks[1]];
   }
 
-  if (/\b(track|tracking|order status|order history|my orders)\b/.test(query)) {
-    return [chatbotLinks[3], chatbotLinks[4]];
+  if (
+    /\b(track|tracking|order status|order history|my orders|previous orders)\b/.test(
+      query,
+    )
+  ) {
+    return [chatbotLinks[3]];
   }
 
-  if (/\b(contact|support|complaint|refund)\b/.test(query)) {
+  if (
+    /\b(contact|support|complaint|refund|feedback|customer service|help desk)\b/.test(
+      query,
+    )
+  ) {
     return [chatbotLinks[4]];
   }
 
-  if (/\b(menu|dish|food|order)\b/.test(query)) {
+  if (/\b(menu|dish|food|vegetarian|non veg|order)\b/.test(query)) {
     return [chatbotLinks[0], chatbotLinks[1]];
   }
 

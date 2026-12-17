@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient as createSupabaseServerClient } from "../supabase-server";
+import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
 
 type CustomerProfileInput = {
   fullName: string;
@@ -44,7 +44,6 @@ function validateCustomerProfile(data: CustomerProfileInput) {
 export async function updateCustomerProfile(data: CustomerProfileInput) {
   const supabaseServer = await createSupabaseServerClient();
 
-  // Authenticate the customer.
   const {
     data: { user },
     error: authError,
@@ -56,7 +55,6 @@ export async function updateCustomerProfile(data: CustomerProfileInput) {
 
   const profileData = validateCustomerProfile(data);
 
-  // Update only the authenticated customer's profile.
   const { data: updatedCustomer, error } = await supabaseServer
     .from("customers")
     .update(profileData)
@@ -73,7 +71,5 @@ export async function updateCustomerProfile(data: CustomerProfileInput) {
     throw new Error("Customer profile not found");
   }
 
-  return {
-    success: true,
-  };
+  return { success: true };
 }

@@ -9,7 +9,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import { createClient } from "../../../data/supabase-server";
+import { createClient } from "@/data/supabase-server";
 import { ClearCartOnSuccess } from "@/features/cart";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 type CheckoutSuccessPageProps = {
   searchParams: Promise<{
-    orderId?: string;
+    orderId?: string | string[];
   }>;
 };
 
@@ -48,9 +48,14 @@ export default async function CheckoutSuccessPage({
   }
 
   const { orderId } = await searchParams;
+
+  if (typeof orderId !== "string") {
+    redirect("/menu");
+  }
+
   const parsedOrderId = Number(orderId);
 
-  if (!orderId || !Number.isSafeInteger(parsedOrderId) || parsedOrderId <= 0) {
+  if (!Number.isSafeInteger(parsedOrderId) || parsedOrderId <= 0) {
     redirect("/menu");
   }
 

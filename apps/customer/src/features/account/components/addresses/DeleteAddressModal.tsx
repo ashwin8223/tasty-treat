@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, X } from "lucide-react";
-import type { CustomerAddress } from "@/data/data-service";
+import type { CustomerAddress } from "@/features/customers/api/apiCustomers";
 
 type DeleteAddressModalProps = {
   address: CustomerAddress | null;

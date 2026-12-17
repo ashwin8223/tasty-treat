@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
 import { useForm } from "react-hook-form";
-import { resetPassword } from "@/data/apiAuth";
+import { resetPassword } from "@/features/auth/api/auth";
 
 type ForgotPasswordFormValues = {
   email: string;

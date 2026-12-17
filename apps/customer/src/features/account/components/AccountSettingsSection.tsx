@@ -13,8 +13,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
-import { logout } from "@/data/apiAuth";
-import { deleteCustomerAccount } from "@/data/actions";
+import { logout } from "@/features/auth/api/auth";
+import { deleteCustomerAccount } from "@/features/customers/actions/customer-account-actions";
 import AccountSectionHeading from "./AccountSectionHeading";
 
 export default function AccountSettingsSection() {

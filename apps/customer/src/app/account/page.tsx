@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import AccountDashboard from "@/features/account/AccountDashboard";
+
 import {
   getCustomerByAuthUserId,
-  getCustomerReservations,
   getCustomerAddresses,
-} from "@/data/data-service";
+} from "@/features/customers/api/apiCustomers";
+import { getCustomerReservations } from "@/features/reservations/api/apiReservations";
 import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
 
 export const metadata: Metadata = {
@@ -26,13 +27,14 @@ export default async function AccountPage() {
     redirect("/login?callbackUrl=%2Faccount");
   }
 
-  const customer = await getCustomerByAuthUserId(user.id);
+  const [customer, addresses] = await Promise.all([
+    getCustomerByAuthUserId(user.id),
+    getCustomerAddresses(),
+  ]);
 
   const reservations = customer
     ? await getCustomerReservations(customer.id)
     : [];
-
-  const addresses = await getCustomerAddresses();
 
   const providers = user.app_metadata?.providers;
 

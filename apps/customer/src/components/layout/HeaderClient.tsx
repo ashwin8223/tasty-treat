@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 
 import { useCart } from "@/features/cart/providers/CartProvider";
-import { logout } from "@/data/apiAuth";
+import { logout } from "@/features/auth/api/auth";
 import { useClickOutside } from "@/components/hooks/useClickOutside";
 
 const links = [

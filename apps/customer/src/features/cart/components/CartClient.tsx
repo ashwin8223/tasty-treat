@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import { toast } from "react-hot-toast";
 
-import { getCartPricingSettings } from "../../../data/actions";
+import { getCartPricingSettings } from "@/features/checkout/actions/checkout-actions";
 
 import type { CartPricingSettings } from "../types/cart";
 

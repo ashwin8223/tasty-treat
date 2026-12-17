@@ -1,66 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  BadgeCheck,
-  LoaderCircle,
-  MessageSquareText,
-  Star,
-  X,
-} from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { LoaderCircle, Star, X } from "lucide-react";
 
-import {
-  getMenuReviews,
-  type MenuReview,
-} from "@/data/actions/menu-review-actions";
+import { useMenuReviews } from "@/features/menu/hooks/useMenuReviews";
+import { MenuReviewList } from "./MenuReviewList";
+import { MenuReviewForm } from "./MenuReviewForm";
 
 type MenuReviewsDialogProps = {
   menuItemId: number;
   menuItemName: string;
-  averageRating: number;
-  reviewCount: number;
+  averageRating?: number;
+  reviewCount?: number;
   onClose: () => void;
 };
-
-function formatReviewDate(date: string): string {
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return "";
-  }
-
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(parsedDate);
-}
-
-function RatingStars({ rating }: { rating: number }) {
-  return (
-    <div
-      className="flex items-center gap-1"
-      aria-label={`${rating} out of 5 stars`}
-    >
-      {Array.from({ length: 5 }, (_, index) => {
-        const isFilled = index < rating;
-
-        return (
-          <Star
-            key={index}
-            size={15}
-            aria-hidden="true"
-            className={
-              isFilled
-                ? "fill-accent text-accent"
-                : "fill-transparent text-muted"
-            }
-          />
-        );
-      })}
-    </div>
-  );
-}
 
 export function MenuReviewsDialog({
   menuItemId,
@@ -69,69 +23,40 @@ export function MenuReviewsDialog({
   reviewCount,
   onClose,
 }: MenuReviewsDialogProps) {
-  const [reviews, setReviews] = useState<MenuReview[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    reviews,
+    reviewableOrders,
+    isAuthenticated,
+    isLoading,
+    isLoadingOrders,
+    isSubmitting,
+    error,
+    submissionError,
+    loadReviews,
+    loadReviewableOrders,
+    submitReview,
+  } = useMenuReviews(menuItemId);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const requestIdRef = useRef(0);
 
-  // Load reviews when the dialog opens.
+  const displayedReviewCount = reviewCount ?? reviews.length;
+
+  const displayedAverageRating =
+    averageRating ??
+    (reviews.length > 0
+      ? reviews.reduce((total, review) => total + review.rating, 0) /
+        reviews.length
+      : 0);
+
+  // Load eligible orders when the dialog opens.
   useEffect(() => {
-    let isActive = true;
-    const requestId = ++requestIdRef.current;
+    const timer = window.setTimeout(() => {
+      void loadReviewableOrders();
+    }, 0);
 
-    getMenuReviews(menuItemId)
-      .then((result) => {
-        if (isActive && requestId === requestIdRef.current) {
-          setReviews(result);
-        }
-      })
-      .catch((error: unknown) => {
-        console.error("Menu reviews loading failed:", error);
-
-        if (isActive && requestId === requestIdRef.current) {
-          setError("Reviews could not be loaded. Please try again.");
-        }
-      })
-      .finally(() => {
-        if (isActive && requestId === requestIdRef.current) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isActive = false;
-      requestIdRef.current += 1;
-    };
-  }, [menuItemId]);
-
-  // Retry loading reviews after a failed request.
-  async function handleRetry() {
-    const requestId = ++requestIdRef.current;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const result = await getMenuReviews(menuItemId);
-
-      if (requestId === requestIdRef.current) {
-        setReviews(result);
-      }
-    } catch (error) {
-      console.error("Menu reviews loading failed:", error);
-
-      if (requestId === requestIdRef.current) {
-        setError("Reviews could not be loaded. Please try again.");
-      }
-    } finally {
-      if (requestId === requestIdRef.current) {
-        setIsLoading(false);
-      }
-    }
-  }
+    return () => window.clearTimeout(timer);
+  }, [loadReviewableOrders]);
 
   // Manage modal focus, keyboard navigation and background scrolling.
   useEffect(() => {
@@ -205,7 +130,6 @@ export function MenuReviewsDialog({
         className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-(--border) bg-(--surface) shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        {/* Dialog header */}
         <div className="flex items-start justify-between gap-4 border-b border-(--border) p-6">
           <div>
             <span className="text-[10px] font-bold tracking-[0.16em] text-accent uppercase">
@@ -220,7 +144,11 @@ export function MenuReviewsDialog({
             </h2>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              {reviewCount > 0 ? (
+              {isLoading && averageRating === undefined ? (
+                <span className="text-xs text-(--muted)">
+                  Loading review summary...
+                </span>
+              ) : displayedReviewCount > 0 ? (
                 <>
                   <div className="flex items-center gap-1.5">
                     <Star
@@ -230,12 +158,13 @@ export function MenuReviewsDialog({
                     />
 
                     <span className="text-sm font-bold">
-                      {averageRating.toFixed(1)}
+                      {displayedAverageRating.toFixed(1)}
                     </span>
                   </div>
 
                   <span className="text-xs text-(--muted)">
-                    {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
+                    {displayedReviewCount}{" "}
+                    {displayedReviewCount === 1 ? "review" : "reviews"}
                   </span>
                 </>
               ) : (
@@ -255,87 +184,77 @@ export function MenuReviewsDialog({
           </button>
         </div>
 
-        {/* Reviews content */}
         <div className="scrollbar-tasty overflow-y-auto p-6">
-          {isLoading ? (
-            <div className="flex min-h-48 flex-col items-center justify-center gap-3">
-              <LoaderCircle
-                size={27}
-                className="animate-spin text-accent motion-reduce:animate-none"
-              />
+          {!isLoading && !error && (
+            <section>
+              <h3 className="text-base font-bold">Write a review</h3>
 
-              <p className="text-xs text-(--muted)">
-                Loading customer reviews...
+              <p className="mt-1 text-xs text-(--muted)">
+                Share your experience with this dish.
               </p>
-            </div>
-          ) : error ? (
-            <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center">
-              <MessageSquareText size={28} className="text-(--muted)" />
 
-              <p className="text-sm text-(--muted)">{error}</p>
+              {isLoadingOrders ? (
+                <div className="mt-5 flex items-center gap-2 text-xs text-(--muted)">
+                  <LoaderCircle
+                    size={16}
+                    className="animate-spin motion-reduce:animate-none"
+                  />
+                  Checking your review eligibility...
+                </div>
+              ) : submissionError ? (
+                <div className="mt-4 rounded-lg border border-red-500/20 bg-red-500/5 p-4">
+                  <p className="text-xs text-red-500">{submissionError}</p>
 
-              <button
-                type="button"
-                onClick={handleRetry}
-                className="mt-1 rounded-lg border border-accent/40 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-              >
-                Try again
-              </button>
-            </div>
-          ) : reviews.length === 0 ? (
-            <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-center">
-              <MessageSquareText size={30} className="text-(--muted)" />
+                  <button
+                    type="button"
+                    onClick={() => void loadReviewableOrders()}
+                    className="mt-3 text-xs font-semibold text-accent hover:underline"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : !isAuthenticated ? (
+                <div className="mt-4 rounded-lg border border-(--border) bg-(--background) p-4">
+                  <p className="text-xs text-(--muted)">
+                    Please sign in to check your orders and submit a review.
+                  </p>
 
-              <div>
-                <h3 className="text-sm font-semibold">No reviews available</h3>
-
-                <p className="mt-1 text-xs text-(--muted)">
-                  Customer reviews for this dish will appear here.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="divide-y divide-(--border)">
-              {reviews.map((review) => (
-                <article key={review.id} className="py-5 first:pt-0 last:pb-0">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-sm font-semibold">
-                        {review.reviewerName}
-                      </h3>
-
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <RatingStars rating={review.rating} />
-
-                        {review.isVerifiedPurchase && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#83b99a]">
-                            <BadgeCheck size={13} />
-                            Verified purchase
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <time
-                      dateTime={review.createdAt}
-                      className="shrink-0 text-[10px] text-(--muted)"
-                    >
-                      {formatReviewDate(review.createdAt)}
-                    </time>
-                  </div>
-
-                  {review.comment?.trim() && (
-                    <p className="mt-3 text-[13px] leading-relaxed text-(--muted)">
-                      {review.comment}
-                    </p>
-                  )}
-                </article>
-              ))}
-            </div>
+                  <Link
+                    href="/login"
+                    className="mt-3 inline-flex rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                  >
+                    Sign in
+                  </Link>
+                </div>
+              ) : (
+                <div className="mt-5">
+                  <MenuReviewForm
+                    menuItemId={menuItemId}
+                    orders={reviewableOrders}
+                    isAuthenticated={isAuthenticated}
+                    isLoadingOrders={isLoadingOrders}
+                    isSubmitting={isSubmitting}
+                    error={submissionError}
+                    onLoadOrders={loadReviewableOrders}
+                    onSubmit={submitReview}
+                  />
+                </div>
+              )}
+            </section>
           )}
+
+          <section className="mt-8 border-t border-(--border) pt-6">
+            <h3 className="mb-4 text-base font-bold">Customer reviews</h3>
+
+            <MenuReviewList
+              reviews={reviews}
+              isLoading={isLoading}
+              error={error}
+              onRetry={loadReviews}
+            />
+          </section>
         </div>
 
-        {/* Dialog footer */}
         <div className="border-t border-(--border) px-6 py-4">
           <p className="text-center text-[10px] text-(--muted)">
             Reviews are submitted by customers who purchased this dish.

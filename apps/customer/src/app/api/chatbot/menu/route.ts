@@ -1,5 +1,6 @@
-import { getMenuItems } from "@/data/data-service";
 import { NextResponse } from "next/server";
+
+import { getMenuItems } from "@/features/menu/api/apiMenu";
 
 export async function GET() {
   try {

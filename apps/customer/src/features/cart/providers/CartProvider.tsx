@@ -11,7 +11,7 @@ import {
 } from "react";
 import toast from "react-hot-toast";
 
-import type { MenuItem } from "@/data/data-service";
+import type { MenuItem } from "@/features/menu/types/menu";
 
 // TYPES
 
