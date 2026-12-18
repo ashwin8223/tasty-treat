@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { PageHero } from "../../features/reservations/components/PageHero";
-import { FeatureStrip } from "../../features/home/components/FeatureStrip";
+
+import { PageHero } from "@/features/reservations/components/PageHero";
+import { FeatureStrip } from "@/features/home/components/FeatureStrip";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -44,7 +45,7 @@ export default function AboutPage() {
         <div className="relative min-h-110 overflow-hidden rounded-xl bg-surface-2 max-[700px]:min-h-75">
           <Image
             src="/our-story-v2.webp"
-            alt="Our Story"
+            alt="A welcoming dining experience at Tasty Treat"
             fill
             sizes="(max-width: 800px) 90vw, 45vw"
             priority

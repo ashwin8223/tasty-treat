@@ -2,9 +2,10 @@
 
 import { randomUUID } from "crypto";
 
-import { createClient as createSupabaseServerClient } from "../supabase-server";
-import { getRestaurantSettings, validateOrderItems } from "../data-service";
-import { saveCustomerAddressFromCheckout } from "./customer-address-actions";
+import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
+import { getRestaurantSettings } from "@/features/settings/api/apiSettings";
+import { validateOrderItems } from "@/features/orders/api/apiOrders";
+import { saveCustomerAddressFromCheckout } from "@/features/customers/actions/customer-address-actions";
 
 type OrderData = {
   items: {
@@ -22,6 +23,19 @@ type CheckoutDetails = {
   longitude: number | null;
   orderNotes: string;
   payment: "cod";
+};
+
+type CreateOrderResult = {
+  success: true;
+  orderId: number;
+  orderNumber: string;
+  totalAmount: number;
+  addressSaveStatus:
+    | "not_requested"
+    | "saved"
+    | "duplicate"
+    | "limit_reached"
+    | "failed";
 };
 
 function validateCheckoutDetails(formData: FormData): CheckoutDetails {
@@ -95,11 +109,14 @@ function validateCheckoutDetails(formData: FormData): CheckoutDetails {
   };
 }
 
-function roundToCents(amount: number) {
+function roundToCents(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
-export async function createOrder(orderData: OrderData, formData: FormData) {
+export async function createOrder(
+  orderData: OrderData,
+  formData: FormData,
+): Promise<CreateOrderResult> {
   if (!orderData || !Array.isArray(orderData.items)) {
     throw new Error("Invalid order data");
   }
@@ -108,7 +125,6 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     throw new Error("Invalid checkout details");
   }
 
-  // Authenticate the customer.
   const supabaseServer = await createSupabaseServerClient();
 
   const {
@@ -120,7 +136,6 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     throw new Error("You must be logged in to place an order");
   }
 
-  // Retrieve the customer's database record.
   const { data: customerRecord, error: customerLookupError } =
     await supabaseServer
       .from("customers")
@@ -136,7 +151,6 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
   const checkoutDetails = validateCheckoutDetails(formData);
   const shouldSaveAddress = formData.get("saveAddress") === "true";
 
-  // Validate cart items and retrieve authoritative menu prices.
   const validatedItems = await validateOrderItems(orderData.items);
 
   const subTotal = roundToCents(
@@ -146,9 +160,7 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     ),
   );
 
-  // Retrieve restaurant pricing settings.
   const settings = await getRestaurantSettings();
-
   const { deliveryFee, minimumOrderAmount, taxRate } = settings;
 
   if (subTotal < minimumOrderAmount) {
@@ -157,12 +169,10 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     );
   }
 
-  // Calculate the final order amount.
   const tax = roundToCents(subTotal * taxRate);
   const discount = 0;
   const totalAmount = roundToCents(subTotal + deliveryFee + tax - discount);
 
-  // Update the customer's profile.
   const { data: customer, error: customerError } = await supabaseServer
     .from("customers")
     .update({
@@ -180,7 +190,6 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     throw new Error("Your customer details could not be saved");
   }
 
-  // Create the order, retrying if its unique reference collides.
   const createOrderRecord = () => {
     const orderNumber = `TT-${randomUUID().slice(0, 8).toUpperCase()}`;
 
@@ -224,7 +233,6 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
 
   const order = orderResult.data;
 
-  // Create the associated order items.
   const orderItems = validatedItems.map((item) => ({
     orderId: order.id,
     menuItemId: item.id,
@@ -240,7 +248,6 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
   if (orderItemsError) {
     console.error("Order items creation failed:", orderItemsError);
 
-    // Attempt to clean up the order and its associated items.
     const { error: itemCleanupError } = await supabaseServer
       .from("orderItems")
       .delete()
@@ -262,13 +269,8 @@ export async function createOrder(orderData: OrderData, formData: FormData) {
     throw new Error("Your order items could not be saved");
   }
 
-  // Save the delivery address only after the order and its items succeed.
-  let addressSaveStatus:
-    | "not_requested"
-    | "saved"
-    | "duplicate"
-    | "limit_reached"
-    | "failed" = "not_requested";
+  let addressSaveStatus: CreateOrderResult["addressSaveStatus"] =
+    "not_requested";
 
   if (shouldSaveAddress) {
     try {

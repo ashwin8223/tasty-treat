@@ -11,6 +11,7 @@ import {
   Mail,
   Settings,
   Shapes,
+  Star,
   Table2,
   Users,
   Utensils,
@@ -56,6 +57,7 @@ const navigationGroups: SidebarGroup[] = [
     label: "PEOPLE & CONFIGURATION",
     items: [
       { href: "/customers", label: "Customers", icon: Users },
+      { href: "/reviews", label: "Reviews", icon: Star },
       {
         href: "/contact-messages",
         label: "Contact Messages",

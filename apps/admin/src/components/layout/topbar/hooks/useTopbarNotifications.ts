@@ -86,9 +86,8 @@ export function useTopbarNotifications() {
     const timers = toastTimers.current;
     const trackedIds = notificationIds.current;
 
-    const channel = supabase.channel(
-      `admin-topbar-notifications-${crypto.randomUUID()}`,
-    );
+    let isActive = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
     function addNotification(notification: Notification) {
       if (trackedIds.has(notification.id)) return;
@@ -114,57 +113,94 @@ export function useTopbarNotifications() {
       timers.set(notification.id, timer);
     }
 
-    channel
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "orders",
-        },
-        (payload) => {
-          if (!isOrderRow(payload.new)) return;
+    async function initializeNotifications() {
+      const {
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
 
-          const order = payload.new;
+      if (!isActive) return;
 
-          addNotification({
-            id: `order-${order.id}`,
-            type: "order",
-            title: "New order received",
-            description: `${order.orderNumber || `#${order.id}`}${order.totalAmount !== null ? ` · $${order.totalAmount.toFixed(2)}` : ""}`,
-            createdAt: order.created_at,
-            path: "/orders",
-            isRead: false,
-          });
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "reservations",
-        },
-        (payload) => {
-          if (!isReservationRow(payload.new)) return;
+      if (error || !session) {
+        console.error(
+          "[Admin Notifications] Unable to initialize Realtime:",
+          error ?? "No authenticated session found.",
+        );
 
-          const reservation = payload.new;
+        return;
+      }
 
-          addNotification({
-            id: `reservation-${reservation.id}`,
-            type: "reservation",
-            title: "New reservation received",
-            description: `${reservation.reservationNumber || `#${reservation.id}`} · ${reservation.guestCount !== null ? `${reservation.guestCount} guests` : "New reservation"}`,
-            createdAt: reservation.created_at,
-            path: "/reservations",
-            isRead: false,
-          });
-        },
-      )
-      .subscribe();
+      supabase.realtime.setAuth(session.access_token);
+
+      channel = supabase.channel(
+        `admin-topbar-notifications-${crypto.randomUUID()}`,
+      );
+
+      channel
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "orders",
+          },
+          (payload) => {
+            if (!isOrderRow(payload.new)) return;
+
+            const order = payload.new;
+
+            addNotification({
+              id: `order-${order.id}`,
+              type: "order",
+              title: "New order received",
+              description: `${order.orderNumber || `#${order.id}`}${order.totalAmount !== null ? ` · $${order.totalAmount.toFixed(2)}` : ""}`,
+              createdAt: order.created_at,
+              path: "/orders",
+              isRead: false,
+            });
+          },
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "reservations",
+          },
+          (payload) => {
+            if (!isReservationRow(payload.new)) return;
+
+            const reservation = payload.new;
+
+            addNotification({
+              id: `reservation-${reservation.id}`,
+              type: "reservation",
+              title: "New reservation received",
+              description: `${reservation.reservationNumber || `#${reservation.id}`} · ${reservation.guestCount !== null ? `${reservation.guestCount} guests` : "New reservation"}`,
+              createdAt: reservation.created_at,
+              path: "/reservations",
+              isRead: false,
+            });
+          },
+        )
+        .subscribe((status, subscriptionError) => {
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.error(
+              "[Admin Notifications] Realtime subscription failed:",
+              subscriptionError,
+            );
+          }
+        });
+    }
+
+    void initializeNotifications();
 
     return () => {
-      void supabase.removeChannel(channel);
+      isActive = false;
+
+      if (channel) {
+        void supabase.removeChannel(channel);
+      }
 
       timers.forEach((timer) => clearTimeout(timer));
       timers.clear();

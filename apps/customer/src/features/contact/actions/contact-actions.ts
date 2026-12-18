@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "../supabase-server";
+import { createClient } from "@/data/supabase-server";
 
 type ContactMessageData = {
   name: string;
@@ -45,18 +45,15 @@ export async function submitContactMessage(data: ContactMessageData) {
   const contactMessage = validateContactMessage(data);
   const supabase = await createClient();
 
-  const { error: contactError } = await supabase
-    .from("contactMessages")
-    .insert({
-      name: contactMessage.name,
-      email: contactMessage.email,
-      subject: contactMessage.subject,
-      message: contactMessage.message,
-    });
+  const { error } = await supabase.from("contactMessages").insert({
+    name: contactMessage.name,
+    email: contactMessage.email,
+    subject: contactMessage.subject,
+    message: contactMessage.message,
+  });
 
-  if (contactError) {
-    console.error("Contact message submission failed:", contactError);
-
+  if (error) {
+    console.error("Contact message submission failed:", error);
     throw new Error("Your message could not be sent. Please try again.");
   }
 

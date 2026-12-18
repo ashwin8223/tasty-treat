@@ -2,11 +2,10 @@
 
 import { randomUUID } from "crypto";
 
-import { createClient as createSupabaseServerClient } from "../supabase-server";
-import { supabase } from "../supabase";
-import { getReservationSettings } from "../data-service";
+import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
+import { supabase } from "@/data/supabase";
+import { getReservationSettings } from "@/features/reservations/api/apiReservations";
 
-// Types
 type ReservationData = {
   reservationType: "regular-table" | "private-dining" | "party-hall";
   guestCount: string;
@@ -18,7 +17,30 @@ type ReservationData = {
   specialRequests: string;
 };
 
-// Convert a PostgreSQL TIME value to minutes after midnight.
+const RESERVATION_TYPES = [
+  "regular-table",
+  "private-dining",
+  "party-hall",
+] as const;
+
+const GUEST_OPTIONS: Record<ReservationData["reservationType"], string[]> = {
+  "regular-table": ["1", "2", "3", "4", "5", "6", "7", "8"],
+  "private-dining": ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+  "party-hall": ["8", "10", "12", "15", "20", "25", "30", "40", "50", "50+"],
+};
+
+const TIME_OPTIONS = [
+  "11:00 AM",
+  "12:00 PM",
+  "1:00 PM",
+  "2:00 PM",
+  "5:00 PM",
+  "6:00 PM",
+  "7:00 PM",
+  "8:00 PM",
+  "9:00 PM",
+];
+
 function timeToMinutes(time: string): number {
   const match = time.match(
     /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/,
@@ -31,7 +53,6 @@ function timeToMinutes(time: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
-// Convert minutes after midnight to PostgreSQL TIME format.
 function minutesToTime(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -39,72 +60,34 @@ function minutesToTime(totalMinutes: number): string {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`;
 }
 
-// Validate reservation duration against restaurant operating hours.
 function calculateReservationEndTime(
   startTime: string,
   openingTime: string,
   closingTime: string,
-  reservationDuration: number,
+  duration: number,
 ): string {
-  const startMinutes = timeToMinutes(startTime);
-  const openingMinutes = timeToMinutes(openingTime);
-  const closingMinutes = timeToMinutes(closingTime);
+  const start = timeToMinutes(startTime);
+  const opening = timeToMinutes(openingTime);
+  const closing = timeToMinutes(closingTime);
 
-  if (
-    !Number.isInteger(reservationDuration) ||
-    reservationDuration <= 0 ||
-    closingMinutes <= openingMinutes
-  ) {
+  if (!Number.isInteger(duration) || duration <= 0 || closing <= opening) {
     throw new Error(
       "Restaurant reservation settings are configured incorrectly",
     );
   }
 
-  const endMinutes = startMinutes + reservationDuration;
+  const end = start + duration;
 
-  if (startMinutes < openingMinutes || endMinutes > closingMinutes) {
+  if (start < opening || end > closing) {
     throw new Error(
       "The selected reservation time is outside our operating hours. Please choose another time.",
     );
   }
 
-  return minutesToTime(endMinutes);
+  return minutesToTime(end);
 }
 
-// Reservation validation
 function validateReservation(data: ReservationData) {
-  const reservationTypes = ["regular-table", "private-dining", "party-hall"];
-
-  const guestOptions: Record<string, string[]> = {
-    "regular-table": ["1", "2", "3", "4", "5", "6", "7", "8"],
-    "private-dining": [
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8",
-      "9",
-      "10",
-      "11",
-      "12",
-    ],
-    "party-hall": ["8", "10", "12", "15", "20", "25", "30", "40", "50", "50+"],
-  };
-
-  const timeOptions = [
-    "11:00 AM",
-    "12:00 PM",
-    "1:00 PM",
-    "2:00 PM",
-    "5:00 PM",
-    "6:00 PM",
-    "7:00 PM",
-    "8:00 PM",
-    "9:00 PM",
-  ];
-
   const reservationType = String(data.reservationType ?? "");
   const guestCount = String(data.guestCount ?? "").trim();
   const reservationDate = String(data.reservationDate ?? "").trim();
@@ -116,15 +99,21 @@ function validateReservation(data: ReservationData) {
   const phone = String(data.phone ?? "").trim();
   const specialRequests = String(data.specialRequests ?? "").trim();
 
-  if (!reservationTypes.includes(reservationType)) {
+  if (
+    !RESERVATION_TYPES.includes(
+      reservationType as ReservationData["reservationType"],
+    )
+  ) {
     throw new Error("Please select a valid reservation type");
   }
 
-  if (!guestOptions[reservationType]?.includes(guestCount)) {
+  const validReservationType =
+    reservationType as ReservationData["reservationType"];
+
+  if (!GUEST_OPTIONS[validReservationType].includes(guestCount)) {
     throw new Error("Please select a valid guest count");
   }
 
-  // Validate the calendar date.
   if (!/^\d{4}-\d{2}-\d{2}$/.test(reservationDate)) {
     throw new Error("Please select a valid reservation date");
   }
@@ -149,7 +138,7 @@ function validateReservation(data: ReservationData) {
     throw new Error("Please choose today or a future date");
   }
 
-  if (!timeOptions.includes(reservationTime)) {
+  if (!TIME_OPTIONS.includes(reservationTime)) {
     throw new Error("Please select a valid reservation time");
   }
 
@@ -171,7 +160,6 @@ function validateReservation(data: ReservationData) {
     throw new Error("Special requests cannot exceed 1000 characters");
   }
 
-  // Convert the selected time to PostgreSQL TIME format.
   const timeMatch = reservationTime.match(/^(\d{1,2}):(\d{2}) (AM|PM)$/);
 
   if (!timeMatch) {
@@ -180,18 +168,15 @@ function validateReservation(data: ReservationData) {
 
   let hours = Number(timeMatch[1]);
   const minutes = Number(timeMatch[2]);
-  const period = timeMatch[3];
 
-  if (period === "PM" && hours !== 12) hours += 12;
-  if (period === "AM" && hours === 12) hours = 0;
-
-  const startTime = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`;
+  if (timeMatch[3] === "PM" && hours !== 12) hours += 12;
+  if (timeMatch[3] === "AM" && hours === 12) hours = 0;
 
   return {
-    reservationType: reservationType as ReservationData["reservationType"],
+    reservationType: validReservationType,
     guestCount: guestCount === "50+" ? 50 : Number(guestCount),
     reservationDate,
-    startTime,
+    startTime: `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`,
     fullName,
     email,
     phone: phone || null,
@@ -199,21 +184,17 @@ function validateReservation(data: ReservationData) {
   };
 }
 
-// Reservation creation
 export async function createReservation(data: ReservationData) {
   const reservation = validateReservation(data);
-
-  // Validate the reservation against current restaurant settings.
-  const reservationSettings = await getReservationSettings();
+  const settings = await getReservationSettings();
 
   const endTime = calculateReservationEndTime(
     reservation.startTime,
-    reservationSettings.openingTime,
-    reservationSettings.closingTime,
-    reservationSettings.reservationDuration,
+    settings.openingTime,
+    settings.closingTime,
+    settings.reservationDuration,
   );
 
-  // Check whether the request belongs to an authenticated customer.
   const supabaseServer = await createSupabaseServerClient();
 
   const {
@@ -221,7 +202,6 @@ export async function createReservation(data: ReservationData) {
     error: authError,
   } = await supabaseServer.auth.getUser();
 
-  // A missing session is expected for guest reservations.
   if (authError && authError.name !== "AuthSessionMissingError") {
     console.error("Reservation authentication check failed:", authError);
     throw new Error("Your reservation could not be processed");
@@ -230,30 +210,27 @@ export async function createReservation(data: ReservationData) {
   let customerId: number | null = null;
 
   if (user) {
-    // Retrieve the authenticated customer's own record.
-    const { data: customer, error: customerError } = await supabaseServer
+    const { data: customer, error } = await supabaseServer
       .from("customers")
       .select("id")
       .eq("authUserId", user.id)
       .single();
 
-    if (customerError || !customer) {
-      console.error("Reservation customer lookup failed:", customerError);
+    if (error || !customer) {
+      console.error("Reservation customer lookup failed:", error);
       throw new Error("Your customer account could not be retrieved");
     }
 
     customerId = customer.id;
   } else {
-    // Retrieve an existing guest customer record.
-    const { data: existingCustomer, error: customerLookupError } =
-      await supabase
-        .from("customers")
-        .select("id, authUserId")
-        .eq("email", reservation.email)
-        .maybeSingle();
+    const { data: existingCustomer, error } = await supabase
+      .from("customers")
+      .select("id, authUserId")
+      .eq("email", reservation.email)
+      .maybeSingle();
 
-    if (customerLookupError) {
-      console.error("Reservation customer lookup failed:", customerLookupError);
+    if (error) {
+      console.error("Reservation customer lookup failed:", error);
       throw new Error("Your reservation could not be processed");
     }
 
@@ -266,8 +243,7 @@ export async function createReservation(data: ReservationData) {
     if (existingCustomer) {
       customerId = existingCustomer.id;
 
-      // Update the existing guest's contact details.
-      const { error: customerUpdateError } = await supabase
+      const { error: updateError } = await supabase
         .from("customers")
         .update({
           fullName: reservation.fullName,
@@ -275,13 +251,12 @@ export async function createReservation(data: ReservationData) {
         })
         .eq("id", customerId);
 
-      if (customerUpdateError) {
-        console.error("Guest customer update failed:", customerUpdateError);
+      if (updateError) {
+        console.error("Guest customer update failed:", updateError);
         throw new Error("Your reservation could not be processed");
       }
     } else {
-      // Create a customer record for a new guest.
-      const { data: newCustomer, error: customerInsertError } = await supabase
+      const { data: newCustomer, error: insertError } = await supabase
         .from("customers")
         .insert({
           fullName: reservation.fullName,
@@ -291,8 +266,8 @@ export async function createReservation(data: ReservationData) {
         .select("id")
         .single();
 
-      if (customerInsertError || !newCustomer) {
-        console.error("Guest customer creation failed:", customerInsertError);
+      if (insertError || !newCustomer) {
+        console.error("Guest customer creation failed:", insertError);
         throw new Error("Your reservation could not be processed");
       }
 
@@ -300,13 +275,9 @@ export async function createReservation(data: ReservationData) {
     }
   }
 
-  // Generate a full UUID-based reservation reference.
   const reservationNumber = `TT-RSV-${randomUUID().toUpperCase()}`;
-
-  // Use the authenticated client for customers and Service Role for guests.
   const reservationClient = user ? supabaseServer : supabase;
 
-  // Create the reservation record.
   const { data: createdReservation, error: reservationError } =
     await reservationClient
       .from("reservations")

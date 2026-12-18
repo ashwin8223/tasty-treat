@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { useForm, useWatch } from "react-hook-form";
-import { updatePassword } from "@/data/apiAuth";
+import { updatePassword } from "@/features/auth/api/auth";
 
 type ResetPasswordFormValues = {
   password: string;

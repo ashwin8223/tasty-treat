@@ -1,17 +1,21 @@
 import type {
   AnalyticsPeriod,
   CategoryRevenueData,
+  CustomerFeedbackData,
   HourlyOrderData,
   OrderChannelData,
   OrderStatusData,
+  RatingDistributionPoint,
   ReservationActivityData,
   RevenuePerformancePoint,
+  TopRatedDishData,
   TopSellingItemData,
 } from "../types";
 import type {
   AnalyticsOrderItemRow,
   AnalyticsOrderRow,
   AnalyticsReservationRow,
+  AnalyticsReviewRow,
 } from "./analyticsDataTypes";
 import {
   getBucketKey,
@@ -42,6 +46,12 @@ const historicalStatusOptions = new Map<
 type EligibleAnalyticsOrderItem = AnalyticsOrderItemRow & {
   menuItemId: number;
   menu: NonNullable<AnalyticsOrderItemRow["menu"]>;
+};
+
+type GroupedDishReviews = {
+  name: string;
+  totalRating: number;
+  reviewCount: number;
 };
 
 function isNotCancelled(status: string | null): boolean {
@@ -220,4 +230,71 @@ export function getPeakOrderingHours(
     }),
     orders: counts.get(hour) ?? 0,
   }));
+}
+
+export function getCustomerFeedback(
+  reviews: AnalyticsReviewRow[],
+): CustomerFeedbackData {
+  const totalReviews = reviews.length;
+
+  const averageRating = totalReviews
+    ? Number(
+        (
+          reviews.reduce((total, review) => total + review.rating, 0) /
+          totalReviews
+        ).toFixed(1),
+      )
+    : 0;
+
+  const ratingCounts = reviews.reduce((groups, review) => {
+    groups.set(review.rating, (groups.get(review.rating) ?? 0) + 1);
+
+    return groups;
+  }, new Map<number, number>());
+
+  const ratingDistribution: RatingDistributionPoint[] = (
+    [5, 4, 3, 2, 1] as const
+  ).map((rating) => {
+    const count = ratingCounts.get(rating) ?? 0;
+
+    return {
+      rating,
+      count,
+      percentage: totalReviews
+        ? Number(((count / totalReviews) * 100).toFixed(1))
+        : 0,
+    };
+  });
+
+  const groupedDishReviews = reviews.reduce((groups, review) => {
+    const existing = groups.get(review.menuItemId);
+
+    groups.set(review.menuItemId, {
+      name: review.menu?.name ?? "Unnamed item",
+      totalRating: (existing?.totalRating ?? 0) + review.rating,
+      reviewCount: (existing?.reviewCount ?? 0) + 1,
+    });
+
+    return groups;
+  }, new Map<number, GroupedDishReviews>());
+
+  const topRatedDishes: TopRatedDishData[] = [...groupedDishReviews.values()]
+    .filter((dish) => dish.reviewCount >= 5)
+    .map((dish) => ({
+      name: dish.name,
+      averageRating: Number((dish.totalRating / dish.reviewCount).toFixed(1)),
+      reviewCount: dish.reviewCount,
+    }))
+    .sort(
+      (a, b) =>
+        b.averageRating - a.averageRating || b.reviewCount - a.reviewCount,
+    )
+    .slice(0, 5);
+
+  return {
+    averageRating,
+    totalReviews,
+    ratingDistribution,
+    topRatedDishes,
+  };
 }

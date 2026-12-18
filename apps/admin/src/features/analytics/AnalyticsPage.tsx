@@ -15,6 +15,7 @@ import { formatCurrency } from "@/lib/utils/formatCurrency";
 
 import { AnalyticsMetricCard } from "./components/AnalyticsMetricCard";
 import { CategoryRevenueChart } from "./components/CategoryRevenueChart";
+import { CustomerFeedback } from "./components/CustomerFeedback";
 import { OrderChannelsChart } from "./components/OrderChannelsChart";
 import { OrderStatusChart } from "./components/OrderStatusChart";
 import { PeakOrderingHours } from "./components/PeakOrderingHours";
@@ -196,6 +197,8 @@ export function AnalyticsPage() {
           </div>
 
           <PeakOrderingHours data={data.peakOrderingHours} />
+
+          <CustomerFeedback data={data.customerFeedback} />
 
           <div
             className="flex items-start gap-2 rounded-xl border px-3.5 py-3 text-[11px] leading-5 shadow-(--shadow)"

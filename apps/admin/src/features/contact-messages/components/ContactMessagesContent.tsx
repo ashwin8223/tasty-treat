@@ -31,6 +31,7 @@ type ContactMessagesContentProps = Pick<
   | "handleSort"
   | "handlePageSizeChange"
   | "selectMessage"
+  | "closeMessage"
   | "markMessageUnread"
   | "setMessageToDelete"
   | "handleDeleteMessage"
@@ -62,6 +63,7 @@ export function ContactMessagesContent({
   handleSort,
   handlePageSizeChange,
   selectMessage,
+  closeMessage,
   markMessageUnread,
   setMessageToDelete,
   handleDeleteMessage,
@@ -85,6 +87,7 @@ export function ContactMessagesContent({
         onStatusFilterChange={handleStatusFilterChange}
         selectedMessage={selectedMessage}
         onSelectMessage={selectMessage}
+        onBack={closeMessage}
         onMarkUnread={markMessageUnread}
         onDelete={setMessageToDelete}
         isUpdating={isUpdating}

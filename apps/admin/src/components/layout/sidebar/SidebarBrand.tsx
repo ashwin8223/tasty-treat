@@ -8,7 +8,7 @@ type SidebarBrandProps = {
 
 export function SidebarBrand({ collapsed, onToggle }: SidebarBrandProps) {
   const logoClassName = `h-auto object-contain ${
-    collapsed ? "lg:w-12 lg:max-h-11" : "w-32 max-h-20 sm:w-36"
+    collapsed ? "lg:w-12" : "w-32 sm:w-36"
   }`;
 
   return (

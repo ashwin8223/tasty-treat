@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
-import { createClient } from "../../data/supabase-server";
+import { createClient } from "@/data/supabase-server";
+import { getCustomerOrders } from "@/features/orders/api/apiOrders";
+import { OrderReviewButton } from "@/features/orders/components/OrderReviewButton";
 
 export const metadata: Metadata = {
   title: "My Orders",
@@ -93,72 +95,15 @@ export default async function OrdersPage() {
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (authError || !user) redirect("/login");
-
-  const { data: customer, error: customerError } = await supabase
-    .from("customers")
-    .select("id")
-    .eq("authUserId", user.id)
-    .single();
-
-  if (customerError || !customer) {
-    console.error("Customer lookup failed:", customerError);
-    throw new Error("Unable to retrieve your customer account.");
+  if (authError || !user) {
+    redirect("/login");
   }
 
-  const { data: orders, error: ordersError } = await supabase
-    .from("orders")
-    .select(
-      "id, created_at, orderNumber, status, paymentMethod, paymentStatus, totalAmount",
-    )
-    .eq("customerId", customer.id)
-    .order("created_at", { ascending: false });
+  const orders = await getCustomerOrders(user.id);
 
-  if (ordersError) {
-    throw new Error("Unable to load your order history.");
+  if (!orders.length) {
+    return <EmptyOrders />;
   }
-
-  if (!orders?.length) return <EmptyOrders />;
-
-  const { data: orderItems, error: itemsError } = await supabase
-    .from("orderItems")
-    .select("id, orderId, menuItemId, quantity, unitPrice, totalPrice")
-    .in(
-      "orderId",
-      orders.map((order) => order.id),
-    );
-
-  if (itemsError) {
-    throw new Error("Unable to load your order items.");
-  }
-
-  const menuItemIds = [
-    ...new Set(
-      (orderItems ?? [])
-        .map((item) => item.menuItemId)
-        .filter((id): id is number => id !== null),
-    ),
-  ];
-
-  const { data: menuItems, error: menuError } = menuItemIds.length
-    ? await supabase.from("menu").select("id, name").in("id", menuItemIds)
-    : { data: [], error: null };
-
-  if (menuError) {
-    throw new Error("Unable to load menu item details.");
-  }
-
-  const menuNames = new Map(
-    (menuItems ?? []).map(({ id, name }) => [id, name]),
-  );
-
-  const itemsByOrder = (orderItems ?? []).reduce((groups, item) => {
-    const items = groups.get(item.orderId) ?? [];
-    items.push(item);
-    groups.set(item.orderId, items);
-
-    return groups;
-  }, new Map<number, NonNullable<typeof orderItems>>());
 
   return (
     <section className="mx-auto min-h-[65vh] w-[min(1160px,calc(100%-48px))] pt-18.75 pb-25 max-[700px]:w-[min(calc(100%-32px),560px)] max-[700px]:pt-13.75 max-[700px]:pb-17.5">
@@ -176,8 +121,6 @@ export default async function OrdersPage() {
 
       <div className="grid gap-5">
         {orders.map((order) => {
-          const items = itemsByOrder.get(order.id) ?? [];
-
           const paymentMethod =
             order.paymentMethod === "cod"
               ? "Cash on delivery"
@@ -193,6 +136,7 @@ export default async function OrdersPage() {
                   <span className="text-[9px] font-bold tracking-[0.13em] text-muted">
                     ORDER NUMBER
                   </span>
+
                   <h2 className="mt-1.75 text-[17px] text-foreground">
                     {order.orderNumber}
                   </h2>
@@ -218,23 +162,32 @@ export default async function OrdersPage() {
               </div>
 
               <div className="grid gap-3.25 border-y border-line py-4.5">
-                {items.map((item) => (
+                {order.items.map((item) => (
                   <div
                     key={item.id}
                     className="flex items-center justify-between gap-3.75 text-[12px] text-muted"
                   >
-                    <span>
-                      {item.quantity} ×{" "}
-                      {menuNames.get(item.menuItemId) ?? "Menu item"}
-                    </span>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                      <span>
+                        {item.quantity} × {item.menuItemName}
+                      </span>
 
-                    <strong className="text-[12px] text-foreground">
+                      {order.status === "delivered" &&
+                        item.menuItemId !== null && (
+                          <OrderReviewButton
+                            menuItemId={item.menuItemId}
+                            menuItemName={item.menuItemName}
+                          />
+                        )}
+                    </div>
+
+                    <strong className="shrink-0 text-[12px] text-foreground">
                       {currencyFormatter.format(Number(item.totalPrice))}
                     </strong>
                   </div>
                 ))}
 
-                {!items.length && (
+                {!order.items.length && (
                   <p className="text-[11px] text-muted">
                     Order item details are unavailable.
                   </p>
@@ -244,6 +197,7 @@ export default async function OrdersPage() {
               <div className="flex items-center justify-between gap-3.75 pt-4.5 max-[520px]:items-end">
                 <div className="grid gap-1.5">
                   <span className="text-[10px] text-muted">Payment status</span>
+
                   <strong className="text-[11px] capitalize text-foreground">
                     {formatStatus(order.paymentStatus)}
                   </strong>
@@ -251,6 +205,7 @@ export default async function OrdersPage() {
 
                 <div className="grid gap-1.5 text-right">
                   <span className="text-[10px] text-muted">Total</span>
+
                   <strong className="text-[20px] text-accent">
                     {currencyFormatter.format(Number(order.totalAmount))}
                   </strong>

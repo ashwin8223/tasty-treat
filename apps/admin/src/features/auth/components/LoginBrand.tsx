@@ -14,7 +14,7 @@ export function LoginBrand({ isDark }: LoginBrandProps) {
           alt="Tasty Treat logo"
           width={180}
           height={44}
-          className="w-38.75 object-contain sm:w-45"
+          className="h-auto w-38.75 object-contain sm:w-45"
           priority
         />
 

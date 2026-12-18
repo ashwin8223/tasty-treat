@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Mail, MapPin, Phone, Clock3 } from "lucide-react";
+
+import { getReservationSettings } from "@/features/reservations/api/apiReservations";
 import { ContactForm } from "@/features/contact";
 import { PageHero } from "@/features/reservations";
 
@@ -9,7 +11,17 @@ export const metadata: Metadata = {
     "Get in touch with Tasty Treat. Send us your questions, feedback or enquiries through our contact form. We'd love to hear from you.",
 };
 
-export default function ContactPage() {
+function formatTime(time: string): string {
+  const [hours, minutes] = time.split(":").map(Number);
+  const period = hours >= 12 ? "PM" : "AM";
+  const formattedHours = hours % 12 || 12;
+
+  return `${formattedHours}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+
+export default async function ContactPage() {
+  const { openingTime, closingTime } = await getReservationSettings();
+
   return (
     <>
       <PageHero
@@ -65,7 +77,8 @@ export default function ContactPage() {
             <div>
               <h3 className="mt-0.5 mb-1.5 text-[13px]">We&apos;re open</h3>
               <p className="m-0 text-[11px] leading-[1.8] text-muted">
-                Every day · 11:00 AM – 10:00 PM
+                Every day · {formatTime(openingTime)} –{" "}
+                {formatTime(closingTime)}
               </p>
             </div>
           </div>

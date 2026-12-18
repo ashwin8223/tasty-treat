@@ -7,7 +7,7 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { ArrowRight, CalendarDays } from "lucide-react";
 
-import { createReservation } from "@/data/actions";
+import { createReservation } from "@/features/reservations/actions/reservation-actions";
 
 import type {
   DropdownOption,

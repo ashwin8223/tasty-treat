@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHero } from "../../features/reservations/components/PageHero";
-import { getMenuItems } from "../../data/data-service";
 import { LoaderCircle } from "lucide-react";
+
+import { getMenuItems } from "@/features/menu/api/apiMenu";
 import { MenuClient } from "@/features/menu";
+import { PageHero } from "@/features/reservations";
 
 export const metadata: Metadata = {
   title: "Our Menu",

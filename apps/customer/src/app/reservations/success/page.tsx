@@ -11,8 +11,8 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import { supabase } from "../../../data/supabase";
-import { createClient as createSupabaseServerClient } from "../../../data/supabase-server";
+import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
+import { getReservationByNumber } from "@/features/reservations/api/apiReservations";
 
 export const metadata: Metadata = {
   title: "Reservation Confirmation",
@@ -50,14 +50,14 @@ function formatReservationTime(time: string) {
   });
 }
 
-function formatReservationType(type: string) {
+function formatReservationType(type: string | null) {
   const labels: Record<string, string> = {
     "regular-table": "Regular table",
     "private-dining": "Private dining",
     "party-hall": "Party hall",
   };
 
-  return labels[type] ?? "Reservation";
+  return type ? (labels[type] ?? "Reservation") : "Reservation";
 }
 
 export default async function ReservationSuccessPage({
@@ -72,21 +72,15 @@ export default async function ReservationSuccessPage({
     redirect("/reservations");
   }
 
-  // Check whether the visitor is authenticated.
   const supabaseServer = await createSupabaseServerClient();
+
   const {
     data: { user },
   } = await supabaseServer.auth.getUser();
 
-  const { data: reservation, error } = await supabase
-    .from("reservations")
-    .select(
-      "reservationNumber, reservationType, reservationDate, startTime, guestCount, status",
-    )
-    .eq("reservationNumber", reservationNumber)
-    .single();
+  const reservation = await getReservationByNumber(reservationNumber);
 
-  if (error || !reservation) {
+  if (!reservation) {
     redirect("/reservations");
   }
 

@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bot } from "lucide-react";
 import type { RefObject } from "react";
-import { Message } from "../types";
+import type { Message } from "../types";
 import { suggestedQuestions } from "../constants";
-import { MenuItem } from "@/data/data-service";
+import type { MenuItem } from "@/features/menu/types/menu";
 
 type CartLine = {
   item: {

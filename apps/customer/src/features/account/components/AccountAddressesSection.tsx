@@ -11,9 +11,9 @@ import {
   updateCustomerAddress,
   deleteCustomerAddress,
   setDefaultCustomerAddress,
-} from "@/data/actions";
+} from "@/features/customers/actions/customer-address-actions";
 
-import type { CustomerAddress } from "@/data/data-service";
+import type { CustomerAddress } from "@/features/customers/api/apiCustomers";
 
 import AccountSectionHeading from "./AccountSectionHeading";
 import AccountEmptyState from "./AccountEmptyState";

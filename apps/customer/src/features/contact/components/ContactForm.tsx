@@ -2,7 +2,7 @@
 
 import { toast } from "react-hot-toast";
 import { useForm } from "react-hook-form";
-import { submitContactMessage } from "@/data/actions";
+import { submitContactMessage } from "@/features/contact/actions/contact-actions";
 
 type ContactFormValues = {
   name: string;

@@ -139,6 +139,10 @@ export function useContactMessagesPage() {
     }
   }
 
+  function closeMessage() {
+    setSelectedId(null);
+  }
+
   function markMessageUnread(id: number) {
     if (isReadOnly) return;
 
@@ -206,6 +210,7 @@ export function useContactMessagesPage() {
     handlePageSizeChange,
 
     selectMessage,
+    closeMessage,
     markMessageUnread,
 
     setMessageToDelete,

@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -43,6 +43,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      chatbotUsage: {
+        Row: {
+          created_at: string
+          id: number
+          requestCount: number
+          scopeKey: string
+          windowStart: string
+          windowType: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: number
+          requestCount?: number
+          scopeKey: string
+          windowStart: string
+          windowType: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          requestCount?: number
+          scopeKey?: string
+          windowStart?: string
+          windowType?: string
+        }
+        Relationships: []
       }
       contactMessages: {
         Row: {
@@ -215,6 +243,55 @@ export type Database = {
             columns: ["categoryId"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menuReviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: number
+          isVisible: boolean
+          menuItemId: number
+          orderId: number
+          rating: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: number
+          isVisible?: boolean
+          menuItemId: number
+          orderId: number
+          rating: number
+          updated_at?: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: number
+          isVisible?: boolean
+          menuItemId?: number
+          orderId?: number
+          rating?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menuReviews_menuItemId_fkey"
+            columns: ["menuItemId"]
+            isOneToOne: false
+            referencedRelation: "menu"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menuReviews_orderId_fkey"
+            columns: ["orderId"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -511,7 +588,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_chatbot_quota: { Args: { p_windows: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
