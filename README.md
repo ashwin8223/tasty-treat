@@ -4,6 +4,31 @@
 
 Tasty Treat is a full-stack restaurant platform composed of two independently deployed web applications: a customer-facing ordering website and an administration portal. Both applications share a Supabase backend and PostgreSQL database while maintaining separate application responsibilities and access controls.
 
+## What's New in This Version
+
+The latest release completes the core Tasty Treat platform with improvements across the customer website and administration portal.
+
+### Customer Website
+
+- AI-powered chatbot integration using Google Gemini for menu assistance and recommendations.
+- Customer reviews experience.
+- Improved menu browsing and filtering.
+- Enhanced customer-facing experience and interface refinements.
+
+### Administration Portal
+
+- Dedicated Reviews management module with filtering, pagination, review details and visibility controls.
+- Customer Feedback analytics, including average ratings, rating distribution and top-rated dishes.
+- Enhanced contact message management.
+- Improved real-time notifications for incoming orders and reservations.
+- Refined administrative navigation, branding and interface components.
+
+### Platform and Security
+
+- Chatbot usage quotas and security protections.
+- Shared database types and improved workspace organization.
+- Enhanced authentication, authorization and application-level refinements.
+
 ## Applications
 
 | Application            | Description                                                                                                        | Production URL                                                             |
@@ -740,6 +765,6 @@ See the [`LICENSE`](./LICENSE) file for the repository's license terms.
 
 **Tasty Treat**  
 
-_\_Restaurant Ordering and Management Platform\__
+\_\_Restaurant Ordering and Management Platform\_\_
 
 Copyright © 2026 Ashwin. All rights reserved.
