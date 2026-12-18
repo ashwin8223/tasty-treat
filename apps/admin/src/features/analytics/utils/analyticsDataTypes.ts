@@ -42,6 +42,24 @@ export function getAnalyticsReservationsQuery() {
   return supabase.from("reservations").select("created_at");
 }
 
+export function getAnalyticsReviewsQuery(start: string, end: string) {
+  return supabase
+    .from("menuReviews")
+    .select(
+      `
+      created_at,
+      rating,
+      menuItemId,
+      menu!menuReviews_menuItemId_fkey (
+        name
+      )
+    `,
+    )
+    .eq("isVisible", true)
+    .gte("created_at", start)
+    .lt("created_at", end);
+}
+
 export type AnalyticsOrderRow = QueryData<
   ReturnType<typeof getAnalyticsOrdersQuery>
 >[number];
@@ -56,4 +74,8 @@ export type AnalyticsOrderItemRow = QueryData<
 
 export type AnalyticsReservationRow = QueryData<
   ReturnType<typeof getAnalyticsReservationsQuery>
+>[number];
+
+export type AnalyticsReviewRow = QueryData<
+  ReturnType<typeof getAnalyticsReviewsQuery>
 >[number];

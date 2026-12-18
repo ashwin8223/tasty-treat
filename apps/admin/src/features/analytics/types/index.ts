@@ -52,6 +52,25 @@ export type HourlyOrderData = {
   orders: number;
 };
 
+export type RatingDistributionPoint = {
+  rating: 1 | 2 | 3 | 4 | 5;
+  count: number;
+  percentage: number;
+};
+
+export type TopRatedDishData = {
+  name: string;
+  averageRating: number;
+  reviewCount: number;
+};
+
+export type CustomerFeedbackData = {
+  averageRating: number;
+  totalReviews: number;
+  ratingDistribution: RatingDistributionPoint[];
+  topRatedDishes: TopRatedDishData[];
+};
+
 export type AnalyticsData = {
   metrics: AnalyticsMetrics;
   revenuePerformance: RevenuePerformancePoint[];
@@ -61,4 +80,5 @@ export type AnalyticsData = {
   topSellingItems: TopSellingItemData[];
   reservationActivity: ReservationActivityData[];
   peakOrderingHours: HourlyOrderData[];
+  customerFeedback: CustomerFeedbackData;
 };

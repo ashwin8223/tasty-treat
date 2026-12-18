@@ -24,6 +24,7 @@ type ContactMessagesInboxProps = {
   onStatusFilterChange: (value: ContactMessageStatusFilter) => void;
   selectedMessage: ContactMessage | null;
   onSelectMessage: (message: ContactMessage) => void;
+  onBack: () => void;
   onMarkUnread: (id: number) => void;
   onDelete: (message: ContactMessage) => void;
   isUpdating: boolean;
@@ -56,6 +57,7 @@ export function ContactMessagesInbox({
   onStatusFilterChange,
   selectedMessage,
   onSelectMessage,
+  onBack,
   onMarkUnread,
   onDelete,
   isUpdating,
@@ -81,7 +83,9 @@ export function ContactMessagesInbox({
       }}
     >
       <div
-        className="flex flex-col justify-between gap-3 border-b p-4 sm:flex-row sm:items-center sm:p-5"
+        className={`flex flex-col justify-between gap-3 border-b p-4 sm:flex-row sm:items-center sm:p-5 ${
+          selectedMessage ? "hidden xl:flex" : "flex"
+        }`}
         style={{ borderColor: "var(--border)" }}
       >
         <div>
@@ -134,7 +138,9 @@ export function ContactMessagesInbox({
 
       <div className="grid min-w-0 grid-cols-1 xl:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)]">
         <div
-          className="min-w-0 overflow-x-auto xl:border-r"
+          className={`min-w-0 overflow-x-auto xl:border-r ${
+            selectedMessage ? "hidden xl:block" : "block"
+          }`}
           style={{ borderColor: "var(--border)" }}
         >
           <ContactMessagesTable
@@ -147,9 +153,14 @@ export function ContactMessagesInbox({
           />
         </div>
 
-        <div className="min-w-0 p-3 sm:p-4">
+        <div
+          className={`min-w-0 p-3 sm:p-4 ${
+            selectedMessage ? "block" : "hidden xl:block"
+          }`}
+        >
           <ContactMessageDetails
             message={selectedMessage}
+            onBack={onBack}
             onMarkUnread={onMarkUnread}
             onDelete={onDelete}
             isUpdating={isUpdating}
@@ -159,14 +170,16 @@ export function ContactMessagesInbox({
         </div>
       </div>
 
-      <ContactMessagesPagination
-        page={page}
-        pageSize={pageSize}
-        totalMessages={totalCount}
-        totalPages={totalPages}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-      />
+      <div className={selectedMessage ? "hidden xl:block" : "block"}>
+        <ContactMessagesPagination
+          page={page}
+          pageSize={pageSize}
+          totalMessages={totalCount}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+        />
+      </div>
     </section>
   );
 }

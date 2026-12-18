@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquare } from "lucide-react";
+import { ArrowLeft, MessageSquare } from "lucide-react";
 
 import { SoftBadge } from "@/components/ui/SoftBadge";
 
@@ -10,6 +10,7 @@ import { ContactMessageInfo } from "./ContactMessageInfo";
 
 type ContactMessageDetailsProps = {
   message: ContactMessage | null;
+  onBack: () => void;
   onMarkUnread: (id: number) => void;
   onDelete: (message: ContactMessage) => void;
   isUpdating: boolean;
@@ -19,6 +20,7 @@ type ContactMessageDetailsProps = {
 
 export function ContactMessageDetails({
   message,
+  onBack,
   onMarkUnread,
   onDelete,
   isUpdating,
@@ -79,6 +81,21 @@ export function ContactMessageDetails({
         <SoftBadge tone={isUnread ? "orange" : "green"}>
           {isUnread ? "Unread" : "Read"}
         </SoftBadge>
+      </div>
+
+      <div className="p-4 pb-0">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors xl:hidden"
+          style={{
+            background: "var(--surface-soft)",
+            color: "var(--text-secondary)",
+          }}
+        >
+          <ArrowLeft size={15} />
+          Back to Inbox
+        </button>
       </div>
 
       <ContactMessageInfo message={message} />

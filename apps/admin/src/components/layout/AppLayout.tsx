@@ -63,6 +63,10 @@ const pageMeta: Record<string, PageMeta> = {
     title: "Contact Messages",
     subtitle: "Review and manage customer enquiries.",
   },
+  "/reviews": {
+    title: "Reviews",
+    subtitle: "Monitor customer feedback and manage menu item reviews.",
+  },
 };
 
 export function AppLayout({ children }: AppLayoutProps) {

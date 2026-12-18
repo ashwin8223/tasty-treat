@@ -5,6 +5,7 @@ import {
   getAnalyticsOrderItemsQuery,
   getAnalyticsOrdersQuery,
   getAnalyticsReservationsQuery,
+  getAnalyticsReviewsQuery,
 } from "../utils/analyticsDataTypes";
 
 import type {
@@ -12,10 +13,12 @@ import type {
   AnalyticsOrderItemRow,
   AnalyticsOrderRow,
   AnalyticsReservationRow,
+  AnalyticsReviewRow,
 } from "../utils/analyticsDataTypes";
 
 import {
   getCategoryRevenue,
+  getCustomerFeedback,
   getOrderChannels,
   getOrderStatuses,
   getPeakOrderingHours,
@@ -34,12 +37,14 @@ export type {
   AnalyticsMetrics,
   AnalyticsPeriod,
   CategoryRevenueData,
+  CustomerFeedbackData,
   HourlyOrderData,
   OrderChannelData,
   OrderStatusData,
+  RatingDistributionPoint,
   ReservationActivityData,
   RevenuePerformancePoint,
-  TopSellingItemData,
+  TopRatedDishData,
 } from "../types";
 
 const PAGE_SIZE = 1000;
@@ -95,7 +100,7 @@ export async function getAnalyticsData(
   const range = getPeriodRange(period);
   const previousRange = getPreviousRange(range, period);
 
-  const [allOrders, orderItems, reservations] = await Promise.all([
+  const [allOrders, orderItems, reservations, reviews] = await Promise.all([
     getAllPages<AnalyticsOrderRow>((from, to) =>
       getAnalyticsOrdersQuery()
         .gte("created_at", previousRange.start.toISOString())
@@ -117,6 +122,15 @@ export async function getAnalyticsData(
         .gte("created_at", range.start.toISOString())
         .lt("created_at", range.end.toISOString())
         .order("id", { ascending: true })
+        .range(from, to),
+    ),
+
+    getAllPages<AnalyticsReviewRow>((from, to) =>
+      getAnalyticsReviewsQuery(
+        range.start.toISOString(),
+        range.end.toISOString(),
+      )
+        .order("created_at", { ascending: true })
         .range(from, to),
     ),
   ]);
@@ -156,5 +170,6 @@ export async function getAnalyticsData(
     topSellingItems: getTopSellingItems(orderItems),
     reservationActivity: getReservationActivity(reservations, range, period),
     peakOrderingHours: getPeakOrderingHours(currentOrders),
+    customerFeedback: getCustomerFeedback(reviews),
   };
 }
