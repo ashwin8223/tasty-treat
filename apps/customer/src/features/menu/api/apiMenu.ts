@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient as createSupabaseServerClient } from "@/data/supabase-server";
+import { supabase } from "@/data/supabase";
 
 import {
   getMenuReviewSummaries,
@@ -8,20 +9,88 @@ import {
 } from "@/features/menu/api/apiMenuReviews";
 import type { MenuItem } from "@/features/menu/types/menu";
 
-type MenuItemRecord = Omit<MenuItem, "averageRating" | "reviewCount">;
+type MenuItemRecord = Omit<
+  MenuItem,
+  "averageRating" | "reviewCount" | "popularity"
+>;
 
-async function attachMenuReviewSummaries(
+type MenuPopularityRecord = {
+  menuItemId: number | null;
+  quantity: number | null;
+};
+
+async function getMenuPopularitySummaries(
+  menuItemIds: number[],
+): Promise<Map<number, number>> {
+  const popularitySummaries = new Map<number, number>();
+
+  if (menuItemIds.length === 0) {
+    return popularitySummaries;
+  }
+
+  const pageSize = 1000;
+  let from = 0;
+
+  try {
+    while (true) {
+      const { data, error } = await supabase
+        .from("orderItems")
+        .select("menuItemId, quantity, orders!inner(status)")
+        .eq("orders.status", "delivered")
+        .in("menuItemId", menuItemIds)
+        .range(from, from + pageSize - 1);
+
+      if (error) {
+        throw error;
+      }
+
+      const orderItems = data as MenuPopularityRecord[];
+
+      for (const orderItem of orderItems) {
+        if (orderItem.menuItemId === null || orderItem.quantity === null) {
+          continue;
+        }
+
+        const existingQuantity =
+          popularitySummaries.get(orderItem.menuItemId) ?? 0;
+
+        popularitySummaries.set(
+          orderItem.menuItemId,
+          existingQuantity + orderItem.quantity,
+        );
+      }
+
+      if (orderItems.length < pageSize) {
+        break;
+      }
+
+      from += pageSize;
+    }
+  } catch (error) {
+    console.error("Menu popularity retrieval failed:", error);
+  }
+
+  return popularitySummaries;
+}
+
+async function attachMenuSummaries(
   menuItems: MenuItemRecord[],
 ): Promise<MenuItem[]> {
   const menuItemIds = menuItems.map((item) => item.id);
 
-  const reviewSummaries: Map<number, MenuReviewSummary> =
-    await getMenuReviewSummaries(menuItemIds);
+  const [reviewSummaries, popularitySummaries]: [
+    Map<number, MenuReviewSummary>,
+    Map<number, number>,
+  ] = await Promise.all([
+    getMenuReviewSummaries(menuItemIds),
+    getMenuPopularitySummaries(menuItemIds),
+  ]);
 
   return menuItems.map((item) => ({
     ...item,
     averageRating: reviewSummaries.get(item.id)?.averageRating ?? 0,
     reviewCount: reviewSummaries.get(item.id)?.reviewCount ?? 0,
+    popularity: popularitySummaries.get(item.id) ?? 0,
   }));
 }
 
@@ -41,6 +110,7 @@ export async function getMenuItems(): Promise<MenuItem[]> {
       dietaryType,
       isFeatured,
       isAvailable,
+      created_at,
       categories (
         name,
         cuisines (name)
@@ -54,7 +124,7 @@ export async function getMenuItems(): Promise<MenuItem[]> {
     throw new Error("Menu items could not be loaded");
   }
 
-  return attachMenuReviewSummaries(data as unknown as MenuItemRecord[]);
+  return attachMenuSummaries(data as unknown as MenuItemRecord[]);
 }
 
 export async function getFeaturedMenuItems(): Promise<MenuItem[]> {
@@ -73,6 +143,7 @@ export async function getFeaturedMenuItems(): Promise<MenuItem[]> {
       dietaryType,
       isFeatured,
       isAvailable,
+      created_at,
       categories (
         name,
         cuisines (name)
@@ -88,5 +159,5 @@ export async function getFeaturedMenuItems(): Promise<MenuItem[]> {
     throw new Error("Featured menu items could not be loaded");
   }
 
-  return attachMenuReviewSummaries(data as unknown as MenuItemRecord[]);
+  return attachMenuSummaries(data as unknown as MenuItemRecord[]);
 }
