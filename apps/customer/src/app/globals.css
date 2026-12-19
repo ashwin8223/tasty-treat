@@ -180,3 +180,13 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ==========================================================================
+   07. MOBILE FORM CONTROLS
+   Prevent iOS Safari from automatically zooming into form controls on focus.
+   ========================================================================== */
+@media (max-width: 767px) {
+  :is(input, textarea, select, [contenteditable="true"]) {
+    font-size: max(16px, 1em) !important;
+  }
+}
