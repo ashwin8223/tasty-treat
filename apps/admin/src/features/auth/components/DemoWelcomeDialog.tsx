@@ -37,6 +37,10 @@ const availableFeatures = [
     title: "Customers & Messages",
     description: "Explore customer profiles and contact enquiries.",
   },
+  {
+    title: "Reviews & Feedback",
+    description: "Review customer ratings, feedback and review analytics.",
+  },
 ];
 
 const restrictedFeatures = [
@@ -48,6 +52,7 @@ const restrictedFeatures = [
 ];
 
 export function DemoWelcomeDialog({ onContinue }: DemoWelcomeDialogProps) {
+  const dialogRef = useRef<HTMLElement>(null);
   const continueButtonRef = useRef<HTMLButtonElement>(null);
 
   useLockBodyScroll();
@@ -58,7 +63,7 @@ export function DemoWelcomeDialog({ onContinue }: DemoWelcomeDialogProps) {
         ? document.activeElement
         : null;
 
-    continueButtonRef.current?.focus();
+    dialogRef.current?.focus({ preventScroll: true });
 
     return () => {
       previouslyFocusedElement?.focus();
@@ -79,14 +84,16 @@ export function DemoWelcomeDialog({ onContinue }: DemoWelcomeDialogProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-60 flex items-start justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-sm sm:items-center">
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="demo-welcome-title"
         aria-describedby="demo-welcome-description"
         onKeyDown={handleKeyDown}
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border shadow-(--shadow)"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border shadow-(--shadow)"
         style={{
           background: "var(--surface)",
           borderColor: "var(--border)",
