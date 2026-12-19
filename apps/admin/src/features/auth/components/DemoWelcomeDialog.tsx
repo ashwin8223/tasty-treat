@@ -253,7 +253,7 @@ export function DemoWelcomeDialog({ onContinue }: DemoWelcomeDialogProps) {
         </div>
 
         <footer
-          className="flex justify-end border-t p-5 sm:px-6"
+          className="flex justify-center border-t p-5 sm:px-6"
           style={{ borderColor: "var(--border)" }}
         >
           <button
