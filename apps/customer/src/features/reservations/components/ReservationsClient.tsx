@@ -11,21 +11,74 @@ import {
   partyHallGuestOptions,
   regularGuestOptions,
   reservationExperiences,
-  reservationTimeOptions,
 } from "../config/reservation-config";
 
 import type { ReservationType } from "../types/reservation-types";
 import type { ReservationContactDetails } from "../types/reservations";
+import type { ReservationSettings } from "../api/apiReservations";
+import type { DropdownOption } from "../types/reservation-types";
 
 import { ReservationForm, type ReservationFormValues } from "./ReservationForm";
 import { ReservationExperiences } from "./ReservationExperiences";
 
 type ReservationsClientProps = {
   contactDetails: ReservationContactDetails;
+  reservationSettings: ReservationSettings;
 };
+
+const RESERVATION_INTERVAL_MINUTES = 15;
+
+function timeToMinutes(time: string): number {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  return hours * 60 + minutes;
+}
+
+function formatTimeLabel(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHours = hours % 12 || 12;
+
+  return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+
+function generateReservationTimeOptions(
+  openingTime: string,
+  closingTime: string,
+  reservationDuration: number,
+): DropdownOption[] {
+  const openingMinutes = timeToMinutes(openingTime);
+  const closingMinutes = timeToMinutes(closingTime);
+  const latestStartTime = closingMinutes - reservationDuration;
+
+  const options: DropdownOption[] = [];
+
+  for (
+    let currentTime = openingMinutes;
+    currentTime <= latestStartTime;
+    currentTime += RESERVATION_INTERVAL_MINUTES
+  ) {
+    options.push({
+      value: formatTimeLabel(currentTime),
+      label: formatTimeLabel(currentTime),
+    });
+  }
+
+  return options;
+}
+
+function formatOperatingTime(time: string): string {
+  const [hours, minutes] = time.split(":").map(Number);
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHours = hours % 12 || 12;
+
+  return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
+}
 
 export default function ReservationsClient({
   contactDetails,
+  reservationSettings,
 }: ReservationsClientProps) {
   const lastAutoRequestRef = useRef("");
   const reservationFormRef = useRef<HTMLDivElement>(null);
@@ -60,6 +113,16 @@ export default function ReservationsClient({
       : reservationType === "party-hall"
         ? partyHallGuestOptions
         : regularGuestOptions;
+
+  const reservationTimeOptions = generateReservationTimeOptions(
+    reservationSettings.openingTime,
+    reservationSettings.closingTime,
+    reservationSettings.reservationDuration,
+  );
+
+  const openingHours = `${formatOperatingTime(
+    reservationSettings.openingTime,
+  )} – ${formatOperatingTime(reservationSettings.closingTime)}`;
 
   function selectExperience(type: ReservationType) {
     const currentReservationType = getValues("reservationType");
@@ -172,7 +235,7 @@ export default function ReservationsClient({
                 <Clock3 size={16} className="shrink-0 text-accent" />
                 <span>Opening hours</span>
 
-                <span className="ml-auto text-muted">11 AM – 10 PM</span>
+                <span className="ml-auto text-muted">{openingHours}</span>
               </div>
 
               <div className="flex items-center gap-2.5 border-t border-line py-3.5 text-[11px] text-[#c3c6bf]">
