@@ -6,6 +6,8 @@ import { createClient as createSupabaseServerClient } from "@/data/supabase-serv
 import { supabase } from "@/data/supabase";
 import { getReservationSettings } from "@/features/reservations/api/apiReservations";
 
+import type { ReservationSettings } from "@/features/reservations/api/apiReservations";
+
 type ReservationData = {
   reservationType: "regular-table" | "private-dining" | "party-hall";
   guestCount: string;
@@ -29,17 +31,7 @@ const GUEST_OPTIONS: Record<ReservationData["reservationType"], string[]> = {
   "party-hall": ["8", "10", "12", "15", "20", "25", "30", "40", "50", "50+"],
 };
 
-const TIME_OPTIONS = [
-  "11:00 AM",
-  "12:00 PM",
-  "1:00 PM",
-  "2:00 PM",
-  "5:00 PM",
-  "6:00 PM",
-  "7:00 PM",
-  "8:00 PM",
-  "9:00 PM",
-];
+const RESERVATION_INTERVAL_MINUTES = 15;
 
 function timeToMinutes(time: string): number {
   const match = time.match(
@@ -78,16 +70,23 @@ function calculateReservationEndTime(
 
   const end = start + duration;
 
-  if (start < opening || end > closing) {
+  if (
+    start < opening ||
+    end > closing ||
+    (start - opening) % RESERVATION_INTERVAL_MINUTES !== 0
+  ) {
     throw new Error(
-      "The selected reservation time is outside our operating hours. Please choose another time.",
+      "The selected reservation time is outside our available booking times. Please choose another time.",
     );
   }
 
   return minutesToTime(end);
 }
 
-function validateReservation(data: ReservationData) {
+function validateReservation(
+  data: ReservationData,
+  settings: ReservationSettings,
+) {
   const reservationType = String(data.reservationType ?? "");
   const guestCount = String(data.guestCount ?? "").trim();
   const reservationDate = String(data.reservationDate ?? "").trim();
@@ -138,9 +137,31 @@ function validateReservation(data: ReservationData) {
     throw new Error("Please choose today or a future date");
   }
 
-  if (!TIME_OPTIONS.includes(reservationTime)) {
+  const timeMatch = reservationTime.match(/^(\d{1,2}):(\d{2}) (AM|PM)$/);
+
+  if (!timeMatch) {
     throw new Error("Please select a valid reservation time");
   }
+
+  let hours = Number(timeMatch[1]);
+  const minutes = Number(timeMatch[2]);
+
+  if (hours < 1 || hours > 12 || minutes < 0 || minutes > 59) {
+    throw new Error("Please select a valid reservation time");
+  }
+
+  if (timeMatch[3] === "PM" && hours !== 12) hours += 12;
+  if (timeMatch[3] === "AM" && hours === 12) hours = 0;
+
+  const startTime = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`;
+
+  // Validate the selected time against the current database settings.
+  calculateReservationEndTime(
+    startTime,
+    settings.openingTime,
+    settings.closingTime,
+    settings.reservationDuration,
+  );
 
   if (fullName.length < 2 || fullName.length > 100) {
     throw new Error("Please enter a valid full name");
@@ -160,23 +181,11 @@ function validateReservation(data: ReservationData) {
     throw new Error("Special requests cannot exceed 1000 characters");
   }
 
-  const timeMatch = reservationTime.match(/^(\d{1,2}):(\d{2}) (AM|PM)$/);
-
-  if (!timeMatch) {
-    throw new Error("Please select a valid reservation time");
-  }
-
-  let hours = Number(timeMatch[1]);
-  const minutes = Number(timeMatch[2]);
-
-  if (timeMatch[3] === "PM" && hours !== 12) hours += 12;
-  if (timeMatch[3] === "AM" && hours === 12) hours = 0;
-
   return {
     reservationType: validReservationType,
     guestCount: guestCount === "50+" ? 50 : Number(guestCount),
     reservationDate,
-    startTime: `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`,
+    startTime,
     fullName,
     email,
     phone: phone || null,
@@ -185,8 +194,8 @@ function validateReservation(data: ReservationData) {
 }
 
 export async function createReservation(data: ReservationData) {
-  const reservation = validateReservation(data);
   const settings = await getReservationSettings();
+  const reservation = validateReservation(data, settings);
 
   const endTime = calculateReservationEndTime(
     reservation.startTime,

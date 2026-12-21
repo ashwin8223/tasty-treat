@@ -7,7 +7,7 @@ import {
   type UseFormGetValues,
 } from "react-hook-form";
 
-import { Field } from "@/components/ui/Field";
+import { Select, type SelectOption } from "@/components/ui/Select";
 import { Panel } from "@/components/ui/Panel";
 
 import type { SettingsFormValues } from "../types";
@@ -17,6 +17,26 @@ type OperatingHoursPanelProps = {
   getValues: UseFormGetValues<SettingsFormValues>;
   errors: FieldErrors<SettingsFormValues>;
 };
+
+function formatTimeLabel(hours: number, minutes: number): string {
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHours = hours % 12 || 12;
+  const displayMinutes = String(minutes).padStart(2, "0");
+
+  return `${displayHours}:${displayMinutes} ${period}`;
+}
+
+const TIME_OPTIONS: SelectOption[] = Array.from({ length: 96 }, (_, index) => {
+  const totalMinutes = index * 15;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const value = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+
+  return {
+    value,
+    label: formatTimeLabel(hours, minutes),
+  };
+});
 
 export function OperatingHoursPanel({
   control,
@@ -29,21 +49,33 @@ export function OperatingHoursPanel({
       description="Configure the restaurant's daily opening and closing times."
     >
       <div className="grid gap-4 p-4 sm:grid-cols-2">
-        <Controller
-          name="openingTime"
-          control={control}
-          rules={{
-            deps: ["closingTime"],
-          }}
-          render={({ field }) => (
-            <Field
-              label="Opening time"
-              value={field.value}
-              onChange={field.onChange}
-              type="time"
-            />
-          )}
-        />
+        <div>
+          <Controller
+            name="openingTime"
+            control={control}
+            rules={{
+              deps: ["closingTime"],
+            }}
+            render={({ field }) => (
+              <label className="block">
+                <span
+                  className="mb-1.5 block text-[11px] font-semibold"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  Opening time
+                </span>
+
+                <Select
+                  value={field.value}
+                  options={TIME_OPTIONS}
+                  onChange={field.onChange}
+                  ariaLabel="Opening time"
+                  className="w-full"
+                />
+              </label>
+            )}
+          />
+        </div>
 
         <div>
           <Controller
@@ -62,12 +94,22 @@ export function OperatingHoursPanel({
               },
             }}
             render={({ field }) => (
-              <Field
-                label="Closing time"
-                value={field.value}
-                onChange={field.onChange}
-                type="time"
-              />
+              <label className="block">
+                <span
+                  className="mb-1.5 block text-[11px] font-semibold"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  Closing time
+                </span>
+
+                <Select
+                  value={field.value}
+                  options={TIME_OPTIONS}
+                  onChange={field.onChange}
+                  ariaLabel="Closing time"
+                  className="w-full"
+                />
+              </label>
             )}
           />
 

@@ -6,6 +6,7 @@ import {
 } from "@/features/reservations";
 
 import { createClient } from "@/data/supabase-server";
+import { getReservationSettings } from "@/features/reservations/api/apiReservations";
 
 export const metadata: Metadata = {
   title: "Table Reservations",
@@ -16,10 +17,13 @@ export const metadata: Metadata = {
 export default async function ReservationsPage() {
   const supabase = await createClient();
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const [
+    {
+      data: { user },
+      error: authError,
+    },
+    reservationSettings,
+  ] = await Promise.all([supabase.auth.getUser(), getReservationSettings()]);
 
   // A missing session is expected for guest reservations.
   if (authError && authError.name !== "AuthSessionMissingError") {
@@ -52,5 +56,10 @@ export default async function ReservationsPage() {
     }
   }
 
-  return <ReservationsClient contactDetails={contactDetails} />;
+  return (
+    <ReservationsClient
+      contactDetails={contactDetails}
+      reservationSettings={reservationSettings}
+    />
+  );
 }
