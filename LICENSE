@@ -3,50 +3,59 @@ ALL RIGHTS RESERVED
 
 Copyright © 2026 Ashwin. All rights reserved.
 
-Tasty Treat, including its original source code, application architecture, custom components, project-specific implementations, documentation, designs, and other original materials (collectively, the "Project"), is the proprietary intellectual property of the copyright owner.
+Tasty Treat, including its original source code, application architecture,
+custom components, project-specific implementations, documentation, designs,
+and other original materials (collectively, the "Project"), is the proprietary
+intellectual property of the copyright owner.
 
 1. NO LICENSE GRANTED
 
-This repository may be publicly accessible for viewing and evaluation purposes only.
+This repository is made publicly accessible for viewing and evaluation purposes
+only. Except for the minimal platform permissions required by GitHub's Terms of
+Service for publicly hosted repositories, no license or right is granted to any
+person or organization to:
 
-No license or permission is granted to any person or organization to:
-
-- Copy, reproduce, or redistribute the Project or substantial portions of its source code.
+- Copy, reproduce, or redistribute the Project or substantial portions of its
+  source code.
 - Modify, adapt, translate, or create derivative works based on the Project.
 - Publish, sublicense, sell, rent, or commercially exploit the Project.
-- Incorporate the Project or substantial portions of its original code into another product or service.
+- Incorporate the Project or substantial portions of its original code into
+  another product, service, or portfolio.
 - Claim authorship or ownership of the Project or its original materials.
 - Remove, alter, or misrepresent copyright notices or ownership information.
 
-2. RESTRICTION ON USE
+Any use beyond viewing and evaluation requires prior written permission from
+the copyright owner.
 
-Any use beyond viewing and evaluation requires prior written permission from the copyright owner.
+2. OWNERSHIP
 
-Unauthorized copying, reproduction, distribution, modification, commercial use, or misrepresentation of authorship is prohibited.
+All rights, title, and interest in the Project's original materials remain
+exclusively with the copyright owner. Access to this repository does not
+transfer ownership or grant any intellectual property rights, whether express,
+implied, or otherwise.
 
-3. OWNERSHIP
+3. THIRD-PARTY MATERIALS
 
-All rights, title, and interest in the Project's original materials remain with the copyright owner.
+Third-party software, libraries, frameworks, dependencies, trademarks, and
+other materials included in or referenced by the Project remain the property of
+their respective owners and are governed by their own licenses and terms. This
+notice does not replace or restrict rights independently granted under those
+third-party licenses.
 
-Access to this repository does not transfer ownership or grant any intellectual property rights.
+4. NO WARRANTY AND LIMITATION OF LIABILITY
 
-4. THIRD-PARTY MATERIALS
+The Project is provided "AS IS", without warranty or guarantee of any kind,
+express or implied, to the maximum extent permitted by applicable law. In no
+event shall the copyright owner be liable for any claim, damages, or other
+liability arising from, out of, or in connection with viewing, accessing, or
+using the Project.
 
-Third-party software, libraries, frameworks, dependencies, trademarks, and other materials included in or used by the Project remain subject to their respective licenses and terms.
+5. PERMISSION AND CONTACT
 
-This license does not replace or restrict rights independently granted by third-party licenses.
+Requests for written authorization to use, reproduce, modify, distribute, or
+commercially exploit the Project may be directed to the copyright owner via
+GitHub: https://github.com/ashwin8223
 
-5. NO WARRANTY
+6. RESERVATION OF RIGHTS
 
-The Project is provided "AS IS", without warranties or guarantees of any kind, to the maximum extent permitted by applicable law.
-
-6. PERMISSION AND CONTACT
-
-Requests for authorization to use, reproduce, modify, distribute, or commercially exploit the Project must be submitted to the copyright owner and expressly approved in writing.
-
-7. RESERVATION OF RIGHTS
-
-All rights not expressly granted are reserved by the copyright owner.
-
-Copyright © 2026 Ashwin.
-All rights reserved.
+All rights not expressly granted herein are reserved by the copyright owner.
